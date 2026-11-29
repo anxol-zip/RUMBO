@@ -116,7 +116,7 @@ const es = {
   'datos.actualizado': 'Datos en vivo:', 'datos.clima': 'clima de hace {min} min', 'datos.trafico': 'tráfico de hace {min} min',
   'datos.metodo': 'La afluencia es una estimación con datos oficiales; los reportes de turistas la corrigen.',
   'datos.simulados': 'Datos de demostración: los traslados son aproximados, sin clima ni tráfico en vivo.',
-  'foto.credito': 'Foto: {autor}, {licencia}', 'foto.creditoGoogle': 'Foto: {autor} · Google Maps', 'foto.alt': 'Foto de {nombre}', 'foto.ampliar': 'Ver la foto de {nombre} en grande', 'foto.cerrar': 'Cerrar la foto',
+  'foto.credito': 'Foto: {autor}, {licencia}', 'foto.alt': 'Foto de {nombre}', 'foto.ampliar': 'Ver la foto de {nombre} en grande', 'foto.cerrar': 'Cerrar la foto',
   'compartir.titulo': 'Compartir', 'compartir.boton': 'Compartir {lugar}', 'compartir.copiado': 'Enlace copiado', 'compartir.error': 'No se pudo copiar el enlace',
 
   'rec.buscando': 'Buscando una alternativa parecida…', 'rec.volver': '← Volver', 'rec.volverA': '← Volver a {lugar}',
@@ -462,7 +462,7 @@ const en = {
   'datos.actualizado': 'Live data:', 'datos.clima': 'weather {min} min ago', 'datos.trafico': 'traffic {min} min ago',
   'datos.metodo': 'Crowd levels are an estimate from official data; visitor reports correct it.',
   'datos.simulados': 'Demo data: travel times are approximate, with no live weather or traffic.',
-  'foto.credito': 'Photo: {autor}, {licencia}', 'foto.creditoGoogle': 'Photo: {autor} · Google Maps', 'foto.alt': 'Photo of {nombre}', 'foto.ampliar': 'View the photo of {nombre} larger', 'foto.cerrar': 'Close photo',
+  'foto.credito': 'Photo: {autor}, {licencia}', 'foto.alt': 'Photo of {nombre}', 'foto.ampliar': 'View the photo of {nombre} larger', 'foto.cerrar': 'Close photo',
   'compartir.titulo': 'Share', 'compartir.boton': 'Share {lugar}', 'compartir.copiado': 'Link copied', 'compartir.error': 'Couldn’t copy the link',
 
   'rec.buscando': 'Looking for a similar alternative…', 'rec.volver': '← Back', 'rec.volverA': '← Back to {lugar}',

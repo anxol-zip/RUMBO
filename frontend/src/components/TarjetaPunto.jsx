@@ -3,7 +3,6 @@ import Resenas from './Resenas.jsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, codigoDe } from '../api/cliente.js'
 import { hora, horarioDeHoy, partesRazon, textoTraslado } from '../data/formato.js'
-import { FOTOS } from '../data/fotos.js'
 import { hechosVisita } from '../data/hechos.js'
 import { urlComoLlegar } from '../data/ubicacion.js'
 import BotonEscuchar from './BotonEscuchar.jsx'
@@ -56,7 +55,6 @@ function TarjetaPunto({ puntoId, origenId, desde = null, revision = 0, onVolver,
   // "¿Cuándo me conviene ir?": la ficha sale y entra la semana en su lugar; al cerrarla, la ficha regresa.
   // fase: 'ficha' | 'saliendo' | 'semana' | 'regresando'
   const [fase, setFase] = useState('ficha')
-  const [fotoGoogle, setFotoGoogle] = useState(null)   // sin foto propia: la de Google, si llegó
   const botonSemana = useRef(null)
   const espera = useRef(null)
   useEffect(() => () => clearTimeout(espera.current), [])
@@ -122,7 +120,7 @@ function TarjetaPunto({ puntoId, origenId, desde = null, revision = 0, onVolver,
       <button type="button" className="boton-texto volver" onClick={onVolver}>
         <Icono nombre="atras" />{t('ficha.volver').replace(/^←\s*/, '')}
       </button>
-      <div className="ficha-portada"><Foto id={estado.clave} nombre={estado.nombre} tipo={estado.tipo} google={fotoGoogle} credito ampliable /></div>
+      <div className="ficha-portada"><Foto id={estado.clave} nombre={estado.nombre} tipo={estado.tipo} credito ampliable /></div>
       <p className="ficha-destino"><Icono nombre="pin" />{estado.destino}{estado.es_inah ? t('ficha.inah') : ''}</p>
       <div className="ficha-titulo">
         <h2 id="ficha-titulo" ref={titulo} tabIndex={-1}>{estado.nombre}</h2>
@@ -175,7 +173,7 @@ function TarjetaPunto({ puntoId, origenId, desde = null, revision = 0, onVolver,
           {hechos.map((h) => <li key={h.clave}><Icono nombre={h.icono} />{h.texto}</li>)}
         </ul>
       )}
-      <DatosGoogle puntoId={estado.id} verificado={estado.verificado} conFoto={!FOTOS[estado.clave]} onFoto={setFotoGoogle} />
+      <DatosGoogle puntoId={estado.id} verificado={estado.verificado} />
       {descripcion && <p className="descripcion">{descripcion}</p>}
 
       <div className="ficha-acciones">

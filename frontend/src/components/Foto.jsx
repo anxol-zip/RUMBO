@@ -9,10 +9,8 @@ import Icono from './Icono.jsx'
 // "ampliable" agrega un botón para verla en grande en una ventana (dialog: Esc la cierra). La ventana
 // muestra la foto completa, sin el recorte 3:2 (rutaFoto 'completa'), con su proporción real; si esa
 // versión no carga, muestra la grande.
-//
-// Un lugar sin foto propia muestra, en la ficha, la foto de Google Places si llegó (`google`: enlace temporal
-// y autores, que se citan; no se guarda) y, si no, una ilustración de su tipo (`tipo`, data/ilustracion.js).
-function Foto({ id, nombre, tamano = 'grande', credito = false, ampliable = false, tipo, google = null }) {
+// Un lugar sin foto propia muestra una ilustración de su tipo (`tipo`, data/ilustracion.js).
+function Foto({ id, nombre, tamano = 'grande', credito = false, ampliable = false, tipo }) {
   const { t } = useIdioma()
   const ventana = useRef(null)
   // Del visor: si la versión completa cargó y su proporción. Se guarda con su id: si la misma Foto pasa a
@@ -20,19 +18,6 @@ function Foto({ id, nombre, tamano = 'grande', credito = false, ampliable = fals
   const [visor, setVisor] = useState({ id, completa: true, proporcion: null })
   const ampliada = visor.id === id ? visor : { id, completa: true, proporcion: null }
   const foto = FOTOS[id]
-  if (!foto && google && tamano === 'grande') {
-    const autores = google.autores.map((a) => a.nombre).join(', ')
-    return (
-      <figure className="foto grande con-credito foto-google">
-        <img src={google.url} alt={t('foto.alt', { nombre })} width={900} height={600} decoding="async" referrerPolicy="no-referrer" />
-        <figcaption>
-          {google.autores[0]?.uri
-            ? <a href={google.autores[0].uri} target="_blank" rel="noreferrer"><Icono nombre="camara" />{t('foto.creditoGoogle', { autor: autores })}</a>
-            : <span><Icono nombre="camara" />{t('foto.creditoGoogle', { autor: autores || 'Google' })}</span>}
-        </figcaption>
-      </figure>
-    )
-  }
   if (!foto) {
     const { icono, familia } = ilustracion(tipo)
     return <div className={`foto ${tamano} ilustracion ${familia}`} aria-hidden="true"><Icono nombre={icono} /></div>
