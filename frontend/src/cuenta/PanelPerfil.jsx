@@ -222,7 +222,7 @@ function Favoritos({ lugares, estado, conEstado, quitando, ocupado, amplio, onRe
               {p.ausente
                 ? <p className="perfil-favorito-ausente">{t('cuenta.lugarNoDisponible')}</p>
                 : <Link to={enlace(p.id)} className="perfil-favorito-enlace" onClick={alAbrir(onAbrirLugar)}>
-                    <Foto id={p.clave} nombre={p.nombre} tamano={amplio ? 'grande' : 'mini'} />
+                    <Foto id={p.clave} tipo={p.tipo} nombre={p.nombre} tamano={amplio ? 'grande' : 'mini'} />
                     <span className="perfil-favorito-texto">
                       <strong>{p.nombre}</strong>
                       <span className="perfil-favorito-destino">{p.destino}</span>
@@ -260,7 +260,7 @@ function MisResenas({ estado, lista, catalogo, recargar, enlace, onAbrirLugar })
             return (
               <li key={r.id} className={`perfil-resena${r.estado === 'oculta' ? ' oculta' : ''}`}>
                 <div className="perfil-resena-lugar">
-                  {punto && <Foto id={punto.clave} nombre={punto.nombre} tamano="mini" />}
+                  {punto && <Foto id={punto.clave} tipo={punto.tipo} nombre={punto.nombre} tamano="mini" />}
                   <div>
                     <h3>{punto?.nombre ?? t('cuenta.lugarNoDisponible')}</h3>
                     <p className="perfil-resena-meta">

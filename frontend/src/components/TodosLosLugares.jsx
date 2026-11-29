@@ -43,7 +43,7 @@ function TodosLosLugares({ puntos, seleccionadoId, onSeleccionar }) {
                     onClick={() => onSeleccionar(p.id)}
                   >
                     <span className="miniatura">
-                      <Foto id={p.clave} tamano="mini" />
+                      <Foto id={p.clave} tipo={p.tipo} tamano="mini" />
                       <IconoEstado color={p.color} />
                     </span>
                     <span className="lugar-texto">

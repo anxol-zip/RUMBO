@@ -113,7 +113,7 @@ function Recomendacion({ puntoId, sesionId, origenId, desde = null, catalogo, in
           vista en la barra fija (antes quedaba debajo del borde de la pantalla a 1280×800). */}
       {pedido && (
         <div className="rec-pedido">
-          <Foto id={pedido.clave} tamano="mini" />
+          <Foto id={pedido.clave} tipo={pedido.tipo} tamano="mini" />
           <div>
             <p className="suave">{t('rec.pediste')}</p>
             <p className="rec-pedido-nombre">{pedido.nombre}</p>
@@ -126,7 +126,7 @@ function Recomendacion({ puntoId, sesionId, origenId, desde = null, catalogo, in
       )}
 
       <article className="opcion recomendada">
-        <div className="ficha-portada"><Foto id={alternativa.clave} nombre={alternativa.nombre} credito /></div>
+        <div className="ficha-portada"><Foto id={alternativa.clave} tipo={alternativa.tipo} nombre={alternativa.nombre} credito /></div>
         <p className="suave">{t('rec.recomendamos')}</p>
         <h3>{alternativa.nombre}</h3>
         <Semaforo color={alternativa.color} />
@@ -161,7 +161,7 @@ function Recomendacion({ puntoId, sesionId, origenId, desde = null, catalogo, in
           <p className="etiqueta">{t('rec.otras')}</p>
           {rec.otras.map((o) => (
             <button key={o.id} type="button" className="tarjeta-lugar con-foto" onClick={() => onElegir(o.id)}>
-              <Foto id={o.clave} tamano="mini" />
+              <Foto id={o.clave} tipo={o.tipo} tamano="mini" />
               <div className="tarjeta-texto">
                 <h3>{o.nombre}</h3>
                 <div className="meta">

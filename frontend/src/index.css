@@ -547,6 +547,16 @@ body.cambiando-ancho .panel-flotante { transition: none; }
 .foto figcaption a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .foto figcaption a:hover { text-decoration: underline; }
 .sin-foto { background: var(--gris-claro); border-radius: var(--r-s); }
+/* Lugar sin foto: ilustración de su tipo (data/ilustracion.js), sin licencias de por medio. */
+.foto.ilustracion { display: grid; place-items: center; border-radius: var(--r-s); color: var(--tinta-2); }
+.foto.ilustracion .icono { width: 40%; height: 40%; max-width: 6rem; max-height: 6rem; opacity: .85; }
+.foto.grande.ilustracion { aspect-ratio: 3 / 2; border-radius: var(--r-m); }
+.ficha-portada .foto.grande.ilustracion { aspect-ratio: 16 / 9; max-height: min(15rem, 26vh); width: 100%; }
+.foto.ilustracion.comida { background: color-mix(in srgb, var(--rosa) 14%, var(--blanco)); }
+.foto.ilustracion.cultura { background: color-mix(in srgb, var(--talavera) 16%, var(--blanco)); }
+.foto.ilustracion.naturaleza { background: color-mix(in srgb, #2E7D32 14%, var(--blanco)); }
+.foto.ilustracion.paseo { background: var(--gris-claro); }
+:root[data-contraste='alto'] .foto.ilustracion { background: var(--blanco); border: 2px solid var(--tinta); color: var(--tinta); }
 .foto.grande.sin-foto { aspect-ratio: 3 / 2; border-radius: var(--r-m); }
 
 .tarjeta-lugar.con-foto { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: var(--e-3); padding: var(--e-3); align-items: start; }

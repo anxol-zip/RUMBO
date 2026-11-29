@@ -76,7 +76,7 @@ function SelectorLugar({ puntos, valor, onCambiar, etiquetaId, textos }) {
         aria-labelledby={`${etiquetaId} ${base}-valor`}
         onClick={() => (abierto ? setAbierto(false) : abrir())}
       >
-        {elegido && <Foto id={elegido.clave} tamano="mini" />}
+        {elegido && <Foto id={elegido.clave} tipo={elegido.tipo} tamano="mini" />}
         <span className="selector-texto" id={`${base}-valor`}>
           <strong>{elegido?.nombre ?? textos.elige}</strong>
           {elegido && <span>{elegido.destino}</span>}
@@ -121,7 +121,7 @@ function SelectorLugar({ puntos, valor, onCambiar, etiquetaId, textos }) {
                           onPointerEnter={() => setActivo(i)}
                           onClick={() => elegir(p)}
                         >
-                          <Foto id={p.clave} tamano="mini" />
+                          <Foto id={p.clave} tipo={p.tipo} tamano="mini" />
                           <span>{p.nombre}</span>
                           {p.id === valor && <span className="selector-marca" aria-hidden="true">✓</span>}
                         </li>
