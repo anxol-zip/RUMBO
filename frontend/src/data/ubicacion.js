@@ -24,6 +24,21 @@ export function origenDesdeGps(puntos, gps) {
   return { tipo: 'cerca', punto: cerca.punto, distancia: cerca.distancia }
 }
 
+// "Cómo llegar" (Google Maps, sin API ni clave): el backend manda el enlace con el destino. Sin tu
+// ubicación, la ruta sale del lugar que elegiste (`desde`, un punto del catálogo); con ella no se agrega
+// nada y Google Maps usa la del teléfono, así tus coordenadas no van en el enlace (RN_07).
+export function urlComoLlegar(base, desde) {
+  if (!base || !desde) return base
+  try {
+    const url = new URL(base)
+    if (url.protocol !== 'https:' || url.hostname !== 'www.google.com') return base
+    url.searchParams.set('origin', `${desde.lat},${desde.lon}`)
+    return url.toString()
+  } catch {
+    return base
+  }
+}
+
 // ¿Esta lectura cambia algo respecto a la anterior que se usó? (paso: { metros, ms? })
 export function debeActualizar(anterior, nueva, { metros, ms = Infinity }) {
   if (!anterior) return true

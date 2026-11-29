@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, codigoDe } from '../api/cliente.js'
 import { hora, horarioDeHoy, partesRazon, textoTraslado } from '../data/formato.js'
 import { hechosVisita } from '../data/hechos.js'
+import { urlComoLlegar } from '../data/ubicacion.js'
 import BotonEscuchar from './BotonEscuchar.jsx'
 import IconoEstado from './IconoEstado.jsx'
 import { textosConclusion } from '../data/conclusion.js'
@@ -43,7 +44,8 @@ function actualizacion(datos, t) {
 // onCargado(título): Turista mueve ahí el foco cuando la ficha se abrió desde la lista (D6).
 // revision: sube cuando entra un reporte. La ficha se vuelve a pedir sin desmontarse: lo que ya se veía
 // se queda (con su scroll) hasta que llega lo nuevo, en lugar de regresar al esqueleto.
-function TarjetaPunto({ puntoId, origenId, revision = 0, onVolver, onAlternativa, onEstoyAqui, onCargado, onError }) {
+// `desde`: el lugar elegido como punto de partida, si no hay ubicación del GPS (para "Cómo llegar").
+function TarjetaPunto({ puntoId, origenId, desde = null, revision = 0, onVolver, onAlternativa, onEstoyAqui, onCargado, onError }) {
   const { idioma, t } = useIdioma()
   const clave = `${puntoId}|${origenId}`
   const [respuesta, setRespuesta] = useState(null)
@@ -179,7 +181,7 @@ function TarjetaPunto({ puntoId, origenId, revision = 0, onVolver, onAlternativa
           <button type="button" className="boton primario" onClick={onAlternativa}><Icono nombre="cambiar" />{t('ficha.mejorVe')}</button>
         )}
         {onEstoyAqui && <button type="button" className={`boton${conviene ? ' primario' : ''}`} onClick={onEstoyAqui}><Icono nombre="pin" />{t('ficha.estoyAqui')}</button>}
-        <a className="boton" href={estado.como_llegar_url} target="_blank" rel="noreferrer">
+        <a className="boton" href={urlComoLlegar(estado.como_llegar_url, desde)} target="_blank" rel="noreferrer">
           <Icono nombre="navegar" />{t('ficha.comoLlegar')}<span className="oculto-accesible"> {t('ficha.enGoogleMaps')}</span>
         </a>
       </div>

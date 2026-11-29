@@ -279,6 +279,8 @@ function Turista({ catalogo, cargandoCatalogo, errorCatalogo, onReintentar, sesi
   // "Ver todos" y la ficha de un lugar ocupan media pantalla; la lista, un tercio.
   const mitad = ampliada || vista !== 'lista'
   const origen = catalogo.find((p) => p.id === origenId)
+  // "Cómo llegar" sale del lugar elegido; con el GPS, de la ubicación del teléfono (data/ubicacion.js).
+  const desdeElegido = gpsConfiable ? null : origen ?? null
   // Distancia del GPS al lugar que se reporta (solo el número; la ubicación no sale del celular).
   const distanciaReporte = gps && seleccionado && gps.precision <= PRECISION_REPORTE_M
     ? Math.round(distanciaM(gps.lat, gps.lon, seleccionado.lat, seleccionado.lon)) : null
@@ -370,6 +372,7 @@ function Turista({ catalogo, cargandoCatalogo, errorCatalogo, onReintentar, sesi
               key={seleccionadoId}
               puntoId={seleccionadoId}
               origenId={origenId}
+              desde={desdeElegido}
               revision={version}
               onVolver={volverALista}
               onAlternativa={() => setVista('recomendacion')}
@@ -386,6 +389,7 @@ function Turista({ catalogo, cargandoCatalogo, errorCatalogo, onReintentar, sesi
               puntoId={seleccionadoId}
               sesionId={sesion.sesionId}
               origenId={origenId}
+              desde={desdeElegido}
               catalogo={catalogo}
               intereses={sesion.perfil.intereses}
               onVolver={() => { setVista('punto'); setAlternativaId(null) }}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { PASO_MARCADOR, PASO_ORIGEN, debeActualizar, origenDesdeGps } from './ubicacion.js'
+import { PASO_MARCADOR, PASO_ORIGEN, debeActualizar, origenDesdeGps, urlComoLlegar } from './ubicacion.js'
 
 const ZOCALO = { id: 1, lat: 19.0433, lon: -98.1981 }
 const CATEDRAL = { id: 2, lat: 19.0428, lon: -98.1986 }
@@ -20,6 +20,20 @@ test('una lectura aproximada o lejos de la zona no cambia el punto de partida', 
   assert.equal(lejos.tipo, 'lejos')
   assert.ok(lejos.distancia > 100_000)
   assert.equal(origenDesdeGps([], lectura(19.0433, -98.1981)).tipo, 'lejos')
+})
+
+test('"Cómo llegar" sale del lugar elegido; con ubicación, de la del teléfono', () => {
+  const base = 'https://www.google.com/maps/dir/?api=1&destination=19.0428,-98.1986'
+  assert.equal(urlComoLlegar(base, { lat: 19.0433, lon: -98.1981 }),
+    'https://www.google.com/maps/dir/?api=1&destination=19.0428%2C-98.1986&origin=19.0433%2C-98.1981')
+  assert.equal(urlComoLlegar(base, null), base)
+})
+
+test('"Cómo llegar" no toca enlaces que no son de Google Maps', () => {
+  assert.equal(urlComoLlegar('javascript:alert(1)', { lat: 1, lon: 2 }), 'javascript:alert(1)')
+  assert.equal(urlComoLlegar('https://otro.example/maps', { lat: 1, lon: 2 }), 'https://otro.example/maps')
+  assert.equal(urlComoLlegar('no es url', { lat: 1, lon: 2 }), 'no es url')
+  assert.equal(urlComoLlegar(undefined, { lat: 1, lon: 2 }), undefined)
 })
 
 test('la primera lectura siempre cuenta', () => {
