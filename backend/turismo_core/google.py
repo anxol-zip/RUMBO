@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from turismo_core.ampliar import distancia_m, normalizar
@@ -22,6 +23,13 @@ URL_BUSCAR = "https://places.googleapis.com/v1/places:searchText"
 # Field mask mínimo: estos campos son del SKU "Place Details Enterprise" (1,000 gratis al mes).
 CAMPOS_DETALLES = ("regularOpeningHours.weekdayDescriptions,currentOpeningHours.openNow,"
                    "priceLevel,priceRange,attributions")
+# Con foto se agrega `photos` (campo del SKU Pro: la llamada sigue cobrándose como Enterprise) y después una
+# llamada a Place Photos (su propio SKU) por la primera foto. Solo se pide si el lugar no tiene foto propia.
+CAMPO_FOTOS = ",photos"
+URL_FOTO = "https://places.googleapis.com/v1/{nombre}/media?maxWidthPx={ancho}&skipHttpRedirect=true"
+ANCHO_FOTO = 900          # igual que nuestras fotos grandes
+# Google devuelve la foto como un enlace temporal en su dominio; cualquier otra cosa se descarta.
+HOSTS_FOTO = (".googleusercontent.com", ".ggpht.com")
 # Text Search con solo id, nombre y ubicación: SKU "Pro" (5,000 gratis al mes).
 CAMPOS_BUSCAR = "places.id,places.displayName,places.location"
 TIMEOUT_S = 3            # la ficha no espera a Google más que esto (SC-004)
@@ -44,8 +52,10 @@ def _llave() -> str | None:
 
 def _pedir(url: str, campos: str, llave: str, cuerpo: dict | None = None, timeout: float = TIMEOUT_S) -> dict:
     datos = json.dumps(cuerpo).encode() if cuerpo is not None else None
-    req = urllib.request.Request(url, data=datos, headers={
-        "X-Goog-Api-Key": llave, "X-Goog-FieldMask": campos, "Content-Type": "application/json"})
+    encabezados = {"X-Goog-Api-Key": llave, "Content-Type": "application/json"}
+    if campos:                                     # Place Photos no lleva field mask
+        encabezados["X-Goog-FieldMask"] = campos
+    req = urllib.request.Request(url, data=datos, headers=encabezados)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.load(r)
@@ -57,7 +67,38 @@ def _pedir(url: str, campos: str, llave: str, cuerpo: dict | None = None, timeou
 
 def vacio(motivo: str) -> dict:
     return {"disponible": False, "motivo": motivo, "abierto_ahora": None, "horario_semana": [],
-            "nivel_precio": None, "rango_precio": None, "atribuciones": [], "fuente": FUENTE}
+            "nivel_precio": None, "rango_precio": None, "atribuciones": [], "foto": None, "fuente": FUENTE}
+
+
+def _url_foto_valida(url: object) -> bool:
+    if not isinstance(url, str):
+        return False
+    partes = urllib.parse.urlsplit(url)
+    return partes.scheme == "https" and bool(partes.hostname) and partes.hostname.endswith(HOSTS_FOTO)
+
+
+def _foto(d: dict, llave: str, pedir) -> dict | None:
+    """La primera foto del lugar: enlace temporal de Google (no se guarda) y sus autores, que hay que mostrar."""
+    fotos = d.get("photos") or []
+    if not fotos or not fotos[0].get("name", "").startswith("places/"):
+        return None
+    primera = fotos[0]
+    try:
+        media = pedir(URL_FOTO.format(nombre=primera["name"], ancho=ANCHO_FOTO), "", llave)
+    except Cuota:
+        return None
+    except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError, KeyError, TypeError):
+        return None
+    url = media.get("photoUri")
+    if not _url_foto_valida(url):
+        return None
+    autores = [{"nombre": a["displayName"], "uri": a.get("uri") if _es_https(a.get("uri")) else None}
+               for a in primera.get("authorAttributions", []) if a.get("displayName")]
+    return {"url": url, "autores": autores}
+
+
+def _es_https(uri: object) -> bool:
+    return isinstance(uri, str) and urllib.parse.urlsplit(uri).scheme == "https"
 
 
 def _rango(r: dict | None) -> dict | None:
@@ -68,7 +109,7 @@ def _rango(r: dict | None) -> dict | None:
             "moneda": ini.get("currencyCode", "MXN")}
 
 
-def leer_detalles(d: dict) -> dict:
+def leer_detalles(d: dict, foto: dict | None = None) -> dict:
     """Respuesta de Place Details (New) -> lo que devuelve ``/api/puntos/{id}/google``."""
     salida = {
         "disponible": True, "motivo": None,
@@ -77,16 +118,18 @@ def leer_detalles(d: dict) -> dict:
         "nivel_precio": NIVELES.get(d.get("priceLevel", "")),
         "rango_precio": _rango(d.get("priceRange")),
         "atribuciones": [a["provider"] for a in d.get("attributions", []) if a.get("provider")],
+        "foto": foto,
         "fuente": FUENTE,
     }
     if not salida["horario_semana"] and salida["nivel_precio"] is None and salida["rango_precio"] is None \
-            and salida["abierto_ahora"] is None:
+            and salida["abierto_ahora"] is None and foto is None:
         return vacio("error")            # Google no tiene nada útil de ese lugar
     return salida
 
 
-def datos(place_id: str | None, idioma: str = "es", pedir=None) -> dict:
-    """Horario y precio en este momento. Nunca lanza: si algo falla, ``disponible = False`` con su motivo."""
+def datos(place_id: str | None, idioma: str = "es", pedir=None, con_foto: bool = False) -> dict:
+    """Horario, precio y (con ``con_foto``) una foto en este momento. Nunca lanza: si algo falla,
+    ``disponible = False`` con su motivo; si solo falla la foto, ``foto = None``."""
     if not place_id:
         return vacio("sin_place_id")
     llave = _llave()
@@ -94,7 +137,9 @@ def datos(place_id: str | None, idioma: str = "es", pedir=None) -> dict:
         return vacio("sin_llave")
     pedir = pedir or _pedir
     try:
-        return leer_detalles(pedir(URL_DETALLES.format(place_id=place_id, idioma=idioma), CAMPOS_DETALLES, llave))
+        campos = CAMPOS_DETALLES + (CAMPO_FOTOS if con_foto else "")
+        d = pedir(URL_DETALLES.format(place_id=urllib.parse.quote(place_id, safe=""), idioma=idioma), campos, llave)
+        return leer_detalles(d, _foto(d, llave, pedir) if con_foto else None)
     except Cuota:
         return vacio("cuota")
     except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError, KeyError, TypeError):
