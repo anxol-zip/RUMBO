@@ -33,7 +33,7 @@ Lo que falta para cerrar el proyecto en las dos materias, repartido por integran
   - *Listo cuando:* un `git push origin main` directo falla con `GH013: Repository rule violations`.
 - [ ] **Que el repo se vea profesional en GitHub.**
   - About: descripción, website (`https://rumbo-production.vercel.app/`) y topics (`react`, `vite`, `fastapi`, `supabase`, `postgresql`, `tourism`, `puebla`…). Cierra el issue #8.
-  - README: link a producción y al último release arriba, antes de la tabla de materias.
+  - ~~README: link a producción y al último release arriba, antes de la tabla de materias.~~ Hecho el 2026-11-29 (también dice ya que son más de 120 lugares).
   - Releases: `v0.1.0` ya está. Sacar **`v0.2.0` el jueves 26** con lo de HCI, con notas escritas (no `--generate-notes`).
   - Issues: cerrar #6 ("asignar color" sí funciona; fue un error temporal). Milestones opcionales por entrega (HCI 26-nov, Expo 27-nov, Defensa 1-dic).
   - Limpiar ramas viejas en GitHub y en local.

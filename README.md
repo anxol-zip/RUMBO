@@ -1,5 +1,7 @@
 # RUMBO
 
+**Pruébalo:** [rumbo-production.vercel.app](https://rumbo-production.vercel.app/) · **Versión actual:** [`v0.1.0`](https://github.com/anxol-zip/RUMBO/releases/tag/v0.1.0)
+
 **RUMBO** (Redistribución Unificada con Mapas, Búsquedas y Opiniones) es el repositorio del proyecto final de dos materias de la Universidad Iberoamericana Puebla. Cada materia tiene su propio equipo, entregables y documentación:
 
 | Materia                                                                                                          | Docente                         | Equipo                                                                                                                             | Documentación            |
@@ -9,7 +11,7 @@
 
 ## De qué va
 
-**RUMBO** responde *"¿a dónde voy ahora?"*: un semáforo en vivo de 23 lugares turísticos de Puebla, Cholula y Atlixco (buen momento / con precaución / mejor después). Si el lugar que buscas está lleno, te recomienda otro parecido y más tranquilo. También tiene un asistente con IA local que responde solo con los datos de la app, y un panel para la Secretaría de Turismo. La app nació en un hackathon. En este proyecto **rediseñamos su interfaz y funcionamiento con los principios de las materias** para que la pueda usar cualquier turista de la **mejor forma posible**.
+**RUMBO** responde *"¿a dónde voy ahora?"*: un semáforo en vivo (buen momento / con precaución / mejor después) de más de 120 lugares de Puebla, Cholula y Atlixco: 23 curados a mano y unos 100 más del DENUE y OpenStreetMap. Si el lugar que buscas está lleno, te recomienda otro parecido y más tranquilo. También tiene un asistente con IA local que responde solo con los datos de la app, y un panel para la Secretaría de Turismo. La app nació en un hackathon. En este proyecto **rediseñamos su interfaz y funcionamiento con los principios de las materias** para que la pueda usar cualquier turista de la **mejor forma posible**.
 
 ## Cómo está construido
 
@@ -52,7 +54,7 @@ RUMBO/
 ├── .gitignore         # secretos, datos crudos, bases regenerables y dependencias
 ├── backend/           # API, lógica de negocio, servidor MCP, pipeline de datos y pruebas
 ├── frontend/          # app del turista y panel de la Secretaría
-├── catalogo/          # los 23 lugares de la zona piloto
+├── catalogo/          # los 23 lugares curados y el catálogo ampliado
 ├── herramientas/      # script que crea la base de desarrollo
 └── docs/              # documentación por materia y del hackathon
     ├── HCI/           # instrucciones, propuesta y avances 1 a 3 (PDF)
@@ -66,7 +68,7 @@ RUMBO/
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
 | `backend/`                 | API en **FastAPI**, `turismo_core` (semáforo, recomendador, reportes y asistente), servidor MCP, pipeline de datos y pruebas. Usa Python, `uv`, PostgreSQL (Supabase) y ChromaDB  | [`backend/README.md`](backend/README.md)   |
 | `frontend/`                | La app en **React 19 + Vite**: pantalla del turista, panel de la Secretaría y "Acerca de"                                                                          | [`frontend/README.md`](frontend/README.md) |
-| `catalogo/`                | CSV con los 23 lugares: es la fuente de la tabla `punto` y de las fichas que usa el asistente                                                                      | [`catalogo/README.md`](catalogo/README.md) |
+| `catalogo/`                | CSV de los 23 lugares curados y del catálogo ampliado (~100 más): es la fuente de la tabla `punto` y de las fichas que usa el asistente                            | [`catalogo/README.md`](catalogo/README.md) |
 | `herramientas/`            | `bd_desarrollo.py`: crea la base de desarrollo sin claves ni datos crudos                                                                                          | [`herramientas/README.md`](herramientas/README.md) |
 | `docs/`                    | Documentación de cada materia y del hackathon, con el calendario de la Expo Ibero y las instrucciones de su pre-registro                                           | [`docs/DdS/README.md`](docs/DdS/README.md) |
 | `INSTALACION.md`           | Instalación, modos de ejecución, pruebas en celulares y problemas conocidos                                                                                        | [`INSTALACION.md`](INSTALACION.md)         |
