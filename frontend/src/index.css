@@ -407,11 +407,12 @@ body.cambiando-ancho .panel-flotante { transition: none; }
 .foto-ampliar:hover { background: rgba(0, 0, 0, .7); }
 .foto-ventana { padding: 0; border: 0; border-radius: var(--r-m); background: #000000; max-width: 92vw; max-height: 90vh; overflow: hidden; }
 .foto-ventana::backdrop { background: rgba(0, 0, 0, .75); }
-/* La foto ampliada llena casi toda la pantalla (92 % del ancho o 90 % del alto, lo que llegue primero).
-   El selector es más fuerte que el de la foto de la ficha, que la limita a 10–14rem de alto. */
+/* La foto ampliada es la completa, sin recortar, y llena casi toda la pantalla (92 % del ancho o 90 % del
+   alto, lo que llegue primero) con su proporción real: --proporcion la pone Foto.jsx al cargarla (3:2
+   mientras tanto). El selector es más fuerte que el de la foto de la ficha, que la limita a 10–14rem de alto. */
 .foto .foto-ventana img.foto-ampliada {
-  display: block; width: min(92vw, calc(90vh * 1.5)); height: auto; max-height: 90vh; aspect-ratio: 3 / 2;
-  object-fit: contain; border-radius: 0; animation: none;
+  display: block; width: min(92vw, calc(90vh * var(--proporcion, 1.5))); height: auto; max-height: 90vh;
+  aspect-ratio: var(--proporcion, 1.5); object-fit: contain; border-radius: 0; animation: none;
 }
 .foto-cerrar {
   position: absolute; top: var(--e-3); right: var(--e-3); width: 2.75rem; height: 2.75rem; display: grid; place-items: center;
@@ -421,7 +422,9 @@ body.cambiando-ancho .panel-flotante { transition: none; }
 /* Ficha: portada, próximas horas en una tira, datos de la visita en un renglón y lo demás plegado. */
 /* La foto también se limita por el alto de la pantalla: con letra grande no empuja la conclusión
    debajo de la barra de acciones. */
-.ficha-portada .foto.grande img { aspect-ratio: 16 / 9; max-height: min(15rem, 26vh); object-fit: cover; }
+/* Solo la portada (hija directa de la figura): la foto ampliada del visor también vive en la figura y no
+   debe recortarse ni limitarse a 15rem. */
+.ficha-portada .foto.grande > img { aspect-ratio: 16 / 9; max-height: min(15rem, 26vh); object-fit: cover; }
 .ficha-portada .foto.grande.sin-foto { aspect-ratio: 16 / 9; max-height: min(15rem, 26vh); }
 /* Los lugares del catálogo ampliado no tienen foto: sin portada, la ficha empieza por lo que sirve. */
 .ficha-portada:has(.sin-foto) { display: none; }
