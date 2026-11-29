@@ -15,9 +15,21 @@ const ICONO_YO = L.divIcon({ className: '', html: '<div class="marcador-yo"></di
 
 // Lo que tapan el panel (escritorio) o la hoja inferior (celular), para encuadrar en lo que se ve.
 // `panelAncho` es el ancho real del panel: cambia con la barra ampliada y con el tamaño de letra.
-function margenes(tamano, margenInferior, panelAncho) {
+// En escritorio la leyenda tapa la esquina superior derecha: se deja libre su ancho a la derecha (como en
+// el mapa del panel de la Secretaría), para que el lugar elegido y su etiqueta no queden debajo.
+// En celular la leyenda es chica y va arriba a la izquierda: ya cabe en el margen de arriba.
+function margenes(tamano, margenInferior, panelAncho, leyendaAncho = 0) {
   if (tamano.x <= 820) return { paddingTopLeft: [32, 96], paddingBottomRight: [64, margenInferior + 32] }
-  return { paddingTopLeft: [panelAncho + 56, 64], paddingBottomRight: [96, 64] }
+  return { paddingTopLeft: [panelAncho + 56, 64], paddingBottomRight: [Math.max(96, leyendaAncho + 40), 64] }
+}
+
+// Lo que hay que dejar libre a la derecha por la leyenda: su ancho real (crece con el tamaño de letra; vive
+// junto al mapa, en el mismo contenedor) más media etiqueta, porque la etiqueta del lugar elegido va
+// centrada sobre su marcador y sobresale hacia la derecha.
+function anchoLeyenda(mapa) {
+  const leyenda = mapa.getContainer().parentElement?.querySelector('.leyenda-mapa')?.offsetWidth ?? 0
+  const etiquetas = [...mapa.getContainer().querySelectorAll('.etiqueta-mapa')].map((e) => e.offsetWidth / 2)
+  return leyenda + Math.max(0, ...etiquetas)
 }
 
 // Mueve la cámara: al entrar, a tu ubicación; al elegir un lugar, a ti y al lugar (y a la
@@ -40,7 +52,7 @@ function Camara({ yo, enfoque, margenInferior, panelAncho, centro }) {
     let limites = latlngs.length === 1 ? L.latLng(latlngs[0]).toBounds(RADIO_INICIAL_M) : L.latLngBounds(latlngs)
     // Si el lugar elegido es donde ya estás, no hay nada que encuadrar: se muestran sus alrededores.
     if (limites.getNorthEast().distanceTo(limites.getSouthWest()) < 300) limites = limites.getCenter().toBounds(RADIO_CERCA_M)
-    const opciones = { ...margenes(mapa.getSize(), inferior.current, izquierdo.current), maxZoom: 16 }
+    const opciones = { ...margenes(mapa.getSize(), inferior.current, izquierdo.current, anchoLeyenda(mapa)), maxZoom: 16 }
     if (animar) mapa.flyToBounds(limites, { ...opciones, duration: 0.8 })
     else mapa.fitBounds(limites, opciones)
   }, [mapa])
@@ -64,7 +76,7 @@ function Camara({ yo, enfoque, margenInferior, panelAncho, centro }) {
     if (!centro) return
     if (enfocados.current.length > 0) return encuadrar([[centro.lat, centro.lon], ...enfocados.current], true)
     const punto = L.latLng(centro.lat, centro.lon)
-    const opciones = { ...margenes(mapa.getSize(), inferior.current, izquierdo.current), maxZoom: ZOOM_GPS, duration: 0.8 }
+    const opciones = { ...margenes(mapa.getSize(), inferior.current, izquierdo.current, anchoLeyenda(mapa)), maxZoom: ZOOM_GPS, duration: 0.8 }
     if (centro.precision > 150) mapa.flyToBounds(punto.toBounds(centro.precision * 2), opciones)
     else mapa.flyToBounds(punto.toBounds(RADIO_CERCA_M / 2), opciones)
   }, [centro, mapa, encuadrar])
