@@ -39,9 +39,8 @@ def semana(punto_id: int, con: Con, ahora: Ahora):
 
 
 @router.get("/puntos/{punto_id}/google", response_model=DatosGoogle)
-def datos_google(punto_id: int, con: Con, idioma: Literal["es", "en"] = "es", foto: bool = False):
+def datos_google(punto_id: int, con: Con, idioma: Literal["es", "en"] = "es"):
     """Horario y precio de Google Places, pedidos en este momento y sin guardarse (términos de Google). Solo los
     lugares del catálogo ampliado tienen ``place_id``; los 23 curados responden ``sin_place_id`` sin llamar a Google.
-    Siempre 200 (salvo 404 del punto): si Google falla, ``disponible = false`` y la ficha sigue igual.
-    Con ``foto=true`` (solo si el lugar no tiene foto propia) agrega la primera foto de Google y sus autores."""
-    return servicio.datos_google(con, punto_id, idioma, con_foto=foto)
+    Siempre 200 (salvo 404 del punto): si Google falla, ``disponible = false`` y la ficha sigue igual."""
+    return servicio.datos_google(con, punto_id, idioma)

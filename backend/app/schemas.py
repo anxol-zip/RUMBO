@@ -219,17 +219,6 @@ class RangoPrecio(BaseModel):
     moneda: str
 
 
-class AutorFoto(BaseModel):
-    nombre: str
-    uri: str | None
-
-
-class FotoGoogle(BaseModel):
-    """Foto de Google Places: enlace temporal (no se guarda) y sus autores, que se muestran con ella."""
-    url: str
-    autores: list[AutorFoto]
-
-
 class DatosGoogle(BaseModel):
     """Horario y precio de Google Places al abrir la ficha (feature 004). No se guarda en ningún lado."""
     disponible: bool
@@ -240,7 +229,6 @@ class DatosGoogle(BaseModel):
     nivel_precio: Literal["gratis", "economico", "moderado", "caro", "muy_caro"] | None
     rango_precio: RangoPrecio | None
     atribuciones: list[str]
-    foto: FotoGoogle | None = Field(None, description="Solo si se pidió con foto=true y Google tiene una")
     fuente: str = "Google Maps"
 
 

@@ -138,11 +138,11 @@ def _existe_punto(con: psycopg.Connection, punto_id: int) -> None:
         raise NoEncontrado(f"No existe el punto {punto_id}")
 
 
-def datos_google(con: psycopg.Connection, punto_id: int, idioma: str, con_foto: bool = False) -> dict:
+def datos_google(con: psycopg.Connection, punto_id: int, idioma: str) -> dict:
     """Ficha → Google Places en vivo (feature 004). Solo se lee el place_id; lo que responde Google no se guarda."""
     _existe_punto(con, punto_id)
     fila = con.execute("SELECT google_place_id FROM punto WHERE id = %s", (punto_id,)).fetchone()
-    return google.datos(fila["google_place_id"], idioma, con_foto=con_foto)
+    return google.datos(fila["google_place_id"], idioma)
 
 
 def _sesion(con: psycopg.Connection, sesion_id: str) -> dict:
