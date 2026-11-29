@@ -29,10 +29,7 @@ export const FOTOS = {
 }
 
 // "completa" es la foto sin recortar (de 900 a 1400 px el lado largo), solo para verla ampliada.
-// Estas no tienen: la original completa muestra a personas que el recorte deja fuera.
-const SIN_COMPLETA = new Set(['atlixco_centro'])
-
 export function rutaFoto(id, tamano = 'grande') {
-  const sufijo = tamano === 'mini' ? '-mini' : tamano === 'completa' && !SIN_COMPLETA.has(id) ? '-completa' : ''
+  const sufijo = tamano === 'mini' ? '-mini' : tamano === 'completa' ? '-completa' : ''
   return `${import.meta.env.BASE_URL}fotos/${id}${sufijo}.jpg`
 }
