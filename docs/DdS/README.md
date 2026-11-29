@@ -13,7 +13,8 @@ Equipo: Angel Rugerio Jiménez (201720, representante), Axel García Arellano (2
 | [01 - Pre-registro Expo Ibero](01%20-%20Pre-registro%20Expo%20Ibero.md) | Datos del pre-registro de la Expo, enviado el 8 de noviembre de 2026 |
 | [Calendario de la Expo](../00%20-%20Calendario%20ExpoIbero.png) y [instrucciones del pre-registro](../01%20-%20Instrucciones%20Pre-registro.png) | Capturas de la plataforma de la Expo, en `docs/` |
 
-## Lo que pide el profesor
+## Requisitos
+### Lo que pide el profesor
 
 **Requisitos comunes** (iguales para todos los equipos, en React, Vite y Firebase):
 
@@ -24,7 +25,7 @@ Equipo: Angel Rugerio Jiménez (201720, representante), Axel García Arellano (2
 5. URL desplegada: se abre desde cualquier navegador.
 6. Usuarios reales: alguien la prueba, y esa es la evidencia del resumen. Para una propuesta propia, el usuario real tiene que tener nombre.
 
-Los commits son la evidencia individual. Reciclar proyectos de otras generaciones es plagio.
+*Los commits son la evidencia individual. Reciclar proyectos de otras generaciones es plagio.*
 
 **Documentos de diseño** (después de validar la ficha). Las instrucciones los piden en `docs/`; en este repo, compartido por dos materias, van en `docs/DdS/`:
 
@@ -40,36 +41,43 @@ Todo en el repo del equipo, con commits de cada integrante y declaración de uso
 
 ## Estado frente a los requisitos
 
-Revisado el 7 de noviembre de 2026 sobre `develop` (`25c858e`).
+Revisado el 29 de noviembre de 2026 sobre `develop` ([`b9b8e43`](https://github.com/anxol-zip/RUMBO/commit/b9b8e43acbd7db72638e8618f66cda6ecda37ad0)).
 
-| Requisito | Estado | Qué falta |
-| --- | --- | --- |
-| React, Vite y Firebase | ⚠️ Frontend en React 19 y Vite 8. Backend en FastAPI con SQLite | Migrar la base a Firebase. Si resulta inviable, platicarlo con el profesor |
-| Login y dos roles | ❌ No existe | Firebase Authentication con los roles turista y administrador. Quitar de la regla RN_07 del hackathon la parte de "sin cuenta" |
-| Datos con dueño | ❌ No existe | Datos por usuario: favoritos, historial, opiniones y reportes. El administrador ve todo |
-| Regla en la base | ⚠️ Trigger en SQLite: un reporte por sesión y punto cada 30 minutos | Reescribirla como Security Rules, por usuario autenticado en lugar de por sesión |
-| Lógica aparte, con pruebas | ⚠️ El backend tiene 113 pruebas en Python. El frontend no tiene pruebas ni las capas de clase | Separar el frontend en pantalla, `logic/` y `data/`, como en la Pokédex. Agregar pruebas de componentes y funciones |
-| URL desplegada | ❌ La ficha lo dejaba fuera del alcance | Despliegue en dos capas (frontend y backend). El asistente con Ollama puede quedarse solo en local |
-| Usuarios reales | ⚠️ La ficha dice "al menos dos personas ajenas al equipo" | Angel ya tiene a las dos personas; falta anotar sus nombres |
-| Commits de cada integrante | Responsabilidad de cada integrante | — |
-| Documentos `01` a `04` | ❌ No existen | Escribirlos conforme avance el código; la revisión a fondo va al final |
-
-### Capas del frontend (como en la Pokédex)
-
-La estructura que se vio en clase con la Pokédex (refactor a tres capas, revisado por el profesor el 28 de octubre) y que se va a adoptar:
-
-| Capa | Carpeta | Responsabilidad | No puede importar |
+| Requisito | Estado | Detalles | Notas |
 | --- | --- | --- | --- |
-| Pantalla | componentes y páginas | Estado, efectos y eventos; decide el orden de las operaciones | Firebase |
-| Reglas | `logic/` | Funciones puras que reciben lo que necesitan y regresan un resultado | React, Firebase |
-| Datos | `data/` | Acceso a Firebase (y a la API); únicos archivos que importan `firebase/*` | React |
+| React, Vite y Firebase | ✅ | Frontend en React 19 y Vite 8. Backend en FastAPI con PostgreSQL alojado en Supabase. | Se descartó Firebase. Se adoptó Supabase para mantener una base de datos relacional SQL y aprovechar el trabajo previo realizado con SQLite. |
+| Login y dos roles | ✅ | Integrado mediante Supabase Auth con Microsoft Azure como proveedor de identidad, utilizando OAuth 2.0. | Se implementó autenticación con cuentas de Microsoft y gestión de acceso según los roles de usuario. |
+| Datos con dueño | ✅ | Los datos se asocian a cada usuario: favoritos y opiniones. Reportes por sesión. El administrador puede consultar la información de todos los usuarios. | El historial de actividad no se implementó y quedó fuera del alcance final. |
+| Regla en la base | ✅ | Trigger en PostgreSQL: un reporte válido por sesión y punto cada 30 minutos. | Se conservó la restricción por sesión; no se migró a una restricción por usuario autenticado. |
+| Lógica aparte | ✅ | Se separó el frontend en `/api`, `/assets`, `/components`, `/cuenta`, `/data`, `/hooks`, `/i18n`, `/pages` y `/preferencias`.| Se separó por funcionalidades y no responsabilidades ni unidades independientes de trabajo. |
+| Pruebas| ⚠️ | El backend tiene 113 pruebas en Python. El frontend no tiene pruebas.| Pendiente de definir si se incorporarán pruebas automatizadas al frontend. |
+| URL desplegada | ✅ | Desplegado mediante Vercel desde el repositorio. | Despliegue en dos capas (frontend y backend). |
+| Asistente con Ollama| 🔄 | El asistente, con modelos qwen3 y bge-m3, funciona de manera local. | Se planea pasar a usar un modelo en la nube. |
+| Usuarios reales | 🔄 | Las pruebas están a la espera de ser realizadas, no han sido documentadas. | Angel ya tiene a las dos personas; falta anotar sus nombres. |
+| Experiencia de usuarios | ⬜ | Se preparan cuestionarios para evaluar la calidad de la experiencia de uso  | Cristian está formulando cuestionarios de calidad de la experiencia. |
+| Documentos `01` a `04` | 🔄 | En preparación para ser realizados. | La revisión a fondo ocurrirá al final del desarrollo del proyecto. |
 
-`logic/` se prueba sin navegador ni red. En clase se probó con `node:test`; las pruebas de componentes necesitan además un entorno de navegador.
+*Estados posibles: Terminado (✅), en progreso (🔄), pendiente (⬜), por verificar (⚠️), descartado (❌).*
+
+### Capas del frontend
+
+| Capa | Carpeta | Responsabilidad |
+| --- | --- | --- |
+| Conexiones | [`api/`](../../frontend/src/api/) | Comunicación con servicios y endpoints. |
+| Recursos | [`assets/`](../../frontend/src/assets/) | Recursos estáticos. |
+| Componentes de interfaz | [`components/`](../../frontend/src/components/) | Componentes reutilizables de interfaz. |
+| Datos de usuario | [`cuenta/`](../../frontend/src/cuenta/) | Funcionalidades relacionadas con la cuenta del usuario. |
+| Datos genéricos | [`data/`](../../frontend/src/data/) | Datos y funciones de acceso a información compartida o independiente de la cuenta del usuario. |
+| Hooks | [`hooks/`](../../frontend/src/hooks/) | Hooks personalizados de React para gestionar estados y efectos de la aplicación. |
+| Internacionalización | [`i18n/`](../../frontend/src/i18n/) | Recursos y configuración para la internacionalización y traducción de la interfaz. |
+| Presentación | [`pages/`](../../frontend/src/pages/) | Páginas y vistas de la aplicación. |
+| Preferencias del usuario | [`preferencias/`](../../frontend/src/preferencias/) | Funcionalidades relacionadas con las preferencias del usuario. |
 
 ## Decisiones
 
-- **2026-11-04:** se entrega la ficha y el profesor da el visto bueno a lo que había y a lo planeado, sin comentarios sobre el backend.
-- **2026-11-07:** al contrastar la ficha con las instrucciones de la sesión 22:
+- **2026-11-04:** Se entrega la ficha y el profesor da el visto bueno a lo que había y a lo planeado, sin comentarios sobre el backend.
+
+- **2026-11-07:** Al contrastar la ficha con las instrucciones de la sesión 22:
   - Se migra el backend a Firebase. Si resulta muy complicado, se platica con el profesor.
   - Se integran el login con dos roles y los datos con dueño. De la regla RN_07 del hackathon ("sin cuenta ni datos personales") se quita la parte de "sin cuenta". Se conserva la otra mitad: la ubicación no se guarda, solo se usa en el momento para localizar al usuario y los puntos cercanos.
   - La regla de la base se reescribe como Security Rules.
@@ -77,21 +85,8 @@ La estructura que se vio en clase con la Pokédex (refactor a tres capas, revisa
   - Sí se despliega, en dos capas. El asistente puede quedar fuera del despliegue.
   - El pre-registro de la Expo describe lo que la app hace y lo que es. Los registros de Diseño de Software y de Interacción Persona Máquina se hacen por separado.
 
-## Fechas
+- **2026-11-xx:** Basado en un análisis de la situación, se decidió utilizar Supabase como base de datos en la nube, ya que los diseños de la implementación anterior para SQLite podían aprovecharse en gran medida.
 
-**Expo Ingenierías Ibero Puebla, Otoño 2026:**
+- **2026-11-xx:** Se determinó que la mejor solución para la autenticación sería propia del sistema integrado de Supabase, usando Supabase Auth con Microsoft Azure como proveedor de identidad.
 
-| Fecha | Qué |
-| --- | --- |
-| Lun 2 al dom 8 de noviembre, 23:59 | Pre-registro de proyectos (solo el representante) |
-| Lun 9 al lun 16 de noviembre, 23:59 | Envío de documentos a la plataforma |
-| Mar 17 y mié 18 de noviembre, 23:59 | Evaluación editorial |
-| Jue 19 y vie 20 de noviembre, 23:59 | Correcciones editoriales |
-| Lun 23 y mar 24 de noviembre, 23:59 | Revisión de contenido por el comité evaluador |
-| Mié 25 y jue 26 de noviembre, 23:59 | Correcciones de contenido |
-| **Vie 27 de noviembre, 9:00–12:00** | **Evaluación presencial de los proyectos (póster y prototipos)** |
-| Lun 30 de noviembre | Entrega de la relación final de proyectos a la DGA |
-| Jue 3 de diciembre (horario por definir) | Montaje y pre-inauguración, Gimnasio-Auditorio |
-| **Vie 4 de diciembre (horario por definir)** | **Expo Ibero** |
-
-Las fechas de entrega del proyecto en la materia están en Moodle. En Interacción Persona Máquina, el código se entrega el jueves 26 de noviembre: en la práctica, es la fecha límite para el login, Firebase y el despliegue, un día antes de la evaluación presencial.
+- **2026-11-xx:** Se solicitó un despliegue accesible en internet. Para esto, se consideró Vercel, por su facilidad de uso para el proyecto ya desarrollado.
