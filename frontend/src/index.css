@@ -631,6 +631,8 @@ body.cambiando-ancho .panel-flotante { transition: none; }
 .pregunta { border: 0; margin: 32px 0 0; padding: 0; min-width: 0; }
 .pregunta legend { padding: 0; font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.01em; margin-bottom: 12px; }
 .pregunta .ayuda { margin: -6px 0 12px; font-size: var(--t-meta); color: var(--tinta-3); }
+.aviso-ubicacion { margin: 10px 0 12px; font-size: var(--t-meta); color: var(--tinta-2); }
+.aviso-ubicacion:empty { margin: 0 0 12px; }
 .nota-privacidad { margin-top: 12px; text-align: center; font-size: var(--t-meta); color: var(--tinta-3); }
 .inicio .boton.primario { margin-top: 40px; box-shadow: 0 8px 20px rgba(228, 0, 124, .28); }
 .cargando { padding: 72px 20px; text-align: center; color: var(--tinta-3); }

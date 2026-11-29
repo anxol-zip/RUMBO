@@ -143,7 +143,7 @@ Sin responsable ni fecha todavía: se reparten después de la defensa, o antes s
 
 ### Agregar
 
-- [ ] **Ubicación en tiempo real.** Hoy `hooks/useUbicacion.js` lee una sola vez (`getCurrentPosition`). Cambiar a `watchPosition` mientras la app esté abierta (y `clearWatch` al salir), para que el punto del turista se mueva en el mapa y los traslados se recalculen.
-- [ ] **Botón "Usar mi ubicación" desde el inicio**, visible al abrir la app, antes de elegir un lugar. Sin permiso o sin HTTPS se avisa el motivo (los de `onError`) y la app sigue sin ubicación.
+- [x] **Ubicación en tiempo real.** Hecho: `watchPosition` con `clearWatch` al salir; el punto se redibuja al moverte 5 m y el punto de partida se recalcula al moverte 25 m (`data/ubicacion.js`, con pruebas), sin repetir avisos ni mover la cámara a cada paso. Hoy `hooks/useUbicacion.js` lee una sola vez (`getCurrentPosition`). Cambiar a `watchPosition` mientras la app esté abierta (y `clearWatch` al salir), para que el punto del turista se mueva en el mapa y los traslados se recalculen.
+- [x] **Botón "Usar mi ubicación" desde el inicio**, visible al abrir la app, antes de elegir un lugar. Sin permiso o sin HTTPS se avisa el motivo (los de `onError`) y la app sigue sin ubicación. Hecho en `Inicio.jsx`: elige el lugar más cercano y la visita sigue la ubicación desde que empieza; elegir otro lugar a mano deja de seguirla.
 - [ ] **Elegir destino y ver la ubicación actual a la vez:** origen = "Mi ubicación" (o un punto elegido a mano), destino = cualquier lugar. Mostrar los dos en el mapa y abrir la ruta con el `url_como_llegar` que ya existe.
   - *Listo cuando:* en celular, con la ubicación activada, el punto se mueve al caminar y "Cómo llegar" sale desde donde estás hasta el destino elegido.

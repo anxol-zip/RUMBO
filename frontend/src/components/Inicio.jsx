@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { codigoDe } from '../api/cliente.js'
 import { rutaFoto } from '../data/fotos.js'
+import { km, origenDesdeGps } from '../data/ubicacion.js'
+import { useUbicacion } from '../hooks/useUbicacion.js'
 import { useCuenta } from '../cuenta/contexto.js'
 import { INTERESES, TIEMPOS } from '../data/intereses.js'
 import { useIdioma } from '../i18n/contexto.js'
+import Icono from './Icono.jsx'
 import SelectorLugar from './SelectorLugar.jsx'
 
 // Una postal por destino de la zona piloto.
@@ -18,7 +21,9 @@ const porClave = (puntos, clave) => puntos.find((p) => p.clave === clave)
 
 // T1 — Inicio (CU_01): intereses, tiempo disponible y dónde está el turista.
 // Pantalla propia, sin el mapa detrás: el mapa aparece hasta que el turista termina.
-// Sin GPS: en http por la red del stand el celular no lo da (docs/05c §4).
+// "Usar mi ubicación" elige el lugar del catálogo más cercano y, al empezar, la visita la sigue en
+// tiempo real. Sin permiso o sin https (http por la red del stand, docs/05c §4) se dice por qué y se
+// elige de la lista, como siempre. La ubicación no sale del navegador (RN_07).
 function Inicio({ puntos, onListo, onError }) {
   const { t } = useIdioma()
   const { perfil, guardarGustos } = useCuenta()
@@ -29,6 +34,34 @@ function Inicio({ puntos, onListo, onError }) {
   const [horas, setHoras] = useState(5)
   const [origenId, setOrigenId] = useState(() => (porClave(puntos, 'zocalo_puebla') ?? porClave(puntos, 'catedral') ?? puntos[0]).id)
   const [enviando, setEnviando] = useState(false)
+  const [conUbicacion, setConUbicacion] = useState(false)   // el origen salió del GPS
+  const [avisoUbicacion, setAvisoUbicacion] = useState(null)
+  const ubicacion = useUbicacion({
+    onError: (motivo) => { setConUbicacion(false); setAvisoUbicacion(t(`ubic.${motivo}`)) },
+    onPosicion: (gps) => {
+      const r = origenDesdeGps(puntos, gps)
+      if (r.tipo === 'cerca') {
+        setOrigenId(r.punto.id)
+        setConUbicacion(true)
+        setAvisoUbicacion(t('inicio.ubicCerca', { m: Math.round(r.distancia), lugar: r.punto.nombre }))
+        return
+      }
+      setConUbicacion(false)
+      setAvisoUbicacion(r.tipo === 'aproximada'
+        ? t('inicio.ubicAproximada', { km: km(gps.precision) })
+        : t('inicio.ubicLejos', { km: km(r.distancia) }))
+    },
+  })
+  const buscando = ubicacion.estado === 'buscando'
+
+  // Elegir un lugar a mano deja de seguir la ubicación: manda lo que eligió la persona.
+  function elegirOrigen(id) {
+    setOrigenId(id)
+    if (ubicacion.estado === 'inactivo' || ubicacion.estado === 'error') return
+    ubicacion.parar()
+    setConUbicacion(false)
+    setAvisoUbicacion(null)
+  }
 
   function alternarInteres(id) {
     if (intereses.includes(id)) setIntereses(intereses.filter((i) => i !== id))
@@ -41,7 +74,7 @@ function Inicio({ puntos, onListo, onError }) {
     onError(null)
     try {
       if (perfil) guardarGustos(intereses)          // la cuenta los recuerda (FR-016)
-      await onListo({ intereses, horas, origenId })
+      await onListo({ intereses, horas, origenId }, { seguirUbicacion: conUbicacion })
     } catch (e) {
       onError(codigoDe(e))
       setEnviando(false)
@@ -92,10 +125,14 @@ function Inicio({ puntos, onListo, onError }) {
         <fieldset className="pregunta">
           <legend id="etiqueta-origen">{t('inicio.donde')}</legend>
           <p className="ayuda">{t('inicio.dondeAyuda')}</p>
+          <button type="button" className="boton usar-ubicacion" onClick={ubicacion.seguir} disabled={buscando} aria-busy={buscando}>
+            <Icono nombre="pin" />{buscando ? t('mapa.buscando') : t('inicio.usarUbicacion')}
+          </button>
+          <p className="aviso-ubicacion" role="status">{avisoUbicacion}</p>
           <SelectorLugar
             puntos={puntos}
             valor={origenId}
-            onCambiar={setOrigenId}
+            onCambiar={elegirOrigen}
             etiquetaId="etiqueta-origen"
             textos={{ elige: t('selector.elige'), buscar: t('selector.buscar'), sinResultados: t('selector.vacio') }}
           />
