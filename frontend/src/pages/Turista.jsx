@@ -4,6 +4,7 @@ import { api, codigoDe } from '../api/cliente.js'
 import { distanciaM, masCercano } from '../data/geo.js'
 import { grupoDe } from '../data/intereses.js'
 import { ORDEN } from '../data/semaforo.js'
+import { anchoGuardado, estiloAncho, pxPorRemActual } from '../data/anchoPanel.js'
 import { useUbicacion } from '../hooks/useUbicacion.js'
 import { useCuenta } from '../cuenta/contexto.js'
 import { useIdioma } from '../i18n/contexto.js'
@@ -11,7 +12,7 @@ import BotonReporte from '../components/BotonReporte.jsx'
 import Chat from '../components/Chat.jsx'
 import FiltrosLugares from '../components/FiltrosLugares.jsx'
 import GuiaPrimerUso from '../components/GuiaPrimerUso.jsx'
-import BordePanel, { ANCHO_MINIMO } from '../components/BordePanel.jsx'
+import BordePanel from '../components/BordePanel.jsx'
 import Inicio from '../components/Inicio.jsx'
 import Esqueleto from '../components/Esqueleto.jsx'
 import ListaPuntos from '../components/ListaPuntos.jsx'
@@ -101,7 +102,8 @@ function Turista({ catalogo, cargandoCatalogo, errorCatalogo, onReintentar, sesi
   const chatPrevio = useRef(false)
   const [panelAncho, setPanelAncho] = useState(400)    // para que el mapa encuadre a la derecha del panel
   // Ancho elegido arrastrando el borde del panel (ficha, recomendación o "Ver todos"); null = el normal.
-  // Se recuerda en este navegador.
+  // Se recuerda en este navegador como el ancho a letra normal, y se dibuja en rem para que crezca
+  // con el tamaño de letra (data/anchoPanel.js).
   const [anchoElegido, setAnchoElegido] = useState(() => {
     try { return Number(localStorage.getItem('rumbo.anchoPanel')) || null } catch { return null }
   })
@@ -112,7 +114,7 @@ function Turista({ catalogo, cargandoCatalogo, errorCatalogo, onReintentar, sesi
       else localStorage.setItem('rumbo.anchoPanel', String(valor))
     } catch { /* sin almacenamiento: solo dura esta visita */ }
   }
-  const cambiarAncho = (px) => guardarAncho(Math.round(Math.min(Math.max(px, ANCHO_MINIMO), window.innerWidth - 160)))
+  const cambiarAncho = (px) => guardarAncho(anchoGuardado(px, pxPorRemActual(), window.innerWidth))
   const { letra, guiaAbierta, cerrarGuia } = usePreferencias()
   const hoja = useHoja(ESCALA_TEXTO[letra])
   const { t } = useIdioma()
@@ -295,7 +297,7 @@ function Turista({ catalogo, cargandoCatalogo, errorCatalogo, onReintentar, sesi
       <section
         ref={panel}
         className={`panel-flotante${hoja.arrastrando ? ' arrastrando' : ''}${mitad ? ' mitad' : ''}`}
-        style={hoja.movil ? { height: hoja.alto } : mitad && anchoElegido ? { width: anchoElegido } : undefined}
+        style={hoja.movil ? { height: hoja.alto } : mitad && anchoElegido ? { width: estiloAncho(anchoElegido) } : undefined}
         aria-label={t('lista.region')}
       >
         <div className="zona-arrastre" {...hoja.zona}>
