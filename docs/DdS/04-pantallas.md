@@ -10,37 +10,37 @@ Se divide en pantallas y componentes flotantes, dado que algunos segmentos se su
 
 #### Bienvenida y Preferencias iniciales
 
-![pref_init](DdS/RUMBO-Wireframe/Pantalla%201_%20Bienvenida.png)
+![pref_init](RUMBO-Wireframe/Pantalla1_Bienvenida.png)
 
 #### Mapa
 
-![mapa](DdS/RUMBO-Wireframe/Pantalla%202_%20Mapa.png)
+![mapa](RUMBO-Wireframe/Pantalla2_Mapa.png)
 
 #### Controles y reportes de administradores
 
-![admin](DdS/RUMBO-Wireframe/Pantalla%204_%20Administrador.png)
+![admin](RUMBO-Wireframe/Pantalla4_Administrador.png)
 
 #### Acerca de
 
-![acerca de](DdS/RUMBO-Wireframe/Pantalla%203_%20Acerca%20de.png)
+![acerca de](RUMBO-Wireframe/Pantalla3_AcercaDe.png)
 
 ### Componentes flotantes
 
 #### Navbar
 
-![navbar](DdS/RUMBO-Wireframe/Navbar.png)
+![navbar](RUMBO-Wireframe/Navbar.png)
 
 #### Búsqueda y filtrado
 
-![mapa_sidebar](DdS/RUMBO-Wireframe/Destinos%20Hover.png)
+![mapa_sidebar](RUMBO-Wireframe/DestinosHover.png)
 
 #### Accesibilidad
 
-![access](DdS/RUMBO-Wireframe/Accesibilidad%20Hover.png)
+![access](RUMBO-Wireframe/AccesibilidadHover.png)
 
 #### Información de usuario
 
-![perfil](DdS/RUMBO-Wireframe/Usuario%20Hover.png)
+![perfil](RUMBO-Wireframe/UsuarioHover.png)
 
 ## Flujos
 
