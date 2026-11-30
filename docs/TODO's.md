@@ -83,7 +83,7 @@ Lo que falta para cerrar el proyecto en las dos materias, repartido por integran
 
 ## Cristian (`Alexei-el-Ruso`) — solo DdS
 
-- [ ] **Documentos de diseño en `docs/DdS/`**, cada uno en su propio commit:
+- [X] **Documentos de diseño en `docs/DdS/`**, cada uno en su propio commit:
   - `01-requerimientos.md`: visión, actores, 10 historias de usuario o más, requerimientos funcionales y no funcionales.
   - `02-modelo-datos.md`: tablas, campos, relaciones, políticas RLS y la regla de la base (desde `backend/sql/esquema_postgres.sql`).
   - `03-arquitectura.md`: rutas de la API y capas pantalla / lógica / datos del frontend.
