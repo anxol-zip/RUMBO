@@ -155,6 +155,8 @@ a { color: inherit; }
 .boton.ancho { width: 100%; }
 .boton.grande { min-height: 56px; font-size: 1.0625rem; border-radius: var(--r-m); }
 .boton:disabled { opacity: .5; cursor: default; }
+/* Mientras una acción carga (CargandoRumbo), el botón no se ve apagado: se ve ocupado. */
+.boton[aria-busy='true']:disabled { opacity: 1; cursor: progress; }
 .boton-texto { border: 0; background: none; padding: 6px 0; min-height: 44px; font-weight: 600; color: var(--tinta-2); display: inline-flex; gap: 6px; align-items: center; }
 .boton-texto:hover { color: var(--tinta); }
 .boton-icono { width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid var(--linea); background: var(--blanco); display: grid; place-items: center; font-size: 1.125rem; }
@@ -234,8 +236,8 @@ a { color: inherit; }
 .control-mapa { width: 2.75rem; height: 2.75rem; border: 0; background: var(--blanco); color: var(--tinta); font-size: 1.375rem; font-weight: 500; line-height: 1; display: grid; place-items: center; }
 .control-mapa:hover { background: var(--gris-claro); }
 .control-mapa.ubicar { border-radius: var(--r-s); box-shadow: var(--sombra); }
-.control-mapa.ubicar span { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--rosa); position: relative; }
-.control-mapa.ubicar span::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--rosa); }
+.control-mapa.ubicar > span:not(.cargando-rumbo) { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--rosa); position: relative; }
+.control-mapa.ubicar > span:not(.cargando-rumbo)::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--rosa); }
 .aviso-mapa {
   position: absolute; z-index: 1001; left: 50%; bottom: 32px; transform: translateX(-50%); max-width: min(360px, calc(100% - 32px));
   background: var(--tinta); color: var(--blanco); padding: 10px 14px; border-radius: var(--r-s); font-size: 0.875rem; box-shadow: var(--sombra);
@@ -258,8 +260,35 @@ a { color: inherit; }
 .franja-hora .forma { width: 1.4em; height: 1.4em; }
 
 /* ---------- Panel flotante (explorar) ---------- */
-.panel-flotante {
+/* La columna lateral lleva la barra de búsqueda y el panel, con el mismo ancho: el normal, "mitad" (ficha y
+   "Ver todos") o el elegido arrastrando el borde (estilo en línea). En celular no existe (display: contents). */
+.columna-lateral {
   position: absolute; top: 16px; left: 16px; bottom: 16px; width: max(25rem, calc(100% / 3)); max-width: calc(100% - 32px); z-index: 800;
+  display: flex; flex-direction: column; gap: var(--e-2);
+}
+.columna-lateral.mitad { width: max(25rem, calc(50% - 16px)); }
+.buscador-panel {
+  flex: none; position: relative; display: flex; align-items: center; gap: var(--e-2); min-height: 3.25rem; padding: 0 var(--e-2) 0 var(--e-4);
+  background: var(--vidrio); backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border-radius: var(--r-l); box-shadow: var(--sombra); color: var(--tinta-2);
+  transition: box-shadow .15s ease;
+}
+.buscador-panel:focus-within { box-shadow: var(--sombra), 0 0 0 3px var(--rosa-claro); color: var(--rosa-hondo); }
+.buscador-panel .icono { flex: none; width: 1.25em; height: 1.25em; }
+.buscador-campo {
+  flex: 1; min-width: 0; min-height: 44px; border: 0; background: none; padding: 0; color: var(--tinta);
+  font: inherit; font-size: var(--t-cuerpo); outline: none;
+}
+.buscador-campo::placeholder { color: var(--tinta-3); }
+.buscador-campo::-webkit-search-cancel-button { display: none; }
+.buscador-limpiar {
+  flex: none; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: none; color: var(--tinta-2);
+  display: grid; place-items: center; animation: aparece-suave .15s ease both;
+}
+.buscador-limpiar:hover { background: var(--gris-claro); color: var(--tinta); }
+.buscador-limpiar .icono { width: 1.1em; height: 1.1em; }
+.panel-flotante {
+  position: relative; flex: 1; min-height: 0;
   container: panel / inline-size;
   background: var(--vidrio);
   backdrop-filter: saturate(180%) blur(24px);
@@ -286,7 +315,6 @@ a { color: inherit; }
 .boton-ampliar:hover { background: var(--gris-claro); }
 .boton-ampliar[aria-expanded='true'] { border-color: var(--rosa); color: var(--rosa-hondo); }
 /* "Ver todos" y la ficha ocupan media pantalla: se aprecia todo y el mapa sigue a la vista */
-.panel-flotante.mitad { width: max(25rem, calc(50% - 16px)); }
 /* Borde derecho para cambiar el ancho del panel arrastrando (solo en pantallas anchas) */
 .borde-panel {
   position: absolute; top: 0; right: 0; bottom: 0; width: 14px; z-index: 5; cursor: col-resize; touch-action: none;
@@ -299,7 +327,7 @@ a { color: inherit; }
 .borde-panel:focus-visible span { outline: 2px solid var(--rosa); outline-offset: 2px; }
 /* Mientras se arrastra: el cursor se queda y no se selecciona texto */
 body.cambiando-ancho { cursor: col-resize; user-select: none; }
-body.cambiando-ancho .panel-flotante { transition: none; }
+body.cambiando-ancho :is(.panel-flotante, .columna-lateral) { transition: none; }
 /* Barra de filtros: una banda fija entre el encabezado y la lista, para que siempre se vea */
 .filtros { flex: none; display: flex; flex-wrap: wrap; gap: var(--e-2); padding: var(--e-3) var(--e-5); background: var(--talavera-claro); border-block: 1px solid var(--talavera); }
 .filtros .chip { min-height: 44px; font-size: var(--t-cuerpo); font-weight: 600; color: var(--talavera); border-color: var(--talavera); }
@@ -543,6 +571,17 @@ body.cambiando-ancho .panel-flotante { transition: none; }
 @keyframes aparece { from { opacity: 0; transform: scale(1.02); } }
 .foto.mini { width: 76px; height: 76px; flex: none; }
 .foto.mini img { border-radius: var(--r-s); }
+.miniatura-lugar { display: block; }
+.miniatura .miniatura-lugar { width: 100%; height: 100%; }
+/* En "Ver todos" el ícono de estado va en la esquina de abajo a la derecha: la marca se corre a la izquierda. */
+.miniatura .foto-google-marca { text-align: left; padding-left: 5px; }
+/* Foto de Google en la miniatura: aparece suave al llegar y lleva la marca "Google" (sus términos piden atribución). */
+.foto.mini.foto-google img { animation: aparece-suave .3s ease both; }
+.foto-google-marca {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 4px 3px; border-radius: 0 0 var(--r-s) var(--r-s);
+  background: linear-gradient(transparent, rgba(0, 0, 0, .6)); color: #FFFFFF;
+  font-size: .625rem; font-weight: 600; line-height: 1; text-align: center; letter-spacing: .02em; pointer-events: none;
+}
 .foto figcaption { margin-top: var(--e-1); font-size: var(--t-meta); color: var(--tinta-3); }
 .foto figcaption a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .foto figcaption a:hover { text-decoration: underline; }
@@ -644,8 +683,15 @@ body.cambiando-ancho .panel-flotante { transition: none; }
 .pregunta { border: 0; margin: 32px 0 0; padding: 0; min-width: 0; }
 .pregunta legend { padding: 0; font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.01em; margin-bottom: 12px; }
 .pregunta .ayuda { margin: -6px 0 12px; font-size: var(--t-meta); color: var(--tinta-3); }
-.aviso-ubicacion { margin: 10px 0 12px; font-size: var(--t-meta); color: var(--tinta-2); }
-.aviso-ubicacion:empty { margin: 0 0 12px; }
+/* "Usar mi ubicación" y la lista, uno sobre otro con el mismo ancho, separados por "o" */
+.usar-ubicacion { min-height: 56px; border-radius: var(--r-m); border-color: var(--rosa); color: var(--rosa-hondo); }
+.usar-ubicacion:hover { background: var(--rosa-claro); }
+.usar-ubicacion.activa { background: var(--rosa-claro); }
+.usar-ubicacion:disabled { opacity: 1; cursor: progress; }
+.aviso-ubicacion { margin: 10px 0 0; font-size: var(--t-meta); color: var(--tinta-2); }
+.aviso-ubicacion:empty { margin: 0; }
+.divisor-o { display: flex; align-items: center; gap: var(--e-3); margin: var(--e-3) 0; color: var(--tinta-3); font-size: var(--t-meta); font-weight: 600; text-transform: lowercase; }
+.divisor-o::before, .divisor-o::after { content: ''; flex: 1; height: 1px; background: var(--linea); }
 .nota-privacidad { margin-top: 12px; text-align: center; font-size: var(--t-meta); color: var(--tinta-3); }
 .inicio .boton.primario { margin-top: 40px; box-shadow: 0 8px 20px rgba(228, 0, 124, .28); }
 .cargando { padding: 72px 20px; text-align: center; color: var(--tinta-3); }
@@ -1046,7 +1092,7 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
 .muestra-colores .forma { width: 1.6rem; height: 1.6rem; }
 
 /* ---------- Contraste alto: bordes donde antes solo había un fondo gris ---------- */
-:root[data-contraste='alto'] :is(.cabecera, .panel-flotante, .leyenda-mapa, .chat, .opciones-lectura) {
+:root[data-contraste='alto'] :is(.cabecera, .panel-flotante, .buscador-panel, .leyenda-mapa, .chat, .opciones-lectura) {
   backdrop-filter: none; -webkit-backdrop-filter: none; border: 2px solid #000000;
 }
 :root[data-contraste='alto'] :is(.tarjeta-lugar, .lugar-tarjeta, .opcion, .franja-hora, .hora, .espera, .segmentado, .idioma, .control-grupo, .mensaje.asistente) {
@@ -1112,7 +1158,16 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
   .controles-mapa { right: 12px; top: 12px; bottom: auto; }
   .mapa-caja .controles-mapa { left: auto; right: 12px; }
   .aviso-mapa { bottom: auto; top: 12px; }
+  .columna-lateral { display: contents; }
+  /* En celular la barra flota justo encima de la hoja y sube y baja con ella (bottom en línea). */
+  .buscador-panel {
+    position: absolute; z-index: 800; left: 12px; right: 12px; bottom: calc(58dvh + 8px); height: 3rem; min-height: 0;
+    border-radius: var(--r-pill); background: rgba(255, 255, 255, .97);
+    transition: bottom .32s cubic-bezier(.2, .8, .2, 1), box-shadow .15s ease;
+  }
+  .columna-lateral:has(.panel-flotante.arrastrando) .buscador-panel { transition: none; }
   .panel-flotante {
+    position: absolute; z-index: 800;
     top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; height: 58dvh;
     border-radius: var(--r-l) var(--r-l) 0 0; background: rgba(255, 255, 255, .97);
     transition: height .32s cubic-bezier(.2, .8, .2, 1);
@@ -1185,17 +1240,38 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel-flotante, .boton-asistente { transition: none !important; }
+  .panel-flotante, .boton-asistente, .buscador-panel { transition: none !important; }
   .postal, .foto.grande img, .punto-vivo, .selector-opciones, .marcador-yo,
   .vista-semana, .detalle-punto.saliendo, .detalle-punto.regresando { animation: none !important; }
   .semana-celda { transition: none; }
 }
 
 /* ── Ubicación real (useUbicacion): buscando, sin moverse si falla ── */
-.control-mapa.ubicar.buscando span { border-color: var(--linea); border-top-color: var(--rosa); animation: gira 0.8s linear infinite; }
-.control-mapa.ubicar.buscando span::after { display: none; }
 .control-mapa.ubicar:disabled { cursor: progress; }
-@keyframes gira { to { transform: rotate(360deg); } }
+.control-mapa.ubicar .cargando-rumbo { font-size: 1rem; }
+
+/* ── Cargas de acciones: los 2 puntos del logo giran en horizontal (CargandoRumbo.jsx) ──
+   Solo transform y opacity: no mueve el layout. El tamaño va en em para caber en cualquier botón. */
+.cargando-rumbo { position: relative; display: inline-block; flex: none; width: 1.5em; height: 1em; vertical-align: middle; }
+.cargando-rumbo span {
+  position: absolute; top: 50%; left: 50%; width: .56em; height: .56em; margin: -.28em 0 0 -.28em; border-radius: 50%;
+  background: var(--rosa); animation: orbita-rumbo 1.1s cubic-bezier(.45, 0, .55, 1) infinite;
+}
+.cargando-rumbo span + span { background: #FFB8DC; animation-delay: -.55s; }
+/* Sobre rosa (botón primario) el punto principal es blanco, como en el logo. */
+.boton.primario .cargando-rumbo span:first-child, .marca-logo .cargando-rumbo span:first-child { background: var(--blanco); }
+@keyframes orbita-rumbo {
+  0% { transform: translateX(-.45em) scale(1); z-index: 2; }
+  25% { transform: translateX(0) scale(1.18); z-index: 2; }
+  50% { transform: translateX(.45em) scale(1); z-index: 1; }
+  75% { transform: translateX(0) scale(.68); z-index: 1; opacity: .8; }
+  100% { transform: translateX(-.45em) scale(1); z-index: 2; }
+}
+/* Sin movimiento: los dos puntos quietos, uno junto al otro, como en el logo. */
+@media (prefers-reduced-motion: reduce) {
+  .cargando-rumbo span { animation: none; transform: translateX(-.25em); }
+  .cargando-rumbo span + span { transform: translateX(.3em) scale(.8); }
+}
 
 /* ── Benchmarking con REA (nota 15): ahora vs. lo normal, espera reportada y "¿cuándo me conviene ir?" ── */
 .vs-normal { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-meta); font-weight: 600; border-radius: var(--r-pill); padding: 3px 10px; }
@@ -1489,7 +1565,13 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
 .tablero-vacio { padding: var(--e-5) 0; color: var(--tinta-2); }
 .tablero-resumen { margin-bottom: var(--e-3); font-weight: 600; }
 .tablero-campo { font-weight: 650; margin-top: var(--e-2); }
-.tablero-rejilla { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--e-5); align-items: start; }
+.tablero-rejilla { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--e-5); align-items: stretch; }
+/* "Del más al menos lleno" mide lo mismo que la caja del mapa: contain: size hace que no empuje la fila (la altura la
+   pone el mapa) y la lista hace scroll adentro de su propio rectángulo, con la búsqueda fija arriba. */
+.t-lugares { contain: size; display: flex; flex-direction: column; }
+.lugares-ahora-caja { flex: 1; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--linea); border-radius: var(--r-m); overflow: hidden; }
+.lugares-ahora-buscar { flex: none; padding: var(--e-2); border-bottom: 1px solid var(--linea); background: var(--gris-claro); }
+.lugares-ahora-buscar .campo { width: 100%; background: var(--blanco); }
 .t-ancho { grid-column: 1 / -1; }
 .t-mapa .mapa-caja { height: 26rem; }
 
@@ -1541,7 +1623,10 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
 :is(.apilada-parte, .apilada-punto).cerrado { background: var(--cerrado-marca); }
 
 /* Lugares del más al menos lleno */
-.lugares-ahora { list-style: none; margin: 0 0 var(--e-3); padding: 0; }
+.lugares-ahora { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 0 var(--e-3); }
+.lugares-ahora:focus-visible { outline: 2px solid var(--rosa); outline-offset: -2px; }
+.lugares-ahora li:last-child { border-bottom: 0; }
+.lugares-ahora .lugares-ahora-vacio { display: block; padding: var(--e-4) 0; color: var(--tinta-2); font-size: var(--t-meta); }
 .lugares-ahora li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--e-3); padding: var(--e-2) 0; border-bottom: 1px solid var(--linea); }
 .lugares-ahora li .forma { width: 1.6em; height: 1.6em; }
 .lugares-ahora li.apagado .lugares-ahora-nombre { color: var(--tinta-2); }
@@ -1597,6 +1682,9 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
 
 @media (max-width: 960px) {
   .tablero-rejilla, .ajustes { grid-template-columns: minmax(0, 1fr); }
+  /* En una columna ya no hay mapa al lado: la caja tiene su propia altura. */
+  .t-lugares { contain: none; }
+  .lugares-ahora-caja { flex: none; height: 26rem; }
   .tablero-actividad { justify-items: start; text-align: left; }
 }
 @media (max-width: 640px) {
@@ -1610,3 +1698,49 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
 }
 :root[data-contraste='alto'] :is(.atencion-aviso, .indicador, .tablero-caja, .denuncia, .ajuste, .flujo) { border-color: #000000; }
 
+
+/* ── Movimiento (punto 6): que la página fluya sin pesar ──
+   Reglas: las pantallas y componentes nuevos cargan con su esqueleto (Esqueleto.jsx) y entran suave; las acciones
+   cargan con los 2 puntos del logo (CargandoRumbo.jsx). Solo opacity y transform (no mueven el layout ni hacen
+   repintar el mapa), duraciones cortas y nada con prefers-reduced-motion. */
+@keyframes aparece-suave { from { opacity: 0; } }
+@keyframes entra-suave { from { opacity: 0; transform: translateY(6px); } }
+/* Cambiar de vista en el panel (lista, ficha, "Mejor ve a…"): el contenido nuevo entra. */
+.panel-cuerpo { animation: entra-suave .24s cubic-bezier(.2, .8, .2, 1) both; }
+/* La ficha y "Mejor ve a…" reemplazan a su esqueleto: lo de arriba entra suave en lugar de saltar. (En sus hijos y
+   no en el artículo, que ya tiene sus propias animaciones al abrir y cerrar la semana.) */
+.detalle-punto > :is(.volver, .ficha-portada, .ficha-destino, .ficha-titulo), .opcion.recomendada, .rec-pedido {
+  animation: entra-suave .28s cubic-bezier(.2, .8, .2, 1) both;
+}
+.detalle-punto > .ficha-destino, .detalle-punto > .ficha-titulo { animation-delay: 40ms; }
+/* La lista entra escalonada, solo los primeros 10 (los de más abajo no se ven al entrar). */
+.lista-lugares > li:nth-child(-n + 10), .todos li:nth-child(-n + 10) { animation: entra-suave .3s cubic-bezier(.2, .8, .2, 1) both; }
+.lista-lugares > li:nth-child(2), .todos li:nth-child(2) { animation-delay: 30ms; }
+.lista-lugares > li:nth-child(3), .todos li:nth-child(3) { animation-delay: 60ms; }
+.lista-lugares > li:nth-child(4), .todos li:nth-child(4) { animation-delay: 90ms; }
+.lista-lugares > li:nth-child(5), .todos li:nth-child(5) { animation-delay: 120ms; }
+.lista-lugares > li:nth-child(6), .todos li:nth-child(6) { animation-delay: 150ms; }
+.lista-lugares > li:nth-child(7), .todos li:nth-child(7) { animation-delay: 180ms; }
+.lista-lugares > li:nth-child(8), .todos li:nth-child(8) { animation-delay: 210ms; }
+.lista-lugares > li:nth-child(9), .todos li:nth-child(9) { animation-delay: 240ms; }
+.lista-lugares > li:nth-child(10), .todos li:nth-child(10) { animation-delay: 270ms; }
+/* Las tarjetas responden al pasar el cursor (solo con mouse: en celular no hay hover). */
+@media (hover: hover) {
+  .tarjeta-lugar, .lugar-tarjeta { transition: background .15s ease, border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+  .tarjeta-lugar:hover, .lugar-tarjeta:hover { transform: translateY(-1px); box-shadow: var(--sombra-s); }
+  .tarjeta-lugar:active, .lugar-tarjeta:active { transform: scale(.99); }
+}
+/* Pestañas del Dashboard y mensajes del asistente. */
+.tablero-seccion { animation: entra-suave .24s cubic-bezier(.2, .8, .2, 1) both; }
+.mensaje { animation: entra-suave .22s cubic-bezier(.2, .8, .2, 1) both; }
+.mensaje.pensando { display: inline-flex; align-items: center; gap: var(--e-2); }
+/* Inicio: las preguntas entran una tras otra al abrir la app. */
+.inicio-contenido > * { animation: entra-suave .35s cubic-bezier(.2, .8, .2, 1) both; }
+.inicio-contenido > :nth-child(2) { animation-delay: 60ms; }
+.inicio-contenido > :nth-child(3) { animation-delay: 120ms; }
+.inicio-contenido > :nth-child(n + 4) { animation-delay: 180ms; }
+@media (prefers-reduced-motion: reduce) {
+  .panel-cuerpo, .detalle-punto > *, .opcion.recomendada, .rec-pedido, .lista-lugares > li, .todos li, .tablero-seccion, .mensaje,
+  .inicio-contenido > *, .buscador-limpiar, .foto.mini.foto-google img { animation: none !important; }
+  .tarjeta-lugar:hover, .lugar-tarjeta:hover { transform: none; }
+}

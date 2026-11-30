@@ -163,7 +163,7 @@ function ContenidoPanel({ onError }) {
         ))}
       </div>
 
-      <section id={`tablero-seccion-${pestana}`} role="tabpanel" aria-labelledby={`tablero-pestana-${pestana}`} className="tablero-seccion">
+      <section key={pestana} id={`tablero-seccion-${pestana}`} role="tabpanel" aria-labelledby={`tablero-pestana-${pestana}`} className="tablero-seccion">
         {pestana === 'resumen' && <>
           <Atencion avisos={avisos} cargandoDenuncias={denuncias.estado === 'cargando'} onIr={ir} />
           <Indicadores hoy={afluencia.hoy} derrama={derrama} puntos={afluencia.puntos} />

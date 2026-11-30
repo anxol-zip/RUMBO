@@ -3,6 +3,7 @@ import { api, codigoDe } from '../api/cliente.js'
 import { useIdioma } from '../i18n/contexto.js'
 import { useDialogo } from '../hooks/useDialogo.js'
 import Semaforo from './Semaforo.jsx'
+import CargandoRumbo from './CargandoRumbo.jsx'
 
 // El modelo cita sus fuentes como [punto-12]; en pantalla se numeran [1], [2]… en el orden
 // de la lista de fuentes que arma el backend (RN_10).
@@ -98,7 +99,7 @@ function Chat({ sesionId, origenId, onCerrar }) {
             )}
           </div>
         ))}
-        {pensando && <div className="mensaje asistente suave">{t('chat.pensando')}</div>}
+        {pensando && <div className="mensaje asistente suave pensando"><CargandoRumbo />{t('chat.pensando')}</div>}
       </div>
 
       {!yaPregunto && (

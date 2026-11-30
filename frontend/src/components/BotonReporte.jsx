@@ -5,6 +5,7 @@ import IconoEstado from './IconoEstado.jsx'
 import { mensajeReporte } from '../i18n/backend.js'
 import { useIdioma } from '../i18n/contexto.js'
 import { useDialogo } from '../hooks/useDialogo.js'
+import CargandoRumbo from './CargandoRumbo.jsx'
 
 const NIVELES = [
   { nivel: 1, color: 'verde', texto: 'rep.vacio' },
@@ -44,7 +45,7 @@ function BotonReporte({ punto, sesionId, distanciaM = null, onCerrar, onReportad
 
         {!resultado && (
           <>
-            <p className="secundario">{t('rep.pregunta')}</p>
+            <p className="secundario">{t('rep.pregunta')}{enviando && <> <CargandoRumbo /></>}</p>
             <div className="niveles">
               {NIVELES.map((n) => (
                 <button key={n.nivel} type="button" className={`nivel ${n.color}`} disabled={enviando} onClick={() => reportar(n.nivel)}>

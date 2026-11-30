@@ -155,3 +155,32 @@ def test_solo_foto_tambien_cuenta(con_llave):
     d = google.datos("ChIJ1", "es", con_foto=True, pedir=lambda url, *a, **k: (
         {"photoUri": "https://lh3.googleusercontent.com/p/x"} if "/media?" in url else solo))
     assert d["disponible"] and d["foto"]["url"].endswith("/p/x")
+
+
+def test_solo_foto_pide_solo_photos_y_a_200_px(con_llave):
+    """Miniatura de la lista: sin horario ni precio (SKU más barato) y la foto a 200 px."""
+    pedidos = []
+
+    def pedir(url, campos, llave, cuerpo=None, timeout=None):
+        pedidos.append((url, campos))
+        if "/media?" in url:
+            return {"photoUri": "https://lh3.googleusercontent.com/p/abc=s200"}
+        return {"photos": CON_FOTO["photos"]}
+
+    d = google.solo_foto("ChIJ1", pedir=pedir)
+    assert d["disponible"] and d["motivo"] is None and d["foto"]["url"].endswith("=s200")
+    assert pedidos[0][1] == "photos"
+    assert "maxWidthPx=200" in pedidos[1][0]
+    assert "llave-secreta" not in str(d)
+
+
+def test_solo_foto_sin_place_id_sin_llave_o_sin_fotos(monkeypatch, con_llave):
+    def no_llamar(*a, **k):
+        raise AssertionError("no debió llamar a Google")
+
+    assert google.solo_foto(None, pedir=no_llamar)["motivo"] == "sin_place_id"
+    assert google.solo_foto("ChIJ1", pedir=lambda *a, **k: {})["foto"] is None
+    assert google.solo_foto("ChIJ1", pedir=lambda *a, **k: (_ for _ in ()).throw(google.Cuota()))["motivo"] == "cuota"
+    monkeypatch.delenv("GOOGLE_MAPS_API_KEY")
+    monkeypatch.setattr(google, "clave", lambda nombre: None)
+    assert google.solo_foto("ChIJ1", pedir=no_llamar)["motivo"] == "sin_llave"

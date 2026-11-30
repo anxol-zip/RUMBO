@@ -335,3 +335,62 @@ def test_datos_google_solo_para_lugares_con_place_id(cliente, monkeypatch):
     with conectar() as con:
         fila = con.execute("SELECT ficha, fuente_texto FROM punto WHERE id = 3").fetchone()
     assert "Monday" not in str(dict(fila))
+
+
+def test_traslados_desde_la_ubicacion_real(cliente, monkeypatch):
+    """Con lat y lon, los traslados salen de la ubicación del turista (ORS en vivo), no del punto elegido."""
+    from turismo_core import traslados
+
+    c, _ = cliente
+    llamadas = []
+
+    def consultar(coordenadas, origenes, destinos, modo, api_key, timeout=None):
+        llamadas.append(modo)
+        segundos = {"coche": [600.0, 900.0, 1200.0], "pie": [300.0, 2400.0, 3000.0]}[modo]
+        return {"durations": [segundos], "distances": [[0.4, 3.0, 4.0]]}
+
+    monkeypatch.setattr(traslados, "_recientes", {})
+    monkeypatch.setattr(traslados, "_consultar_bloque", consultar)
+    monkeypatch.setenv("ORS_API_KEY", "k")
+
+    r = c.get("/api/semaforo?origen_id=2&lat=19.041&lon=-98.201").json()
+    por_id = {p["id"]: p["traslado"] for p in r["puntos"]}
+    assert por_id[1] == {"minutos": 5, "modo": "a pie"}                 # 5 min a pie (≤ 20): caminando
+    assert por_id[2]["minutos"] == 15 and por_id[2]["modo"] == "en coche"
+    assert llamadas == ["coche", "pie"]
+
+    e = c.get("/api/puntos/2/estado?origen_id=1&lat=19.041&lon=-98.201").json()
+    assert e["traslado"]["desde"] is None and e["traslado"]["minutos"] == 15
+    assert llamadas == ["coche", "pie"]                                   # misma celda: no vuelve a llamar
+
+    sid = sesion(c, intereses=["historia"], origen_id=2)
+    rec = c.post("/api/recomendar", json={"sesion_id": sid, "punto_id": 2, "lat": 19.041, "lon": -98.201}).json()
+    assert rec["alternativa"]["id"] == 1 and rec["alternativa"]["traslado"]["minutos"] == 5
+
+    # Solo una de las dos coordenadas no cuenta: sale del punto elegido, como antes.
+    solo_lat = c.get("/api/puntos/2/estado?origen_id=1&lat=19.041").json()
+    assert solo_lat["traslado"] == {"desde": 1, "minutos": 20, "modo": "en coche"}
+    assert c.get("/api/semaforo?lat=200&lon=0").status_code == 422
+
+
+def test_foto_google_para_la_miniatura(cliente, monkeypatch):
+    c, _ = cliente
+    pedidos = []
+
+    def pedir(url, campos, llave, cuerpo=None, timeout=None):
+        pedidos.append(campos)
+        if "/media?" in url:
+            return {"photoUri": "https://lh3.googleusercontent.com/p/mini"}
+        return {"photos": [{"name": "places/ChIJx/photos/A", "authorAttributions": [{"displayName": "Ana"}]}]}
+
+    monkeypatch.setattr(google, "_pedir", pedir)
+    monkeypatch.setenv("GOOGLE_MAPS_API_KEY", "k")
+    assert c.get("/api/puntos/99/google/foto").status_code == 404
+    assert c.get("/api/puntos/1/google/foto").json()["motivo"] == "sin_place_id" and pedidos == []
+    with conectar() as con:
+        con.execute("UPDATE punto SET google_place_id = 'ChIJx', verificado = 0 WHERE id = 3")
+    d = c.get("/api/puntos/3/google/foto").json()
+    assert d["disponible"] and d["foto"] == {"url": "https://lh3.googleusercontent.com/p/mini",
+                                             "autores": [{"nombre": "Ana", "uri": None}]}
+    assert pedidos == ["photos", ""]
+    assert c.get("/api/puntos/3/google/foto?tamano=enorme").status_code == 422

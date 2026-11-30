@@ -5,6 +5,7 @@ import { useIdioma } from '../../i18n/contexto.js'
 import IconoEstado from '../IconoEstado.jsx'
 import SelectorLugar from '../SelectorLugar.jsx'
 import Semaforo from '../Semaforo.jsx'
+import CargandoRumbo from '../CargandoRumbo.jsx'
 
 const COLORES = ['verde', 'amarillo', 'rojo']
 const DURACIONES = [1, 2, 4, 8]
@@ -66,8 +67,8 @@ function FijarColor({ puntos, puntoInicial, ajustes, onFijar, onQuitar, onError 
           ))}
         </div>
 
-        <button type="submit" className="boton primario grande" disabled={!valido || enviando}>
-          {actual ? t('tablero.ajuste.fijarEn', { lugar: actual.nombre, color: t(`tablero.color.${color}`).toLowerCase() }) : t('tablero.ajuste.fijar')}
+        <button type="submit" className="boton primario grande" disabled={!valido || enviando} aria-busy={enviando}>
+          {enviando && <CargandoRumbo />}{actual ? t('tablero.ajuste.fijarEn', { lugar: actual.nombre, color: t(`tablero.color.${color}`).toLowerCase() }) : t('tablero.ajuste.fijar')}
         </button>
       </form>
 

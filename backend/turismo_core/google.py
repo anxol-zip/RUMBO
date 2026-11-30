@@ -28,6 +28,10 @@ CAMPOS_DETALLES = ("regularOpeningHours.weekdayDescriptions,currentOpeningHours.
 CAMPO_FOTOS = ",photos"
 URL_FOTO = "https://places.googleapis.com/v1/{nombre}/media?maxWidthPx={ancho}&skipHttpRedirect=true"
 ANCHO_FOTO = 900          # igual que nuestras fotos grandes
+ANCHO_MINI = 200          # miniatura de la lista, igual que nuestras fotos mini
+# Solo la foto (miniatura de la lista): Place Details con solo `photos` es el SKU Pro (5,000 gratis al mes),
+# más barato que el Enterprise del horario y el precio; después, una llamada a Place Photos.
+CAMPOS_SOLO_FOTO = "photos"
 # Google devuelve la foto como un enlace temporal en su dominio; cualquier otra cosa se descarta.
 HOSTS_FOTO = (".googleusercontent.com", ".ggpht.com")
 # Text Search con solo id, nombre y ubicación: SKU "Pro" (5,000 gratis al mes).
@@ -77,14 +81,14 @@ def _url_foto_valida(url: object) -> bool:
     return partes.scheme == "https" and bool(partes.hostname) and partes.hostname.endswith(HOSTS_FOTO)
 
 
-def _foto(d: dict, llave: str, pedir) -> dict | None:
+def _foto(d: dict, llave: str, pedir, ancho: int = ANCHO_FOTO) -> dict | None:
     """La primera foto del lugar: enlace temporal de Google (no se guarda) y sus autores, que hay que mostrar."""
     fotos = d.get("photos") or []
     if not fotos or not fotos[0].get("name", "").startswith("places/"):
         return None
     primera = fotos[0]
     try:
-        media = pedir(URL_FOTO.format(nombre=primera["name"], ancho=ANCHO_FOTO), "", llave)
+        media = pedir(URL_FOTO.format(nombre=primera["name"], ancho=ancho), "", llave)
     except Cuota:
         return None
     except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError, KeyError, TypeError):
@@ -144,6 +148,28 @@ def datos(place_id: str | None, idioma: str = "es", pedir=None, con_foto: bool =
         return vacio("cuota")
     except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError, KeyError, TypeError):
         return vacio("error")
+
+
+def solo_foto(place_id: str | None, ancho: int = ANCHO_MINI, pedir=None) -> dict:
+    """Solo la primera foto (para la miniatura de la lista), sin horario ni precio. Nunca lanza:
+    ``{"disponible", "motivo", "foto"}``; sin foto, ``disponible = False``."""
+    def sin(motivo: str) -> dict:
+        return {"disponible": False, "motivo": motivo, "foto": None}
+    if not place_id:
+        return sin("sin_place_id")
+    llave = _llave()
+    if not llave:
+        return sin("sin_llave")
+    pedir = pedir or _pedir
+    try:
+        d = pedir(URL_DETALLES.format(place_id=urllib.parse.quote(place_id, safe=""), idioma="es"),
+                  CAMPOS_SOLO_FOTO, llave)
+    except Cuota:
+        return sin("cuota")
+    except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError, KeyError, TypeError):
+        return sin("error")
+    foto = _foto(d, llave, pedir, ancho)
+    return {"disponible": True, "motivo": None, "foto": foto} if foto else sin("error")
 
 
 def coincide(nombre: str, lat: float, lon: float, lugar: dict) -> bool:

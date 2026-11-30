@@ -22,7 +22,8 @@ def crear_sesion(s: SesionIn, con: Con, ahora: Ahora, demo: EsDemo):
 def recomendar(r: RecomendarIn, con: Con, ahora: Ahora):
     """"Mejor ve a…": si el punto está en rojo, cerrado o con lluvia fuerte al aire libre, propone otro
     (nunca en rojo, parecido y a menos de 1 h, RN_02) y otra hora. Sin ``punto_id``: el mejor lugar ahora."""
-    return servicio.recomendar(con, ahora, r.sesion_id, r.punto_id, r.origen_id, r.intereses, r.horas)
+    gps = (r.lat, r.lon) if r.lat is not None and r.lon is not None else None
+    return servicio.recomendar(con, ahora, r.sesion_id, r.punto_id, r.origen_id, r.intereses, r.horas, gps)
 
 
 @router.post("/busquedas/{busqueda_id}/aceptar", response_model=RespuestaBusquedaOut)
