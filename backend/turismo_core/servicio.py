@@ -18,6 +18,9 @@ from datetime import datetime, timedelta
 
 from turismo_core import clima, google, trafico
 from turismo_core import recomendador as rec
+from turismo_core import traslados as ruteo
+from turismo_core.ampliar import distancia_m
+from turismo_core.config import clave
 from turismo_core.conveniencia import conveniencia
 from turismo_core.reportes import ReportePrevio, VIDA_MAX, filtrar
 from turismo_core.semaforo import color as color_de
@@ -100,13 +103,14 @@ def punto_dict(p: PuntoAhora) -> dict:
     }
 
 
-def traslado_dict(minutos: float | None, modo: str | None, factor: float | None, desde: int | None = None) -> dict | None:
+def traslado_dict(minutos: float | None, modo: str | None, factor: float | None, desde: int | None | bool = False
+                  ) -> dict | None:
     """Traslado para la API. En coche dice el factor de tráfico vigente y los minutos sin tráfico (paso 10);
     ``factor_trafico`` = None significa "sin tráfico en vivo" (misma zona, de noche o sin consulta reciente)."""
     if minutos is None:
         return None
     d = {"minutos": rec.minutos_texto(minutos), "modo": modo}
-    if desde is not None:
+    if desde is not False:                    # la tarjeta siempre lo lleva (None: desde tu ubicación)
         d = {"desde": desde} | d
     if modo == "en coche":
         d |= {"factor_trafico": factor, "sin_trafico_min": rec.minutos_texto(minutos / (factor or 1.0))}
@@ -138,11 +142,48 @@ def _existe_punto(con: psycopg.Connection, punto_id: int) -> None:
         raise NoEncontrado(f"No existe el punto {punto_id}")
 
 
-def datos_google(con: psycopg.Connection, punto_id: int, idioma: str) -> dict:
+Coordenadas = tuple[float, float]
+
+
+def _traslados_desde(con: psycopg.Connection, ahora: datetime, origen_id: int | None, gps: Coordenadas | None
+                     ) -> tuple[dict, int | None, object]:
+    """(matriz, origen, factor_de) para calcular traslados.
+
+    Con ``gps`` (la ubicación real del turista, RN_07: se usa y no se guarda) la matriz lleva una fila más,
+    desde el origen ``ruteo.UBICACION``, pedida a ORS en el momento (o estimada si ORS no responde). En coche se
+    le aplica el tráfico vigente del punto del catálogo más cercano, que es el que comparte su zona.
+    Sin ``gps``, el origen es ``origen_id`` (un punto del catálogo), como siempre."""
+    matriz = traslados(con, ahora)
+    f = trafico.factores_vigentes(con, ahora)
+    if gps is None:
+        if origen_id is not None:
+            _existe_punto(con, origen_id)
+        return matriz, origen_id, (lambda destino: f.de(origen_id, destino) if origen_id is not None else None)
+    lat, lon = gps
+    puntos = {r["id"]: (r["lat"], r["lon"]) for r in con.execute("SELECT id, lat, lon FROM punto")}
+    if not puntos:
+        return matriz, None, (lambda destino: None)
+    cerca = min(puntos, key=lambda pid: distancia_m(lat, lon, *puntos[pid]))
+    fila, _ = ruteo.desde_coordenadas(lat, lon, puntos, clave("ORS_API_KEY"))
+    for pid, (coche, pie) in fila.items():
+        matriz[(ruteo.UBICACION, pid)] = (None if coche is None else coche * (f.de(cerca, pid) or 1.0), pie)
+    return matriz, ruteo.UBICACION, (lambda destino: f.de(cerca, destino))
+
+
+def datos_google(con: psycopg.Connection, punto_id: int, idioma: str, con_foto: bool = False) -> dict:
     """Ficha → Google Places en vivo (feature 004). Solo se lee el place_id; lo que responde Google no se guarda."""
     _existe_punto(con, punto_id)
     fila = con.execute("SELECT google_place_id FROM punto WHERE id = %s", (punto_id,)).fetchone()
-    return google.datos(fila["google_place_id"], idioma)
+    return google.datos(fila["google_place_id"], idioma, con_foto=con_foto)
+
+
+def foto_google(con: psycopg.Connection, punto_id: int, tamano: str = "mini") -> dict:
+    """Miniatura de la lista → solo la foto de Google Places, en vivo y sin guardarse. Los lugares con foto propia
+    (los curados, sin place_id) responden sin llamar a Google."""
+    _existe_punto(con, punto_id)
+    fila = con.execute("SELECT google_place_id FROM punto WHERE id = %s", (punto_id,)).fetchone()
+    ancho = google.ANCHO_MINI if tamano == "mini" else google.ANCHO_FOTO
+    return google.solo_foto(fila["google_place_id"], ancho)
 
 
 def _sesion(con: psycopg.Connection, sesion_id: str) -> dict:
@@ -180,25 +221,25 @@ def _horario(texto: str | None) -> dict | str | None:
         return texto
 
 
-def semaforo(con: psycopg.Connection, ahora: datetime, origen_id: int | None = None) -> dict:
-    """Todos los puntos, ordenados por conveniencia (los cerrados al final)."""
-    if origen_id is not None:
-        _existe_punto(con, origen_id)
+def semaforo(con: psycopg.Connection, ahora: datetime, origen_id: int | None = None,
+             gps: Coordenadas | None = None) -> dict:
+    """Todos los puntos, ordenados por conveniencia (los cerrados al final). Los traslados salen de ``gps`` (la
+    ubicación real) si llega, y si no de ``origen_id``."""
+    matriz, origen, factor_de = _traslados_desde(con, ahora, origen_id, gps)
     puntos = situacion(con, ahora)
-    matriz = traslados(con, ahora)
-    f = trafico.factores_vigentes(con, ahora)
     filas = []
     for p in puntos.values():
-        minutos, modo = rec.traslado(origen_id, p.id, matriz)
+        minutos, modo = rec.traslado(origen, p.id, matriz)
         d = punto_dict(p)
-        d["traslado"] = traslado_dict(minutos, modo, f.de(origen_id, p.id) if origen_id else None)
+        d["traslado"] = traslado_dict(minutos, modo, factor_de(p.id))
         d["conveniencia"] = None if not p.abierto else conveniencia(p, minutos).total
         filas.append(d)
     filas.sort(key=lambda d: (d["conveniencia"] is None, -(d["conveniencia"] or 0)))
     return {"datos": frescura(con, ahora), "puntos": filas}
 
 
-def estado_punto(con: psycopg.Connection, punto_id: int, ahora: datetime, origen_id: int | None = None) -> dict:
+def estado_punto(con: psycopg.Connection, punto_id: int, ahora: datetime, origen_id: int | None = None,
+                 gps: Coordenadas | None = None) -> dict:
     """Todo lo de la tarjeta del punto (T3)."""
     _existe_punto(con, punto_id)
     p = situacion(con, ahora)[punto_id]
@@ -214,11 +255,12 @@ def estado_punto(con: psycopg.Connection, punto_id: int, ahora: datetime, origen
         {"hora": _iso(pr.valido_para), "temp_c": pr.temp_c, "prob_lluvia_pct": pr.prob_lluvia_pct,
          "lluvia_mm": pr.lluvia_mm, "lluvia": clima.nivel_lluvia(pr.prob_lluvia_pct, pr.lluvia_mm)}
         for (pid, _), pr in sorted(pron.items(), key=lambda kv: kv[0][1]) if pid == punto_id]
-    if origen_id is not None:
-        _existe_punto(con, origen_id)
-        minutos, modo = rec.traslado(origen_id, punto_id, traslados(con, ahora))
-        salida["traslado"] = traslado_dict(minutos, modo, trafico.factores_vigentes(con, ahora).de(origen_id, punto_id),
-                                           desde=origen_id)
+    if origen_id is not None or gps is not None:
+        matriz, origen, factor_de = _traslados_desde(con, ahora, origen_id, gps)
+        minutos, modo = rec.traslado(origen, punto_id, matriz)
+        # `desde` = None: desde la ubicación del turista, que no es un punto del catálogo.
+        salida["traslado"] = traslado_dict(minutos, modo, factor_de(punto_id),
+                                           desde=None if gps is not None else origen_id)
     else:
         salida["traslado"] = None
     salida["proximos_eventos"] = [dict(r) for r in con.execute(
@@ -392,21 +434,32 @@ def _candidato_dict(c: rec.Candidato, factor: float | None = None) -> dict:
 
 def calcular_recomendacion(con: psycopg.Connection, ahora: datetime, punto_id: int | None = None,
                            origen_id: int | None = None, intereses: Iterable[str] = (),
-                           horas: float | None = None) -> rec.Recomendacion:
+                           horas: float | None = None, gps: Coordenadas | None = None) -> rec.Recomendacion:
     """Solo calcula (no guarda nada): la usan la API (que sí guarda la búsqueda) y el servidor MCP."""
-    for pid in (punto_id, origen_id):
-        if pid is not None:
-            _existe_punto(con, pid)
-    return rec.recomendar(situacion(con, ahora), traslados(con, ahora), ahora, pedido_id=punto_id, origen_id=origen_id,
-                          intereses=list(intereses), horas=horas,
-                          pronostico_pedido=pronostico_punto(con, punto_id, ahora) if punto_id else ())
+    return _calcular_recomendacion(con, ahora, punto_id, origen_id, intereses, horas, gps)[0]
+
+
+def _calcular_recomendacion(con, ahora, punto_id, origen_id, intereses, horas, gps):
+    """La recomendación y el ``factor_de`` del origen que se usó (para el tráfico de cada candidato)."""
+    if punto_id is not None:
+        _existe_punto(con, punto_id)
+    if gps is None and origen_id is None:          # sin origen, los traslados salen del lugar pedido
+        matriz, origen, factor_de = _traslados_desde(con, ahora, punto_id, None)
+    else:
+        matriz, origen, factor_de = _traslados_desde(con, ahora, origen_id, gps)
+    r = rec.recomendar(situacion(con, ahora), matriz, ahora, pedido_id=punto_id, origen_id=origen,
+                       intereses=list(intereses), horas=horas,
+                       pronostico_pedido=pronostico_punto(con, punto_id, ahora) if punto_id else ())
+    return r, factor_de
 
 
 def recomendacion_dict(r: rec.Recomendacion, factores: trafico.Factores | None = None,
-                       origen_id: int | None = None) -> dict:
+                       origen_id: int | None = None, factor_de=None) -> dict:
     origen = origen_id if origen_id is not None else (r.pedido.id if r.pedido else None)
 
     def factor(c: rec.Candidato) -> float | None:
+        if factor_de is not None:
+            return factor_de(c.punto.id)
         return factores.de(origen, c.punto.id) if factores and origen is not None else None
 
     return {
@@ -422,21 +475,21 @@ def recomendacion_dict(r: rec.Recomendacion, factores: trafico.Factores | None =
 
 def recomendar(con: psycopg.Connection, ahora: datetime, sesion_id: str, punto_id: int | None = None,
                origen_id: int | None = None, intereses: Iterable[str] | None = None,
-               horas: float | None = None) -> dict:
+               horas: float | None = None, gps: Coordenadas | None = None) -> dict:
     """Lo que no venga en la petición se toma del perfil de la sesión. Cada consulta se guarda en ``busqueda``."""
     s = _sesion(con, sesion_id)
     perfil = json.loads(s["perfil"] or "{}")
     intereses = list(intereses) if intereses else perfil.get("intereses", [])
     horas = horas if horas is not None else perfil.get("horas")
     origen_id = origen_id if origen_id is not None else perfil.get("origen_id")
-    r = calcular_recomendacion(con, ahora, punto_id, origen_id, intereses, horas)
+    r, factor_de = _calcular_recomendacion(con, ahora, punto_id, origen_id, intereses, horas, gps)
 
     motivo = r.motivo or ("intereses" if punto_id is None else "sin_cambio")
     cur = con.execute(
         "INSERT INTO busqueda (sesion_id, creada_en, punto_pedido, punto_sugerido, motivo) VALUES (%s, %s, %s, %s, %s) RETURNING id",
         (sesion_id, ahora.isoformat(timespec="seconds"), punto_id,
          r.alternativa.punto.id if r.alternativa else None, motivo))
-    return {"busqueda_id": cur.fetchone()["id"]} | recomendacion_dict(r, trafico.factores_vigentes(con, ahora), origen_id)
+    return {"busqueda_id": cur.fetchone()["id"]} | recomendacion_dict(r, origen_id=origen_id, factor_de=factor_de)
 
 
 def responder_busqueda(con: psycopg.Connection, busqueda_id: int, aceptada: bool = True) -> dict:

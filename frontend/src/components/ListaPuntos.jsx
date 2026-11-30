@@ -2,7 +2,7 @@ import { detalleLista } from '../data/detalleLista.js'
 import { textoTraslado } from '../data/formato.js'
 import { useIdioma } from '../i18n/contexto.js'
 import BotonFavorito from './BotonFavorito.jsx'
-import Foto from './Foto.jsx'
+import MiniaturaLugar from './MiniaturaLugar.jsx'
 import Semaforo from './Semaforo.jsx'
 
 // Lista ordenada por conveniencia (T2): primero lo que está en buen momento,
@@ -24,7 +24,7 @@ function ListaPuntos({ puntos, intereses = [], seleccionadoId, onSeleccionar }) 
             aria-current={p.id === seleccionadoId}
             onClick={() => onSeleccionar(p.id)}
           >
-            <Foto id={p.clave} tamano="mini" />
+            <MiniaturaLugar punto={p} />
             <div className="tarjeta-texto">
               <h3>{p.nombre}</h3>
               <div className="meta">

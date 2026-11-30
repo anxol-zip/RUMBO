@@ -26,6 +26,9 @@ class RecomendarIn(BaseModel):
     origen_id: int | None = Field(default=None, description="Dónde está; si falta, el de la sesión")
     intereses: list[str] | None = Field(default=None, description="Si faltan, los de la sesión")
     horas: float | None = Field(default=None, gt=0, le=24)
+    lat: float | None = Field(default=None, ge=-90, le=90,
+                              description="Ubicación real del turista (con lon); manda sobre origen_id y no se guarda")
+    lon: float | None = Field(default=None, ge=-180, le=180)
 
 
 class RespuestaBusquedaIn(BaseModel):
@@ -141,7 +144,7 @@ class HoraClima(BaseModel):
 
 
 class TrasladoDesde(Traslado):
-    desde: int
+    desde: int | None = Field(description="Punto de partida; None si salió de la ubicación del turista")
 
 
 class Evento(BaseModel):
@@ -219,6 +222,24 @@ class RangoPrecio(BaseModel):
     moneda: str
 
 
+class AutorFoto(BaseModel):
+    nombre: str
+    uri: str | None
+
+
+class FotoGoogle(BaseModel):
+    """Foto de Google Places: enlace temporal (no se guarda) y sus autores, que se muestran con ella."""
+    url: str
+    autores: list[AutorFoto]
+
+
+class SoloFotoGoogle(BaseModel):
+    """La foto de Google Places para la miniatura de la lista. No se guarda en ningún lado."""
+    disponible: bool
+    motivo: Literal["sin_llave", "sin_place_id", "cuota", "error"] | None
+    foto: FotoGoogle | None
+
+
 class DatosGoogle(BaseModel):
     """Horario y precio de Google Places al abrir la ficha (feature 004). No se guarda en ningún lado."""
     disponible: bool
@@ -229,6 +250,7 @@ class DatosGoogle(BaseModel):
     nivel_precio: Literal["gratis", "economico", "moderado", "caro", "muy_caro"] | None
     rango_precio: RangoPrecio | None
     atribuciones: list[str]
+    foto: FotoGoogle | None = Field(None, description="Solo si se pidió con foto=true y Google tiene una")
     fuente: str = "Google Maps"
 
 

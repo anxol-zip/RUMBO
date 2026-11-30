@@ -10,6 +10,7 @@ import { useCuenta } from './contexto.js'
 import { useMisResenas, useSemaforoAhora } from './datosPerfil.js'
 import { iniciales, nombreVisible } from './nombre.js'
 import { ordenarFavoritos } from './ordenFavoritos.js'
+import CargandoRumbo from '../components/CargandoRumbo.jsx'
 
 const PESTANAS = ['favoritos', 'resenas', 'gustos']
 const CLAVE_AMPLIO = 'rumbo:perfilAmplio'
@@ -222,7 +223,7 @@ function Favoritos({ lugares, estado, conEstado, quitando, ocupado, amplio, onRe
               {p.ausente
                 ? <p className="perfil-favorito-ausente">{t('cuenta.lugarNoDisponible')}</p>
                 : <Link to={enlace(p.id)} className="perfil-favorito-enlace" onClick={alAbrir(onAbrirLugar)}>
-                    <Foto id={p.clave} nombre={p.nombre} tamano={amplio ? 'grande' : 'mini'} />
+                    <Foto id={p.clave} tipo={p.tipo} nombre={p.nombre} tamano={amplio ? 'grande' : 'mini'} />
                     <span className="perfil-favorito-texto">
                       <strong>{p.nombre}</strong>
                       <span className="perfil-favorito-destino">{p.destino}</span>
@@ -232,8 +233,8 @@ function Favoritos({ lugares, estado, conEstado, quitando, ocupado, amplio, onRe
               <button type="button" className="boton-icono favorito" aria-pressed="true" disabled={ocupado}
                 aria-label={t('favorito.quitarLugar', { lugar: p.nombre ?? t('cuenta.lugarNoDisponible') })}
                 title={t('favorito.quitar')} onClick={() => onQuitar(p.id)}>
-                {quitando === p.id ? <span className="oculto-accesible">{t('cuenta.guardando')}</span> : null}
-                <Icono nombre="corazon" relleno={quitando !== p.id} />
+                {quitando === p.id ? <><span className="oculto-accesible">{t('cuenta.guardando')}</span><CargandoRumbo /></>
+                  : <Icono nombre="corazon" relleno />}
               </button>
             </li>
           ))}
@@ -260,7 +261,7 @@ function MisResenas({ estado, lista, catalogo, recargar, enlace, onAbrirLugar })
             return (
               <li key={r.id} className={`perfil-resena${r.estado === 'oculta' ? ' oculta' : ''}`}>
                 <div className="perfil-resena-lugar">
-                  {punto && <Foto id={punto.clave} nombre={punto.nombre} tamano="mini" />}
+                  {punto && <Foto id={punto.clave} tipo={punto.tipo} nombre={punto.nombre} tamano="mini" />}
                   <div>
                     <h3>{punto?.nombre ?? t('cuenta.lugarNoDisponible')}</h3>
                     <p className="perfil-resena-meta">
@@ -304,6 +305,7 @@ function Gustos({ elegidos, estado, onCambiar }) {
         ))}
       </div>
       <p className={`perfil-guardado${estado === 'error' ? ' error' : ''}`} role="status">
+        {estado === 'guardando' && <><CargandoRumbo /> {t('cuenta.guardando')}</>}
         {estado === 'guardado' && t('perfil.gustosGuardados')}
         {estado === 'error' && t('perfil.gustosError')}
       </p>

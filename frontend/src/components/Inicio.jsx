@@ -1,9 +1,13 @@
 import { useState } from 'react'
 import { codigoDe } from '../api/cliente.js'
 import { rutaFoto } from '../data/fotos.js'
+import { km, leerGps } from '../data/ubicacion.js'
+import { useUbicacion } from '../hooks/useUbicacion.js'
 import { useCuenta } from '../cuenta/contexto.js'
 import { INTERESES, TIEMPOS } from '../data/intereses.js'
 import { useIdioma } from '../i18n/contexto.js'
+import CargandoRumbo from './CargandoRumbo.jsx'
+import Icono from './Icono.jsx'
 import SelectorLugar from './SelectorLugar.jsx'
 
 // Una postal por destino de la zona piloto.
@@ -18,7 +22,10 @@ const porClave = (puntos, clave) => puntos.find((p) => p.clave === clave)
 
 // T1 — Inicio (CU_01): intereses, tiempo disponible y dónde está el turista.
 // Pantalla propia, sin el mapa detrás: el mapa aparece hasta que el turista termina.
-// Sin GPS: en http por la red del stand el celular no lo da (docs/05c §4).
+// Dos caminos, uno sobre otro y separados por "o": "Usar mi ubicación" (los traslados salen de donde estás
+// y, al empezar, la visita te sigue en tiempo real) o elegir un lugar de la lista. Sin permiso o sin https
+// (http por la red del stand, docs/05c §4) se dice por qué y se elige de la lista, como siempre.
+// RN_07: la ubicación solo se manda, redondeada, para calcular los traslados; no se guarda.
 function Inicio({ puntos, onListo, onError }) {
   const { t } = useIdioma()
   const { perfil, guardarGustos } = useCuenta()
@@ -29,6 +36,35 @@ function Inicio({ puntos, onListo, onError }) {
   const [horas, setHoras] = useState(5)
   const [origenId, setOrigenId] = useState(() => (porClave(puntos, 'zocalo_puebla') ?? porClave(puntos, 'catedral') ?? puntos[0]).id)
   const [enviando, setEnviando] = useState(false)
+  const [conUbicacion, setConUbicacion] = useState(false)   // el origen salió del GPS
+  const [avisoUbicacion, setAvisoUbicacion] = useState(null)
+  const ubicacion = useUbicacion({
+    onError: (motivo) => { setConUbicacion(false); setAvisoUbicacion(t(`ubic.${motivo}`)) },
+    onPosicion: (gps) => {
+      const r = leerGps(puntos, gps)
+      if (r.tipo === 'ok') {
+        // El lugar más cercano queda de respaldo, por si el GPS se pierde durante la visita.
+        setOrigenId(r.punto.id)
+        setConUbicacion(true)
+        setAvisoUbicacion(t('inicio.ubicReal', { m: Math.round(gps.precision) }))
+        return
+      }
+      setConUbicacion(false)
+      setAvisoUbicacion(r.tipo === 'aproximada'
+        ? t('inicio.ubicAproximada', { km: km(gps.precision) })
+        : t('inicio.ubicLejos', { km: km(r.distancia) }))
+    },
+  })
+  const buscando = ubicacion.estado === 'buscando'
+
+  // Elegir un lugar a mano deja de seguir la ubicación: manda lo que eligió la persona.
+  function elegirOrigen(id) {
+    setOrigenId(id)
+    if (ubicacion.estado === 'inactivo' || ubicacion.estado === 'error') return
+    ubicacion.parar()
+    setConUbicacion(false)
+    setAvisoUbicacion(null)
+  }
 
   function alternarInteres(id) {
     if (intereses.includes(id)) setIntereses(intereses.filter((i) => i !== id))
@@ -41,7 +77,7 @@ function Inicio({ puntos, onListo, onError }) {
     onError(null)
     try {
       if (perfil) guardarGustos(intereses)          // la cuenta los recuerda (FR-016)
-      await onListo({ intereses, horas, origenId })
+      await onListo({ intereses, horas, origenId }, { seguirUbicacion: conUbicacion })
     } catch (e) {
       onError(codigoDe(e))
       setEnviando(false)
@@ -92,17 +128,24 @@ function Inicio({ puntos, onListo, onError }) {
         <fieldset className="pregunta">
           <legend id="etiqueta-origen">{t('inicio.donde')}</legend>
           <p className="ayuda">{t('inicio.dondeAyuda')}</p>
+          <button type="button" className={`boton ancho usar-ubicacion${conUbicacion ? ' activa' : ''}`} onClick={ubicacion.seguir}
+            disabled={buscando} aria-busy={buscando} aria-pressed={conUbicacion}>
+            {buscando ? <CargandoRumbo /> : <Icono nombre="pin" />}
+            {buscando ? t('mapa.buscando') : conUbicacion ? t('inicio.usandoUbicacion') : t('inicio.usarUbicacion')}
+          </button>
+          <p className="aviso-ubicacion" role="status">{avisoUbicacion}</p>
+          <p className="divisor-o" aria-hidden="true"><span>{t('inicio.o')}</span></p>
           <SelectorLugar
             puntos={puntos}
-            valor={origenId}
-            onCambiar={setOrigenId}
+            valor={conUbicacion ? null : origenId}
+            onCambiar={elegirOrigen}
             etiquetaId="etiqueta-origen"
             textos={{ elige: t('selector.elige'), buscar: t('selector.buscar'), sinResultados: t('selector.vacio') }}
           />
         </fieldset>
 
-        <button type="submit" className="boton primario ancho grande" disabled={intereses.length === 0 || enviando}>
-          {enviando ? t('inicio.calculando') : t('inicio.boton')}
+        <button type="submit" className="boton primario ancho grande" disabled={intereses.length === 0 || enviando} aria-busy={enviando}>
+          {enviando && <CargandoRumbo />}{enviando ? t('inicio.calculando') : t('inicio.boton')}
         </button>
         <p className="nota-privacidad">{t('inicio.privacidad')}</p>
       </form>

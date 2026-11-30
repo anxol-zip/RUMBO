@@ -5,6 +5,7 @@ import { useDialogo } from '../hooks/useDialogo.js'
 import { useIdioma } from '../i18n/contexto.js'
 import PanelPerfil from '../cuenta/PanelPerfil.jsx'
 import { iniciales, nombreVisible } from '../cuenta/nombre.js'
+import CargandoRumbo from './CargandoRumbo.jsx'
 
 // Cuenta en la cabecera (feature 002): "Iniciar sesión" o, con sesión, el avatar que abre el panel de perfil.
 // Si las cuentas no están configuradas (sin frontend/.env.local), no aparece nada.
@@ -94,7 +95,9 @@ function ConfirmarBorrado({ onCerrar }) {
         {error && <p role="alert">{t('cuenta.errorBorrar')}</p>}
         <div className="acciones dos">
           <button type="button" className="boton" data-cancelar onClick={onCerrar}>{t('cuenta.cancelar')}</button>
-          <button type="button" className="boton peligro" disabled={enviando} onClick={borrar}>{t('cuenta.borrar')}</button>
+          <button type="button" className="boton peligro" disabled={enviando} aria-busy={enviando} onClick={borrar}>
+            {enviando && <CargandoRumbo />}{t('cuenta.borrar')}
+          </button>
         </div>
       </div>
     </DialogoCuenta>

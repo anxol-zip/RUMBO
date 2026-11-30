@@ -1,6 +1,6 @@
 import { partesRazon, textoTraslado } from '../data/formato.js'
 import { useIdioma } from '../i18n/contexto.js'
-import Foto from './Foto.jsx'
+import MiniaturaLugar from './MiniaturaLugar.jsx'
 import IconoEstado from './IconoEstado.jsx'
 
 // Grupos de "Ver todos", en el orden en que conviene leerlos. Sin dato y cerrado van juntos:
@@ -43,7 +43,7 @@ function TodosLosLugares({ puntos, seleccionadoId, onSeleccionar }) {
                     onClick={() => onSeleccionar(p.id)}
                   >
                     <span className="miniatura">
-                      <Foto id={p.clave} tamano="mini" />
+                      <MiniaturaLugar punto={p} />
                       <IconoEstado color={p.color} />
                     </span>
                     <span className="lugar-texto">

@@ -6,16 +6,19 @@ Scripts de apoyo para el equipo. No forman parte de la app en ejecución: el bac
 
 ## Para qué sirve
 
-Hoy tiene una sola herramienta, que carga la **base de desarrollo**: el proyecto `rumbo-dev` de Supabase, que comparte todo el equipo. Con ella, cualquier integrante puede correr y modificar la interfaz sin `backend/data/raw/`, sin claves de ORS o TomTom y sin Ollama. Solo necesita `backend/.env` con la URL de `rumbo-dev` ([INSTALACION.md](../INSTALACION.md#31-tu-backendenv)).
+Tiene dos herramientas. La principal carga la **base de desarrollo**: el proyecto `rumbo-dev` de Supabase, que comparte todo el equipo. Con ella, cualquier integrante puede correr y modificar la interfaz sin `backend/data/raw/`, sin claves de ORS o TomTom y sin Ollama. Solo necesita `backend/.env` con la URL de `rumbo-dev` ([INSTALACION.md](../INSTALACION.md#31-tu-backendenv)).
 
 La demo, la presentación y las pruebas con usuarios se hacen con `rumbo-demo`, cargada con el [pipeline del backend](../backend/README.md#scripts-pipeline-de-datos).
+
+La otra, `fotos_lugares.py`, prepara las fotos de los lugares ([abajo](#fotos-de-los-lugares)).
 
 ## Qué contiene
 
 ```text
 herramientas/
 ├── README.md          # este archivo
-└── bd_desarrollo.py   # carga o recarga rumbo-dev
+├── bd_desarrollo.py   # carga o recarga rumbo-dev
+└── fotos_lugares.py   # de la foto original a las versiones que usa la app
 ```
 
 ## Cómo está construido
@@ -83,3 +86,22 @@ PUEBLA_TAREAS=0 uv run uvicorn app.main:app --reload --port 8000
 - **Conserva lo generado por la app:** al recargar, las sesiones y los reportes existentes se quedan en la base.
 - **Todo o nada:** la carga va en una sola transacción; si falla a la mitad, la base queda como estaba.
 - **Base compartida:** recargarla afecta a todo el equipo; no borra sesiones ni reportes.
+
+## Fotos de los lugares
+
+`fotos_lugares.py` convierte la imagen original de un lugar (de Wikimedia Commons o de Openverse, solo con licencia CC0, dominio público, CC BY o CC BY-SA) en los tres archivos que usa la app, en `frontend/public/fotos/`:
+
+| Archivo             | Tamaño                                   | Dónde se ve                         |
+| ------------------- | ---------------------------------------- | ----------------------------------- |
+| `<id>.jpg`          | 900 × 600 (3:2), recortada al centro     | Ficha y recomendación               |
+| `<id>-mini.jpg`     | 200 × 200 (1:1), recortada al centro     | Listas                              |
+| `<id>-completa.jpg` | Sin recortar, de 900 a 1400 px el lado largo | Solo el visor de la foto ampliada |
+
+Recibe un JSON con `[{"id": "<clave del lugar>", "archivo": "<imagen original>"}]`; con `"solo_completa": true` escribe solo la versión completa. Los archivos salen sin metadatos (sin EXIF). No usa el entorno del backend: `uv` instala Pillow solo para el script.
+
+```bash
+uv run herramientas/fotos_lugares.py lista.json --dry-run   # qué escribiría y cuánto pesa
+uv run herramientas/fotos_lugares.py lista.json
+```
+
+El autor, la licencia y la página de cada foto se agregan a mano en `frontend/src/data/fotos.js`, y la app los muestra en la ficha y en "Acerca de", como pide la licencia.

@@ -1,14 +1,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { coincide } from '../data/texto.js'
 import Foto from './Foto.jsx'
 
-// "Taco" → "taco": para buscar sin importar acentos ni mayúsculas.
-const normal = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-
 function agrupar(puntos, busqueda) {
-  const q = normal(busqueda.trim())
   const grupos = new Map()
   for (const p of puntos) {
-    if (q && !normal(`${p.nombre} ${p.destino}`).includes(q)) continue
+    if (!coincide(busqueda, p.nombre, p.destino)) continue
     grupos.set(p.destino, [...(grupos.get(p.destino) ?? []), p])
   }
   return [...grupos.entries()]
@@ -76,7 +73,7 @@ function SelectorLugar({ puntos, valor, onCambiar, etiquetaId, textos }) {
         aria-labelledby={`${etiquetaId} ${base}-valor`}
         onClick={() => (abierto ? setAbierto(false) : abrir())}
       >
-        {elegido && <Foto id={elegido.clave} tamano="mini" />}
+        {elegido && <Foto id={elegido.clave} tipo={elegido.tipo} tamano="mini" />}
         <span className="selector-texto" id={`${base}-valor`}>
           <strong>{elegido?.nombre ?? textos.elige}</strong>
           {elegido && <span>{elegido.destino}</span>}
@@ -121,7 +118,7 @@ function SelectorLugar({ puntos, valor, onCambiar, etiquetaId, textos }) {
                           onPointerEnter={() => setActivo(i)}
                           onClick={() => elegir(p)}
                         >
-                          <Foto id={p.clave} tamano="mini" />
+                          <Foto id={p.clave} tipo={p.tipo} tamano="mini" />
                           <span>{p.nombre}</span>
                           {p.id === valor && <span className="selector-marca" aria-hidden="true">✓</span>}
                         </li>

@@ -6,6 +6,7 @@ import { useIdioma } from '../i18n/contexto.js'
 import FormResena from './FormResena.jsx'
 import Esqueleto from './Esqueleto.jsx'
 import Icono from './Icono.jsx'
+import CargandoRumbo from './CargandoRumbo.jsx'
 
 const PAGINA = 10
 const CAMPOS = 'id, usuario_id, autor, estrellas, accesible, texto, estado, utiles, creada_en, editada_en'
@@ -229,7 +230,9 @@ function Denunciar({ resena, onCerrar }) {
         </label>
         <div className="acciones dos">
           <button type="button" className="boton" onClick={onCerrar}>{t('cuenta.cancelar')}</button>
-          <button type="submit" className="boton primario" disabled={enviando || motivo.trim() === ''}>{t('resena.enviarDenuncia')}</button>
+          <button type="submit" className="boton primario" disabled={enviando || motivo.trim() === ''} aria-busy={enviando}>
+            {enviando && <CargandoRumbo />}{t('resena.enviarDenuncia')}
+          </button>
         </div>
       </form>
     </div>
