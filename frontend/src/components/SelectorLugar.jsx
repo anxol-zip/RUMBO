@@ -1,14 +1,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { coincide } from '../data/texto.js'
 import Foto from './Foto.jsx'
 
-// "Taco" → "taco": para buscar sin importar acentos ni mayúsculas.
-const normal = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-
 function agrupar(puntos, busqueda) {
-  const q = normal(busqueda.trim())
   const grupos = new Map()
   for (const p of puntos) {
-    if (q && !normal(`${p.nombre} ${p.destino}`).includes(q)) continue
+    if (!coincide(busqueda, p.nombre, p.destino)) continue
     grupos.set(p.destino, [...(grupos.get(p.destino) ?? []), p])
   }
   return [...grupos.entries()]

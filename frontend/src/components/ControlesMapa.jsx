@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import { useMap } from 'react-leaflet'
+import CargandoRumbo from './CargandoRumbo.jsx'
 
 // Botones de acercar, alejar y (en Explorar) centrar en tu ubicación: no todos saben
 // usar los gestos del mapa. Van dentro del mapa, así que sus clics no lo arrastran.
@@ -20,7 +21,7 @@ function ControlesMapa({ onUbicar, buscando = false, textos }) {
         <button type="button" className={`control-mapa ubicar${buscando ? ' buscando' : ''}`} onClick={onUbicar}
           disabled={buscando} aria-busy={buscando} aria-label={buscando ? textos.buscando : textos.ubicar}
           title={buscando ? textos.buscando : textos.ubicar}>
-          <span aria-hidden="true" />
+          {buscando ? <CargandoRumbo /> : <span aria-hidden="true" />}
         </button>
       )}
       <div className="control-grupo">

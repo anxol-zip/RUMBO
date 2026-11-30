@@ -3,6 +3,7 @@ import { useCuenta } from '../../cuenta/contexto.js'
 import { useIdioma } from '../../i18n/contexto.js'
 import Esqueleto from '../Esqueleto.jsx'
 import Icono from '../Icono.jsx'
+import CargandoRumbo from '../CargandoRumbo.jsx'
 
 // Moderación: las reseñas que los turistas denunciaron. "Por revisar" son las que siguen a la vista;
 // "Ocultas", las que ya se quitaron de la ficha (su autor las sigue viendo y se pueden restaurar).
@@ -67,8 +68,8 @@ function ResenasDenunciadas({ estado, grupos, recargar, cambiar, puntos }) {
               </div>
               <div className="denuncia-acciones">
                 {resena.estado === 'visible'
-                  ? <button type="button" className="boton peligro" disabled={guardando === resena.id} onClick={() => aplicar(resena, 'oculta')}>{t('tablero.ocultar')}</button>
-                  : <button type="button" className="boton" disabled={guardando === resena.id} onClick={() => aplicar(resena, 'visible')}>{t('tablero.restaurar')}</button>}
+                  ? <button type="button" className="boton peligro" disabled={guardando === resena.id} onClick={() => aplicar(resena, 'oculta')}>{guardando === resena.id && <CargandoRumbo />}{t('tablero.ocultar')}</button>
+                  : <button type="button" className="boton" disabled={guardando === resena.id} onClick={() => aplicar(resena, 'visible')}>{guardando === resena.id && <CargandoRumbo />}{t('tablero.restaurar')}</button>}
                 <p className="tablero-ayuda">{t(resena.estado === 'visible' ? 'tablero.ocultarAyuda' : 'tablero.restaurarAyuda')}</p>
               </div>
             </li>

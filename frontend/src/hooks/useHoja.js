@@ -11,8 +11,13 @@ const VELOCIDAD_RAPIDA = 0.5 // px/ms: un deslizamiento rápido avanza un paso a
 
 // `escala` es la del tamaño de letra elegido: con letra grande, el encabezado de la hoja y la
 // cabecera de la app miden más, y la hoja plegada debe seguir mostrándolos completos.
+// Arriba de la hoja alta queda lugar para la barra de búsqueda (3rem, que también crece con la letra).
+const SOBRE_ALTA = 56
 function medir(alto, escala) {
-  return { plegada: Math.round(ASOMADA * escala), media: Math.round(alto * 0.58), alta: alto - Math.round(CABECERA * escala) - 56 }
+  return {
+    plegada: Math.round(ASOMADA * escala), media: Math.round(alto * 0.58),
+    alta: alto - Math.round((CABECERA + SOBRE_ALTA) * escala) - 8,
+  }
 }
 
 const limitar = (v, min, max) => Math.min(max, Math.max(min, v))

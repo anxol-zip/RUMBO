@@ -3,15 +3,22 @@
 Se consulta **una sola vez** (una matriz en coche y otra a pie, por bloques) y se guarda en ``matriz_traslado``.
 En vivo, el tiempo en coche solo se multiplica por el factor de tráfico (paso 10); a pie no cambia.
 
+Desde la ubicación real del turista (``desde_coordenadas``) se pide en el momento una fila 1 × N y no se guarda en
+la base (RN_07); solo se recuerda unos minutos en memoria, con la posición redondeada a una celda de ~100 m.
+
 Datos de ruteo © colaboradores de OpenStreetMap (ODbL), calculados por openrouteservice.org.
 """
 
 from __future__ import annotations
 
 import json
+import time
+import urllib.error
 import urllib.request
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+
+from turismo_core.ampliar import distancia_m
 
 URL = "https://api.heigit.org/openrouteservice/v2/matrix/{perfil}"   # api.openrouteservice.org responde 410 (2026-11)
 PERFILES = {"coche": "driving-car", "pie": "foot-walking"}
@@ -79,3 +86,64 @@ def leer_matriz(datos: dict, punto_ids: Sequence[int]) -> list[Traslado]:
             s, km = dur[i][j], dist[i][j]
             salida.append(Traslado(o, d, None if s is None else round(s / 60, 1), None if km is None else round(km, 2)))
     return salida
+
+
+# ───────────── Desde la ubicación del turista ─────────────
+
+# Origen "virtual" en la matriz: la ubicación del turista, que no es un punto del catálogo (los ids empiezan en 1).
+UBICACION = -1
+CELDA_GRADOS = 0.001          # ~110 m: la posición se redondea antes de usarla de llave
+VIGENCIA_S = 10 * 60          # la misma celda no vuelve a pedir a ORS en 10 min (ORS público: 500 matrices al día)
+MAX_CELDAS = 500
+TIMEOUT_VIVO_S = 4            # la lista no espera a ORS más que esto; después va el estimado
+# Estimado sin ORS: línea recta × rodeo de las calles, a paso de turista y en coche por ciudad.
+RODEO = 1.3
+KMH = {"pie": 4.8, "coche": 25.0}
+
+_recientes: dict[tuple[float, float], tuple[float, dict[int, tuple[float | None, float | None]]]] = {}
+
+
+def estimado(lat: float, lon: float, puntos: Mapping[int, tuple[float, float]]
+             ) -> dict[int, tuple[float, float]]:
+    """punto -> (minutos en coche, minutos a pie) en línea recta × ``RODEO``: el respaldo si ORS no responde."""
+    salida = {}
+    for pid, (plat, plon) in puntos.items():
+        km = distancia_m(lat, lon, plat, plon) / 1000 * RODEO
+        salida[pid] = (round(km / KMH["coche"] * 60, 1), round(km / KMH["pie"] * 60, 1))
+    return salida
+
+
+def _fila_ors(lat: float, lon: float, puntos: Mapping[int, tuple[float, float]], api_key: str,
+              consultar_bloque) -> dict[int, tuple[float | None, float | None]]:
+    ids = list(puntos)
+    coords = [(lat, lon), *(puntos[i] for i in ids)]
+    destinos = list(range(1, len(coords)))
+    minutos = {}
+    for modo in ("coche", "pie"):
+        datos = consultar_bloque(coords, [0], destinos, modo, api_key, timeout=TIMEOUT_VIVO_S)
+        minutos[modo] = [None if s is None else round(s / 60, 1) for s in datos["durations"][0]]
+    return {pid: (minutos["coche"][k], minutos["pie"][k]) for k, pid in enumerate(ids)}
+
+
+def desde_coordenadas(lat: float, lon: float, puntos: Mapping[int, tuple[float, float]], api_key: str | None,
+                      consultar_bloque=None, reloj=time.monotonic) -> tuple[dict[int, tuple[float | None, float | None]], str]:
+    """(punto -> (minutos en coche, minutos a pie), fuente) desde una posición cualquiera. ``fuente`` es ``"ors"``
+    (rutas reales) o ``"estimado"`` (sin llave o si ORS falla). Nunca lanza."""
+    celda = (round(lat / CELDA_GRADOS) * CELDA_GRADOS, round(lon / CELDA_GRADOS) * CELDA_GRADOS)
+    ahora = reloj()
+    guardada = _recientes.get(celda)
+    if guardada and ahora - guardada[0] < VIGENCIA_S and set(guardada[1]) == set(puntos):
+        return guardada[1], "ors"
+    if api_key:
+        try:
+            fila = _fila_ors(*celda, puntos, api_key, consultar_bloque or _consultar_bloque)
+        except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError, KeyError, IndexError, TypeError):
+            fila = None
+        if fila is not None:
+            for vieja in [c for c, (t, _) in _recientes.items() if ahora - t >= VIGENCIA_S]:
+                del _recientes[vieja]
+            if len(_recientes) >= MAX_CELDAS:
+                _recientes.pop(next(iter(_recientes)))
+            _recientes[celda] = (ahora, fila)
+            return fila, "ors"
+    return estimado(lat, lon, puntos), "estimado"
