@@ -396,7 +396,7 @@ body.cambiando-ancho .panel-flotante { transition: none; }
 /* Foto con el crédito encima (abajo a la izquierda) y el botón para verla en grande */
 .foto.con-credito { position: relative; }
 .foto.con-credito figcaption { position: absolute; left: var(--e-3); bottom: var(--e-3); right: var(--e-3); margin: 0; }
-.foto.con-credito figcaption a {
+.foto.con-credito figcaption :is(a, span) {
   display: inline-flex; gap: 6px; min-height: 2rem; padding: 4px 10px; border-radius: var(--r-pill);
   background: rgba(0, 0, 0, .58); color: #FFFFFF; font-size: .8125rem; line-height: 1.3;
 }
