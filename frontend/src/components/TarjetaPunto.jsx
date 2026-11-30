@@ -3,7 +3,9 @@ import Resenas from './Resenas.jsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, codigoDe } from '../api/cliente.js'
 import { hora, horarioDeHoy, partesRazon, textoTraslado } from '../data/formato.js'
+import { FOTOS } from '../data/fotos.js'
 import { hechosVisita } from '../data/hechos.js'
+import { urlComoLlegar } from '../data/ubicacion.js'
 import BotonEscuchar from './BotonEscuchar.jsx'
 import IconoEstado from './IconoEstado.jsx'
 import { textosConclusion } from '../data/conclusion.js'
@@ -43,7 +45,8 @@ function actualizacion(datos, t) {
 // onCargado(título): Turista mueve ahí el foco cuando la ficha se abrió desde la lista (D6).
 // revision: sube cuando entra un reporte. La ficha se vuelve a pedir sin desmontarse: lo que ya se veía
 // se queda (con su scroll) hasta que llega lo nuevo, en lugar de regresar al esqueleto.
-function TarjetaPunto({ puntoId, origenId, revision = 0, onVolver, onAlternativa, onEstoyAqui, onCargado, onError }) {
+// `desde`: el lugar elegido como punto de partida, si no hay ubicación del GPS (para "Cómo llegar").
+function TarjetaPunto({ puntoId, origenId, desde = null, revision = 0, onVolver, onAlternativa, onEstoyAqui, onCargado, onError }) {
   const { idioma, t } = useIdioma()
   const clave = `${puntoId}|${origenId}`
   const [respuesta, setRespuesta] = useState(null)
@@ -53,6 +56,7 @@ function TarjetaPunto({ puntoId, origenId, revision = 0, onVolver, onAlternativa
   // "¿Cuándo me conviene ir?": la ficha sale y entra la semana en su lugar; al cerrarla, la ficha regresa.
   // fase: 'ficha' | 'saliendo' | 'semana' | 'regresando'
   const [fase, setFase] = useState('ficha')
+  const [fotoGoogle, setFotoGoogle] = useState(null)   // sin foto propia: la de Google, si llegó
   const botonSemana = useRef(null)
   const espera = useRef(null)
   useEffect(() => () => clearTimeout(espera.current), [])
@@ -118,7 +122,7 @@ function TarjetaPunto({ puntoId, origenId, revision = 0, onVolver, onAlternativa
       <button type="button" className="boton-texto volver" onClick={onVolver}>
         <Icono nombre="atras" />{t('ficha.volver').replace(/^←\s*/, '')}
       </button>
-      <div className="ficha-portada"><Foto id={estado.clave} nombre={estado.nombre} credito ampliable /></div>
+      <div className="ficha-portada"><Foto id={estado.clave} nombre={estado.nombre} tipo={estado.tipo} google={fotoGoogle} credito ampliable /></div>
       <p className="ficha-destino"><Icono nombre="pin" />{estado.destino}{estado.es_inah ? t('ficha.inah') : ''}</p>
       <div className="ficha-titulo">
         <h2 id="ficha-titulo" ref={titulo} tabIndex={-1}>{estado.nombre}</h2>
@@ -171,7 +175,7 @@ function TarjetaPunto({ puntoId, origenId, revision = 0, onVolver, onAlternativa
           {hechos.map((h) => <li key={h.clave}><Icono nombre={h.icono} />{h.texto}</li>)}
         </ul>
       )}
-      <DatosGoogle puntoId={estado.id} verificado={estado.verificado} />
+      <DatosGoogle puntoId={estado.id} verificado={estado.verificado} conFoto={!FOTOS[estado.clave]} onFoto={setFotoGoogle} />
       {descripcion && <p className="descripcion">{descripcion}</p>}
 
       <div className="ficha-acciones">
@@ -179,7 +183,7 @@ function TarjetaPunto({ puntoId, origenId, revision = 0, onVolver, onAlternativa
           <button type="button" className="boton primario" onClick={onAlternativa}><Icono nombre="cambiar" />{t('ficha.mejorVe')}</button>
         )}
         {onEstoyAqui && <button type="button" className={`boton${conviene ? ' primario' : ''}`} onClick={onEstoyAqui}><Icono nombre="pin" />{t('ficha.estoyAqui')}</button>}
-        <a className="boton" href={estado.como_llegar_url} target="_blank" rel="noreferrer">
+        <a className="boton" href={urlComoLlegar(estado.como_llegar_url, desde)} target="_blank" rel="noreferrer">
           <Icono nombre="navegar" />{t('ficha.comoLlegar')}<span className="oculto-accesible"> {t('ficha.enGoogleMaps')}</span>
         </a>
       </div>

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { api, codigoDe } from '../api/cliente.js'
-import { distanciaM, masCercano } from '../data/geo.js'
+import { distanciaM } from '../data/geo.js'
 import { grupoDe } from '../data/intereses.js'
 import { ORDEN } from '../data/semaforo.js'
+import { anchoGuardado, estiloAncho, pxPorRemActual } from '../data/anchoPanel.js'
+import { PRECISION_MAX_M, km, origenDesdeGps } from '../data/ubicacion.js'
 import { useUbicacion } from '../hooks/useUbicacion.js'
 import { useCuenta } from '../cuenta/contexto.js'
 import { useIdioma } from '../i18n/contexto.js'
@@ -11,7 +13,7 @@ import BotonReporte from '../components/BotonReporte.jsx'
 import Chat from '../components/Chat.jsx'
 import FiltrosLugares from '../components/FiltrosLugares.jsx'
 import GuiaPrimerUso from '../components/GuiaPrimerUso.jsx'
-import BordePanel, { ANCHO_MINIMO } from '../components/BordePanel.jsx'
+import BordePanel from '../components/BordePanel.jsx'
 import Inicio from '../components/Inicio.jsx'
 import Esqueleto from '../components/Esqueleto.jsx'
 import ListaPuntos from '../components/ListaPuntos.jsx'
@@ -25,10 +27,6 @@ import { ESCALA_TEXTO, usePreferencias } from '../preferencias/contexto.js'
 // El semáforo se vuelve a pedir cada minuto: los reportes de otros turistas lo mueven.
 const RECARGA_MS = 60_000
 const COLORES = ['verde', 'amarillo', 'rojo', 'sin_dato', 'cerrado']
-// La ubicación del GPS pasa a ser el punto de partida (el punto del catálogo más cercano, porque los
-// traslados salen de la matriz de OpenRouteService entre puntos) solo si es confiable y estás en la zona.
-const PRECISION_MAX_M = 1000
-const DISTANCIA_MAX_M = 2000
 // La distancia al lugar solo acompaña un reporte si el GPS es mejor que la geocerca de 500 m (RN_04).
 const PRECISION_REPORTE_M = 500
 const AVISO_MS = 6000
@@ -44,8 +42,6 @@ function textosMapa(t) {
     leyenda: { titulo: t('leyenda.titulo'), menos: t('leyenda.menos'), mas: t('leyenda.mas'), semaforo },
   }
 }
-
-const km = (m) => (m / 1000).toLocaleString('es-MX', { maximumFractionDigits: 1 })
 
 // El backend ya manda la lista ordenada por conveniencia (afluencia, clima y traslado).
 // Aquí solo se agrupa por color y, dentro de cada color, sube lo que coincide con tus intereses;
@@ -101,7 +97,8 @@ function Turista({ catalogo, cargandoCatalogo, errorCatalogo, onReintentar, sesi
   const chatPrevio = useRef(false)
   const [panelAncho, setPanelAncho] = useState(400)    // para que el mapa encuadre a la derecha del panel
   // Ancho elegido arrastrando el borde del panel (ficha, recomendación o "Ver todos"); null = el normal.
-  // Se recuerda en este navegador.
+  // Se recuerda en este navegador como el ancho a letra normal, y se dibuja en rem para que crezca
+  // con el tamaño de letra (data/anchoPanel.js).
   const [anchoElegido, setAnchoElegido] = useState(() => {
     try { return Number(localStorage.getItem('rumbo.anchoPanel')) || null } catch { return null }
   })
@@ -112,7 +109,7 @@ function Turista({ catalogo, cargandoCatalogo, errorCatalogo, onReintentar, sesi
       else localStorage.setItem('rumbo.anchoPanel', String(valor))
     } catch { /* sin almacenamiento: solo dura esta visita */ }
   }
-  const cambiarAncho = (px) => guardarAncho(Math.round(Math.min(Math.max(px, ANCHO_MINIMO), window.innerWidth - 160)))
+  const cambiarAncho = (px) => guardarAncho(anchoGuardado(px, pxPorRemActual(), window.innerWidth))
   const { letra, guiaAbierta, cerrarGuia } = usePreferencias()
   const hoja = useHoja(ESCALA_TEXTO[letra])
   const { t } = useIdioma()
@@ -120,21 +117,38 @@ function Turista({ catalogo, cargandoCatalogo, errorCatalogo, onReintentar, sesi
   const [aviso, setAviso] = useState(null)             // { id, texto } que se muestra sobre el mapa
   const avisar = (texto) => setAviso({ id: Date.now(), texto })
 
-  // Con una lectura nueva del GPS, el punto de partida de toda la app (semáforo, tarjeta, "Mejor ve a…" y
-  // chat) pasa al punto del catálogo más cercano, si la lectura es confiable y estás en la zona piloto.
+  // Con la ubicación en tiempo real, el punto de partida de toda la app (semáforo, tarjeta, "Mejor ve a…"
+  // y chat) pasa al punto del catálogo más cercano, si la lectura es confiable y estás en la zona piloto.
+  // useUbicacion solo llama al moverte 25 m; aquí solo se avisa si algo cambió (el punto de partida, o
+  // pasar de aproximada o lejos a cerca), para no repetir el mismo aviso a cada paso.
   // Si el GPS falla, se dice por qué y el mapa no se mueve (no hay posición de respaldo).
+  const ultimoAviso = useRef(null)
   const ubicacion = useUbicacion({
+    precisionMax: PRECISION_MAX_M,
     onError: (motivo) => avisar(t(`ubic.${motivo}`)),
-    onPosicion: (gps) => {
+    onPosicion: (gps, { primera }) => {
       if (!sesion || catalogo.length === 0) return
+      if (primera) ultimoAviso.current = null
       const elegido = catalogo.find((p) => p.id === sesion.perfil.origenId)?.nombre ?? t('mapa.lugarElegido')
-      if (gps.precision > PRECISION_MAX_M) return avisar(t('ubic.aproximada', { km: km(gps.precision), lugar: elegido }))
-      const cerca = masCercano(catalogo, gps.lat, gps.lon)
-      if (!cerca || cerca.distancia > DISTANCIA_MAX_M) return avisar(t('ubic.lejos', { km: km(cerca?.distancia ?? 0), lugar: elegido }))
-      if (cerca.punto.id !== sesion.perfil.origenId) onSesion({ ...sesion, perfil: { ...sesion.perfil, origenId: cerca.punto.id } })
-      avisar(t('ubic.cerca', { m: Math.round(cerca.distancia), lugar: cerca.punto.nombre }))
+      const r = origenDesdeGps(catalogo, gps)
+      const cambia = r.tipo === 'cerca' && r.punto.id !== sesion.perfil.origenId
+      if (cambia) onSesion({ ...sesion, perfil: { ...sesion.perfil, origenId: r.punto.id } })
+      if (r.tipo === ultimoAviso.current && !cambia) return
+      ultimoAviso.current = r.tipo
+      if (r.tipo === 'aproximada') avisar(t('ubic.aproximada', { km: km(gps.precision), lugar: elegido }))
+      else if (r.tipo === 'lejos') avisar(t('ubic.lejos', { km: km(r.distancia), lugar: elegido }))
+      else avisar(t('ubic.cerca', { m: Math.round(r.distancia), lugar: r.punto.nombre }))
     },
   })
+  // Si en el inicio usó su ubicación, se sigue en tiempo real en cuanto la visita existe: desde un
+  // efecto, para que la primera lectura (que puede llegar al instante) ya encuentre la sesión.
+  const seguirAlEmpezar = useRef(false)
+  const seguirUbicacion = ubicacion.seguir
+  useEffect(() => {
+    if (!sesion || !seguirAlEmpezar.current) return
+    seguirAlEmpezar.current = false
+    seguirUbicacion()
+  }, [sesion, seguirUbicacion])
   const gps = ubicacion.posicion
   // Solo una lectura confiable se dibuja y mueve el mapa; la aproximada se queda en el aviso.
   const gpsConfiable = gps && gps.precision <= PRECISION_MAX_M ? gps : null
@@ -199,8 +213,9 @@ function Turista({ catalogo, cargandoCatalogo, errorCatalogo, onReintentar, sesi
     return () => { vigente = false; clearInterval(id) }
   }, [sesion, origenId, version, onError])
 
-  async function empezar(perfil) {
+  async function empezar(perfil, { seguirUbicacion: conUbicacion = false } = {}) {
     const nueva = await api.crearSesion(perfil)
+    seguirAlEmpezar.current = conUbicacion
     onSesion({ sesionId: nueva.sesion_id, perfil })
   }
 
@@ -264,6 +279,8 @@ function Turista({ catalogo, cargandoCatalogo, errorCatalogo, onReintentar, sesi
   // "Ver todos" y la ficha de un lugar ocupan media pantalla; la lista, un tercio.
   const mitad = ampliada || vista !== 'lista'
   const origen = catalogo.find((p) => p.id === origenId)
+  // "Cómo llegar" sale del lugar elegido; con el GPS, de la ubicación del teléfono (data/ubicacion.js).
+  const desdeElegido = gpsConfiable ? null : origen ?? null
   // Distancia del GPS al lugar que se reporta (solo el número; la ubicación no sale del celular).
   const distanciaReporte = gps && seleccionado && gps.precision <= PRECISION_REPORTE_M
     ? Math.round(distanciaM(gps.lat, gps.lon, seleccionado.lat, seleccionado.lon)) : null
@@ -295,7 +312,7 @@ function Turista({ catalogo, cargandoCatalogo, errorCatalogo, onReintentar, sesi
       <section
         ref={panel}
         className={`panel-flotante${hoja.arrastrando ? ' arrastrando' : ''}${mitad ? ' mitad' : ''}`}
-        style={hoja.movil ? { height: hoja.alto } : mitad && anchoElegido ? { width: anchoElegido } : undefined}
+        style={hoja.movil ? { height: hoja.alto } : mitad && anchoElegido ? { width: estiloAncho(anchoElegido) } : undefined}
         aria-label={t('lista.region')}
       >
         <div className="zona-arrastre" {...hoja.zona}>
@@ -355,6 +372,7 @@ function Turista({ catalogo, cargandoCatalogo, errorCatalogo, onReintentar, sesi
               key={seleccionadoId}
               puntoId={seleccionadoId}
               origenId={origenId}
+              desde={desdeElegido}
               revision={version}
               onVolver={volverALista}
               onAlternativa={() => setVista('recomendacion')}
@@ -371,6 +389,7 @@ function Turista({ catalogo, cargandoCatalogo, errorCatalogo, onReintentar, sesi
               puntoId={seleccionadoId}
               sesionId={sesion.sesionId}
               origenId={origenId}
+              desde={desdeElegido}
               catalogo={catalogo}
               intereses={sesion.perfil.intereses}
               onVolver={() => { setVista('punto'); setAlternativaId(null) }}
@@ -391,8 +410,9 @@ function Turista({ catalogo, cargandoCatalogo, errorCatalogo, onReintentar, sesi
         destacadoId={alternativaId}
         origen={origen}
         gps={gpsConfiable}
+        centro={ubicacion.centro}
         buscando={ubicacion.estado === 'buscando'}
-        onUbicar={ubicacion.pedir}
+        onUbicar={ubicacion.seguir}
         aviso={aviso}
         margenInferior={hoja.movil ? hoja.alto : 0}
         panelAncho={panelAncho}

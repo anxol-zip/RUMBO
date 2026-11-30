@@ -1,6 +1,6 @@
 # TODO's — RUMBO
 
-Lo que falta para cerrar el proyecto en las dos materias, repartido por integrante. Reemplaza a `docs/HCI/TODO's.md`. Actualizado el 2026-11-23, después de la v0.1.0.
+Lo que falta para cerrar el proyecto en las dos materias, repartido por integrante. Reemplaza a `docs/HCI/TODO's.md`. Actualizado el 2026-11-29.
 
 **Producción:** https://rumbo-production.vercel.app/ · **Release actual:** `v0.1.0`
 
@@ -33,14 +33,12 @@ Lo que falta para cerrar el proyecto en las dos materias, repartido por integran
   - *Listo cuando:* un `git push origin main` directo falla con `GH013: Repository rule violations`.
 - [ ] **Que el repo se vea profesional en GitHub.**
   - About: descripción, website (`https://rumbo-production.vercel.app/`) y topics (`react`, `vite`, `fastapi`, `supabase`, `postgresql`, `tourism`, `puebla`…). Cierra el issue #8.
-  - README: link a producción y al último release arriba, antes de la tabla de materias.
+  - ~~README: link a producción y al último release arriba, antes de la tabla de materias.~~ Hecho el 2026-11-29 (también dice ya que son más de 120 lugares).
   - Releases: `v0.1.0` ya está. Sacar **`v0.2.0` el jueves 26** con lo de HCI, con notas escritas (no `--generate-notes`).
   - Issues: cerrar #6 ("asignar color" sí funciona; fue un error temporal). Milestones opcionales por entrega (HCI 26-nov, Expo 27-nov, Defensa 1-dic).
   - Limpiar ramas viejas en GitHub y en local.
   - Imagen para redes (*Social preview*) en Settings → General.
-- [ ] **Deploy del backend en Oracle Cloud** (issue #5). Pasos en la nota `Deploy — RUMBO` del vault y en `deploy/README.md`; si Oracle sigue sin dejar crear la cuenta, plan B en Azure for Students.
-  - Render (`rumbo-api-nkdp.onrender.com`) se queda como respaldo: no es requisito para la Expo.
-  - *Listo cuando:* `BACKEND_URL` de Production apunta a la VM y `rumbo-production.vercel.app/api/salud` responde con los conteos de `rumbo-demo`.
+- [x] ~~**Deploy del backend en Oracle Cloud** (issue #5).~~ **Descartado el 2026-11-29:** el backend se queda en Render (`rumbo-api-nkdp.onrender.com`). Falta cerrar el issue #5 en GitHub.
 - [ ] **Operación para la Expo y la defensa.**
   - `pg_dump` de `rumbo-demo` antes del viernes 27, guardado fuera del repo.
   - Despertar `rumbo-api` antes de las 9:00 del viernes (o programar el ping de día): Render Free tarda 30–60 s en despertar.
@@ -120,7 +118,7 @@ Sin responsable ni fecha todavía: se reparten después de la defensa, o antes s
 
 ### Investigar
 
-- [ ] **Datos de lugares con la API de Google Maps (Places API New).** Investigado el 2026-11-23:
+- [x] **Datos de lugares con la API de Google Maps (Places API New).** Investigado el 2026-11-23. **Hecho en el PR #18 (Axel, 2026-11-25):** `google_place_id` en `catalogo/puntos_ampliados.csv` y horario y precio de Google en la ficha (`DatosGoogle.jsx`, `turismo_core/google.py`), sin guardar nada de Google más que el `place_id`.
   - **Sí trae lo que se pidió:** restaurantes y puntos turísticos (*Nearby Search* / *Text Search* por tipo y zona), su **horario** (`regularOpeningHours`, `currentOpeningHours`) y su **precio** (`priceLevel`, un nivel de `$` a `$$$$`, y `priceRange`, un rango aproximado). No hay precio exacto de entrada ni de platillos.
   - **Costo:** horario y precio son campos del SKU *Place Details Enterprise*: 1,000 llamadas gratis al mes; después se cobra cada una. La llamada se cobra al SKU más caro de los campos que pidas (`X-Goog-FieldMask`), así que hay que pedir solo lo necesario.
   - **Pide cuenta de facturación con tarjeta.** Es lo mismo que nos hizo descartar Google para el login el 2026-11-11.
@@ -129,24 +127,25 @@ Sin responsable ni fecha todavía: se reparten después de la defensa, o antes s
     - **No se puede mostrar en un mapa que no sea de Google.** Nuestro mapa es Leaflet con OpenStreetMap: los datos de Google podrían ir en la ficha (sin mapa, con el logo de Google y sus atribuciones), pero no como marcadores.
   - **Propuesta mínima, si se hace:** guardar `place_id` por punto y, al abrir la ficha, pedir al backend `regularOpeningHours` y `priceLevel` (con la llave solo en el backend, nunca `VITE_`). Mostrarlo con el logo de Google. El horario que ya tenemos (`leer_horario`) se queda como respaldo.
   - *Listo cuando:* se decide en equipo si vale la pena (tarjeta + términos), y si sí, la ficha de un punto muestra el horario y el precio de Google.
-- [ ] **Deploy en Hugging Face Spaces para habilitar el asistente.** Investigado el 2026-11-23:
+- [ ] **Asistente en Hugging Face Spaces — Axel.** Decisión del 2026-11-29: el backend se queda en Render y el asistente se conecta a un modelo en Hugging Face Spaces; cómo conectarlo lo define Axel. Lo investigado el 2026-11-23:
   - Un Space **Docker** (FastAPI + Ollama) **ya no es gratis de crear**: Hugging Face pide plan **PRO (US$9 al mes)** para Spaces Docker o Gradio en CPU. Gratis solo quedan los Spaces estáticos y hasta 2 Gradio en ZeroGPU (cuenta con más de 30 días y correo verificado).
   - El CPU básico es de 2 vCPU y 16 GB de RAM: `qwen3:4b-instruct` y `bge-m3` caben, pero en CPU van lentos.
   - El disco gratis es **efímero**: en cada reinicio se vuelven a bajar los modelos y se pierde el índice de ChromaDB. El disco persistente cuesta desde US$5 al mes (20 GB, en `/data`).
   - En CPU básico el Space se duerme tras 48 h sin visitas, y mientras duerme no corren las tareas de cada hora.
-  - **No reemplaza a Vercel:** el frontend se puede quedar en Vercel y solo cambiar `BACKEND_URL` al Space (`deploy/README.md`).
-  - *Listo cuando:* se decide si se paga PRO o se busca otra opción (Oracle o Azure for Students, que ya están en el plan), y el chat de producción responde sin 503 (`SinOllama`).
+  - *Listo cuando:* el chat de producción responde sin 503 (`SinOllama`).
 
 ### Corregir
 
-- [ ] **Al ampliar la foto se ve recortada.** El visor (`components/Foto.jsx`) sí usa `object-fit: contain`, pero el archivo ya viene recortado: todas las fotos de `frontend/public/fotos/` son de 900×600 (3:2). Hay que guardar una versión completa de cada foto (p. ej. `<id>-completa.jpg`, 1600 px el lado largo, desde la página de la fuente en `data/fotos.js`) y usarla solo en el `<dialog>`; además quitar el `aspect-ratio: 3 / 2` fijo de `.foto-ampliada` en `index.css`.
+- [x] **Al ampliar la foto se ve recortada.** El visor (`components/Foto.jsx`) sí usa `object-fit: contain`, pero el archivo ya viene recortado: todas las fotos de `frontend/public/fotos/` son de 900×600 (3:2). Hay que guardar una versión completa de cada foto (p. ej. `<id>-completa.jpg`, 1600 px el lado largo, desde la página de la fuente en `data/fotos.js`) y usarla solo en el `<dialog>`; además quitar el `aspect-ratio: 3 / 2` fijo de `.foto-ampliada` en `index.css`.
   - *Listo cuando:* una foto vertical o panorámica se ve entera al ampliarla, sin recorte.
-- [ ] **El panel lateral debe crecer con el tamaño de letra.** Hoy el mínimo (`ANCHO_MINIMO = 400` en `components/BordePanel.jsx`) y el ancho elegido (`rumbo.anchoPanel` en `pages/Turista.jsx`) están en píxeles fijos, así que con letra 125 % o 150 % el texto se aprieta. Multiplicarlos por `ESCALA_TEXTO[letra]` (o guardarlos en `rem`).
+  - Hecho: cada foto tiene `<id>-completa.jpg` (900 a 1400 px el lado largo, sin EXIF; `herramientas/fotos_lugares.py`) y el visor la muestra con su proporción real. Había una segunda causa: la regla de la portada (`.ficha-portada .foto.grande img`, 16:9 con `object-fit: cover`) también alcanzaba a la foto del visor; ahora solo aplica a la portada.
+- [x] **El panel lateral debe crecer con el tamaño de letra.** Hecho: el ancho elegido se guarda a letra normal y se dibuja en rem (`data/anchoPanel.js`, con pruebas); el mínimo sube de 400 a 600 px con letra muy grande. Hoy el mínimo (`ANCHO_MINIMO = 400` en `components/BordePanel.jsx`) y el ancho elegido (`rumbo.anchoPanel` en `pages/Turista.jsx`) están en píxeles fijos, así que con letra 125 % o 150 % el texto se aprieta. Multiplicarlos por `ESCALA_TEXTO[letra]` (o guardarlos en `rem`).
   - *Listo cuando:* al pasar de letra normal a muy grande, el panel se ensancha en la misma proporción (sin pasar de `window.innerWidth - 160`).
 
 ### Agregar
 
-- [ ] **Ubicación en tiempo real.** Hoy `hooks/useUbicacion.js` lee una sola vez (`getCurrentPosition`). Cambiar a `watchPosition` mientras la app esté abierta (y `clearWatch` al salir), para que el punto del turista se mueva en el mapa y los traslados se recalculen.
-- [ ] **Botón "Usar mi ubicación" desde el inicio**, visible al abrir la app, antes de elegir un lugar. Sin permiso o sin HTTPS se avisa el motivo (los de `onError`) y la app sigue sin ubicación.
-- [ ] **Elegir destino y ver la ubicación actual a la vez:** origen = "Mi ubicación" (o un punto elegido a mano), destino = cualquier lugar. Mostrar los dos en el mapa y abrir la ruta con el `url_como_llegar` que ya existe.
+- [x] **Ubicación en tiempo real.** Hecho: `watchPosition` con `clearWatch` al salir; el punto se redibuja al moverte 5 m y el punto de partida se recalcula al moverte 25 m (`data/ubicacion.js`, con pruebas), sin repetir avisos ni mover la cámara a cada paso. Hoy `hooks/useUbicacion.js` lee una sola vez (`getCurrentPosition`). Cambiar a `watchPosition` mientras la app esté abierta (y `clearWatch` al salir), para que el punto del turista se mueva en el mapa y los traslados se recalculen.
+- [x] **Botón "Usar mi ubicación" desde el inicio**, visible al abrir la app, antes de elegir un lugar. Sin permiso o sin HTTPS se avisa el motivo (los de `onError`) y la app sigue sin ubicación. Hecho en `Inicio.jsx`: elige el lugar más cercano y la visita sigue la ubicación desde que empieza; elegir otro lugar a mano deja de seguirla.
+- [x] **Elegir destino y ver la ubicación actual a la vez:** origen = "Mi ubicación" (o un punto elegido a mano), destino = cualquier lugar. Mostrar los dos en el mapa y abrir la ruta con el `url_como_llegar` que ya existe.
   - *Listo cuando:* en celular, con la ubicación activada, el punto se mueve al caminar y "Cómo llegar" sale desde donde estás hasta el destino elegido.
+  - Hecho: al pedir tu ubicación con un lugar abierto, el mapa encuadra a los dos. "Cómo llegar" y "Vamos" salen del lugar elegido (`origin`) si no hay GPS; con GPS, Google Maps usa la ubicación del teléfono y tus coordenadas no van en el enlace (`urlComoLlegar`, con pruebas).

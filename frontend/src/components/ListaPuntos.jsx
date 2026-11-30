@@ -24,7 +24,7 @@ function ListaPuntos({ puntos, intereses = [], seleccionadoId, onSeleccionar }) 
             aria-current={p.id === seleccionadoId}
             onClick={() => onSeleccionar(p.id)}
           >
-            <Foto id={p.clave} tamano="mini" />
+            <Foto id={p.clave} tipo={p.tipo} tamano="mini" />
             <div className="tarjeta-texto">
               <h3>{p.nombre}</h3>
               <div className="meta">

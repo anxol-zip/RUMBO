@@ -407,11 +407,12 @@ body.cambiando-ancho .panel-flotante { transition: none; }
 .foto-ampliar:hover { background: rgba(0, 0, 0, .7); }
 .foto-ventana { padding: 0; border: 0; border-radius: var(--r-m); background: #000000; max-width: 92vw; max-height: 90vh; overflow: hidden; }
 .foto-ventana::backdrop { background: rgba(0, 0, 0, .75); }
-/* La foto ampliada llena casi toda la pantalla (92 % del ancho o 90 % del alto, lo que llegue primero).
-   El selector es más fuerte que el de la foto de la ficha, que la limita a 10–14rem de alto. */
+/* La foto ampliada es la completa, sin recortar, y llena casi toda la pantalla (92 % del ancho o 90 % del
+   alto, lo que llegue primero) con su proporción real: --proporcion la pone Foto.jsx al cargarla (3:2
+   mientras tanto). El selector es más fuerte que el de la foto de la ficha, que la limita a 10–14rem de alto. */
 .foto .foto-ventana img.foto-ampliada {
-  display: block; width: min(92vw, calc(90vh * 1.5)); height: auto; max-height: 90vh; aspect-ratio: 3 / 2;
-  object-fit: contain; border-radius: 0; animation: none;
+  display: block; width: min(92vw, calc(90vh * var(--proporcion, 1.5))); height: auto; max-height: 90vh;
+  aspect-ratio: var(--proporcion, 1.5); object-fit: contain; border-radius: 0; animation: none;
 }
 .foto-cerrar {
   position: absolute; top: var(--e-3); right: var(--e-3); width: 2.75rem; height: 2.75rem; display: grid; place-items: center;
@@ -421,7 +422,9 @@ body.cambiando-ancho .panel-flotante { transition: none; }
 /* Ficha: portada, próximas horas en una tira, datos de la visita en un renglón y lo demás plegado. */
 /* La foto también se limita por el alto de la pantalla: con letra grande no empuja la conclusión
    debajo de la barra de acciones. */
-.ficha-portada .foto.grande img { aspect-ratio: 16 / 9; max-height: min(15rem, 26vh); object-fit: cover; }
+/* Solo la portada (hija directa de la figura): la foto ampliada del visor también vive en la figura y no
+   debe recortarse ni limitarse a 15rem. */
+.ficha-portada .foto.grande > img { aspect-ratio: 16 / 9; max-height: min(15rem, 26vh); object-fit: cover; }
 .ficha-portada .foto.grande.sin-foto { aspect-ratio: 16 / 9; max-height: min(15rem, 26vh); }
 /* Los lugares del catálogo ampliado no tienen foto: sin portada, la ficha empieza por lo que sirve. */
 .ficha-portada:has(.sin-foto) { display: none; }
@@ -544,6 +547,16 @@ body.cambiando-ancho .panel-flotante { transition: none; }
 .foto figcaption a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .foto figcaption a:hover { text-decoration: underline; }
 .sin-foto { background: var(--gris-claro); border-radius: var(--r-s); }
+/* Lugar sin foto: ilustración de su tipo (data/ilustracion.js), sin licencias de por medio. */
+.foto.ilustracion { display: grid; place-items: center; border-radius: var(--r-s); color: var(--tinta-2); }
+.foto.ilustracion .icono { width: 40%; height: 40%; max-width: 6rem; max-height: 6rem; opacity: .85; }
+.foto.grande.ilustracion { aspect-ratio: 3 / 2; border-radius: var(--r-m); }
+.ficha-portada .foto.grande.ilustracion { aspect-ratio: 16 / 9; max-height: min(15rem, 26vh); width: 100%; }
+.foto.ilustracion.comida { background: color-mix(in srgb, var(--rosa) 14%, var(--blanco)); }
+.foto.ilustracion.cultura { background: color-mix(in srgb, var(--talavera) 16%, var(--blanco)); }
+.foto.ilustracion.naturaleza { background: color-mix(in srgb, #2E7D32 14%, var(--blanco)); }
+.foto.ilustracion.paseo { background: var(--gris-claro); }
+:root[data-contraste='alto'] .foto.ilustracion { background: var(--blanco); border: 2px solid var(--tinta); color: var(--tinta); }
 .foto.grande.sin-foto { aspect-ratio: 3 / 2; border-radius: var(--r-m); }
 
 .tarjeta-lugar.con-foto { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: var(--e-3); padding: var(--e-3); align-items: start; }
@@ -631,6 +644,8 @@ body.cambiando-ancho .panel-flotante { transition: none; }
 .pregunta { border: 0; margin: 32px 0 0; padding: 0; min-width: 0; }
 .pregunta legend { padding: 0; font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.01em; margin-bottom: 12px; }
 .pregunta .ayuda { margin: -6px 0 12px; font-size: var(--t-meta); color: var(--tinta-3); }
+.aviso-ubicacion { margin: 10px 0 12px; font-size: var(--t-meta); color: var(--tinta-2); }
+.aviso-ubicacion:empty { margin: 0 0 12px; }
 .nota-privacidad { margin-top: 12px; text-align: center; font-size: var(--t-meta); color: var(--tinta-3); }
 .inicio .boton.primario { margin-top: 40px; box-shadow: 0 8px 20px rgba(228, 0, 124, .28); }
 .cargando { padding: 72px 20px; text-align: center; color: var(--tinta-3); }
