@@ -40,6 +40,40 @@ Lo que falta, por persona, para HCI y DdS. Actualizado el 2026-11-30.
 
 ## Equipo de HCI (sin Cristian)
 
-- [ ] ⚠️ Las pruebas de usabilidad de HCI no pueden quedar a nombre de Cristian. Alguien de HCI las acompaña y escribe `docs/HCI/pruebas-usabilidad.md`.
-- [ ] Presentación del 1 dic: problema, aportación social, principios de IPM y demo.
-- [ ] Practicar la defensa: cada quien explica lo suyo y hace un cambio acotado en vivo.
+- [ ] **Capa `logic/` del frontend, con pruebas** (requisito de DdS: "lógica aparte, las capas de la Pokédex").
+  - Pasar las funciones puras de los componentes a `frontend/src/logic/` (sin React ni Supabase).
+  - Que solo `data/` y `api/` hablen con Supabase: hoy `FormResena.jsx`, `Resenas.jsx`, `cuenta/Cuenta.jsx` y `hooks/useDenuncias.js` lo importan directo.
+  - Agregar `"test": "node --test"` a `frontend/package.json`: ya hay archivos `*.test.js` en `data/` y `cuenta/`, pero no hay comando para correrlos.
+  - *Listo cuando:* `npm test` corre todas las pruebas del frontend y ningún componente importa `supabase` directo.
+- [ ] **Documento de las pruebas de usabilidad** (`docs/HCI/pruebas-usabilidad.md`): junta los resultados que aplique el equipo de HCI (ver abajo), con hallazgos, cambios hechos y el SUS de cada participante.
+
+## Cristian (`Alexei-el-Ruso`) — solo DdS
+
+- [X] **Documentos de diseño en `docs/DdS/`**, cada uno en su propio commit:
+  - `01-requerimientos.md`: visión, actores, 10 historias de usuario o más, requerimientos funcionales y no funcionales.
+  - `02-modelo-datos.md`: tablas, campos, relaciones, políticas RLS y la regla de la base (desde `backend/sql/esquema_postgres.sql`).
+  - `03-arquitectura.md`: rutas de la API y capas pantalla / lógica / datos del frontend.
+  - `04-pantallas.md`: flujos y wireframes de los dos roles (turista y administrador).
+  - Punto de partida: `docs/hackathon/10 - Análisis FIS.md` (actores, casos de uso, reglas de negocio), `docs/hackathon/12 - Especificación del frontend.md` y la app en producción.
+- [ ] **Declaración de uso de IA** del equipo (requisito de DdS): qué herramientas se usaron, para qué y quién.
+- [ ] **Evidencia de usuarios reales** para DdS: quién probó la app (con nombre), qué hizo y qué cambió por eso. Sale de las pruebas de usabilidad; sirve también para el resumen de la Expo.
+- [X] **Poner al día `docs/DdS/README.md`** ("Estado frente a los requisitos" sigue en el 7 de noviembre: dice Firebase, sin login y sin deploy) y borrar `docs/DdS/TODO's.md`, que ya no aplica.
+- [ ] **Correcciones de contenido de la Expo** (mié 25 – jue 26), junto con Angel como representante, si el comité las pide.
+
+---
+
+## En equipo
+
+### Equipo de HCI (Angel, Axel, Diego y Yohualli; sin Cristian)
+
+- [ ] **Pruebas de usabilidad**, antes del jueves 26 (requisito de HCI: al menos 2 personas ajenas al equipo; idealmente 3 a 5).
+  - Sobre producción, en celular. Tarea: *"Estás en el zócalo y la Catedral está llena. ¿Qué haces?"*
+  - Se anota si encuentran "Mejor ve a…", cuánto tardan y dónde se atoran; al final, el cuestionario SUS (0–100; el promedio es ~68).
+  - Cada quien consigue al menos un participante y le pasa sus notas a Yohualli.
+- [ ] **Presentación del 1 de diciembre** (PDF o diapositivas): problema y justificación, aportación social, principios de IPM aplicados y demostración. Angel coordina.
+- [ ] **Practicar la defensa sin IA:** cada quien explica un fragmento de lo que hizo, sin comentarios, y hace un cambio acotado en vivo.
+
+### Expo Ibero (todo el equipo de DdS)
+
+- [ ] Póster impreso (`docs/DdS/Expo Ibero/poster_RUMBO.pptx`) y un QR a producción.
+- [ ] Laptop con el asistente (Axel) y producción despierta (Angel) antes de las 9:00.
