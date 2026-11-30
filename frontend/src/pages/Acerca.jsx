@@ -80,7 +80,7 @@ const CONTENIDO = {
       { icono: 'personas', titulo: 'Visitas a recintos', texto: 'Estadísticas del INAH.' },
     ],
     fotos: 'Fotos',
-    fotosTexto: 'De Wikimedia Commons, recortadas y reducidas para la app. Cada una conserva su licencia.',
+    fotosTexto: 'De Wikimedia Commons (y una de Flickr, encontrada con Openverse), recortadas y reducidas para la app. Cada una conserva su licencia.',
   },
   en: {
     titulo: `About ${NOMBRE}`,
@@ -152,7 +152,7 @@ const CONTENIDO = {
       { icono: 'personas', titulo: 'Site visits', texto: 'INAH statistics.' },
     ],
     fotos: 'Photos',
-    fotosTexto: 'From Wikimedia Commons, cropped and resized for the app. Each keeps its own license.',
+    fotosTexto: 'From Wikimedia Commons (and one from Flickr, found through Openverse), cropped and resized for the app. Each keeps its own license.',
   },
 }
 

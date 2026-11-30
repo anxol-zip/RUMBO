@@ -46,6 +46,9 @@ const TRAZOS = {
   check: <path d="M20 6 9 17l-5-5" />,
   papelera: <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6" />,
   prohibido: <><circle cx="12" cy="12" r="10" /><path d="m4.9 4.9 14.2 14.2" /></>,
+  cubiertos: <path d="M3 2v7a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2V2M6 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3Zm0 0v7" />,
+  cafe: <path d="M10 2v2M14 2v2M6 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />,
+  arbol: <path d="M12 22v-7M9 15h6a4 4 0 0 0 1-7.9A5 5 0 0 0 7.1 6 4 4 0 0 0 9 15Z" />,
 }
 
 function Icono({ nombre, relleno = false, className = '' }) {

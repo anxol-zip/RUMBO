@@ -213,6 +213,37 @@ class PuntoDetalle(PuntoEstado):
     datos: Datos
 
 
+class RangoPrecio(BaseModel):
+    desde: int
+    hasta: int | None
+    moneda: str
+
+
+class AutorFoto(BaseModel):
+    nombre: str
+    uri: str | None
+
+
+class FotoGoogle(BaseModel):
+    """Foto de Google Places: enlace temporal (no se guarda) y sus autores, que se muestran con ella."""
+    url: str
+    autores: list[AutorFoto]
+
+
+class DatosGoogle(BaseModel):
+    """Horario y precio de Google Places al abrir la ficha (feature 004). No se guarda en ningún lado."""
+    disponible: bool
+    motivo: Literal["sin_llave", "sin_place_id", "cuota", "error"] | None = Field(
+        description="Por qué no hay datos; None si los hay")
+    abierto_ahora: bool | None
+    horario_semana: list[str] = Field(description="Un texto por día, ya en el idioma pedido")
+    nivel_precio: Literal["gratis", "economico", "moderado", "caro", "muy_caro"] | None
+    rango_precio: RangoPrecio | None
+    atribuciones: list[str]
+    foto: FotoGoogle | None = Field(None, description="Solo si se pidió con foto=true y Google tiene una")
+    fuente: str = "Google Maps"
+
+
 class SesionOut(BaseModel):
     sesion_id: str
     es_demo: bool
@@ -268,10 +299,17 @@ class ReporteOut(BaseModel):
     punto: PuntoEstado = Field(description="Estado del punto ya con el reporte")
 
 
+class Turno(BaseModel):
+    pregunta: str = Field(min_length=1, max_length=500)
+    respuesta: str = Field(default="", max_length=1200)
+
+
 class ChatIn(BaseModel):
     sesion_id: str | None = Field(default=None, description="Si viene, se usan el origen y los intereses de la sesión")
     pregunta: str = Field(min_length=3, max_length=500)
     origen_id: int | None = Field(default=None, description="Dónde está el turista (si no, el de la sesión)")
+    historial: list[Turno] = Field(default_factory=list, max_length=2,
+                                   description="Las 2 preguntas anteriores y sus respuestas, de la más antigua a la más reciente")
 
 
 class FuenteCitada(BaseModel):
@@ -298,3 +336,4 @@ class ChatOut(BaseModel):
     intereses: list[str]
     modelo: str
     segundos: dict
+    rechazo: str | None = Field(default=None, description="consulta, inyeccion o privado si la pregunta se rechazó sin llamar al modelo")

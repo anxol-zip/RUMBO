@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, codigoDe } from '../api/cliente.js'
 import { hora, partesRazon, textoTraslado } from '../data/formato.js'
+import { urlComoLlegar } from '../data/ubicacion.js'
 import { explicacionRec, ficha } from '../i18n/backend.js'
 import { useIdioma } from '../i18n/contexto.js'
 import BotonEscuchar from './BotonEscuchar.jsx'
@@ -31,7 +32,8 @@ function porque(alt, idioma, t) {
 // T4 — "Mejor ve a…" (CU_04). El backend nunca propone un lugar en rojo (RN_02), siempre da la razón
 // (RN_03) y, si conviene, otra hora para el lugar pedido. En inglés, la explicación se arma aquí
 // con los mismos datos (el backend la redacta en español).
-function Recomendacion({ puntoId, sesionId, origenId, catalogo, intereses, onVolver, onElegir, onPropuesta, onError }) {
+// `desde`: el lugar elegido como punto de partida, si no hay ubicación del GPS (para "Vamos").
+function Recomendacion({ puntoId, sesionId, origenId, desde = null, catalogo, intereses, onVolver, onElegir, onPropuesta, onError }) {
   const { idioma, t } = useIdioma()
   const [rec, setRec] = useState(null)
   const [fallo, setFallo] = useState(false)
@@ -53,7 +55,7 @@ function Recomendacion({ puntoId, sesionId, origenId, catalogo, intereses, onVol
 
   async function vamos() {
     // Se abre antes de esperar al servidor: Safari bloquea ventanas abiertas después de un await.
-    window.open(rec.alternativa.como_llegar_url, '_blank', 'noopener')
+    window.open(urlComoLlegar(rec.alternativa.como_llegar_url, desde), '_blank', 'noopener')
     setAceptada(true)
     await api.responderBusqueda(rec.busqueda_id, true).catch(() => {})
   }
@@ -111,7 +113,7 @@ function Recomendacion({ puntoId, sesionId, origenId, catalogo, intereses, onVol
           vista en la barra fija (antes quedaba debajo del borde de la pantalla a 1280×800). */}
       {pedido && (
         <div className="rec-pedido">
-          <Foto id={pedido.clave} tamano="mini" />
+          <Foto id={pedido.clave} tipo={pedido.tipo} tamano="mini" />
           <div>
             <p className="suave">{t('rec.pediste')}</p>
             <p className="rec-pedido-nombre">{pedido.nombre}</p>
@@ -124,7 +126,7 @@ function Recomendacion({ puntoId, sesionId, origenId, catalogo, intereses, onVol
       )}
 
       <article className="opcion recomendada">
-        <div className="ficha-portada"><Foto id={alternativa.clave} nombre={alternativa.nombre} credito /></div>
+        <div className="ficha-portada"><Foto id={alternativa.clave} tipo={alternativa.tipo} nombre={alternativa.nombre} credito /></div>
         <p className="suave">{t('rec.recomendamos')}</p>
         <h3>{alternativa.nombre}</h3>
         <Semaforo color={alternativa.color} />
@@ -159,7 +161,7 @@ function Recomendacion({ puntoId, sesionId, origenId, catalogo, intereses, onVol
           <p className="etiqueta">{t('rec.otras')}</p>
           {rec.otras.map((o) => (
             <button key={o.id} type="button" className="tarjeta-lugar con-foto" onClick={() => onElegir(o.id)}>
-              <Foto id={o.clave} tamano="mini" />
+              <Foto id={o.clave} tipo={o.tipo} tamano="mini" />
               <div className="tarjeta-texto">
                 <h3>{o.nombre}</h3>
                 <div className="meta">
