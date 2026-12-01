@@ -1,0 +1,23 @@
+# Avisos de ChromaDB sin versión corregida (1.5.9 es la última publicada al 2026-12-01).
+# Afectan al servidor HTTP de Chroma (`chroma run`); RUMBO usa PersistentClient embebido por defecto.
+# Si se usa CHROMA_HOST, el servidor debe escuchar solo en 127.0.0.1. Revisar en cada vencimiento.
+
+[[IgnoredVulns]]
+id = "GHSA-f4j7-r4q5-qw2c"   # CVE-2026-45829: inyección de código previa a autenticación vía trust_remote_code
+effectiveUntil = 2027-01-31T00:00:00Z
+reason = "Solo servidor HTTP de Chroma; RUMBO usa PersistentClient. Sin versión corregida."
+
+[[IgnoredVulns]]
+id = "GHSA-36p7-vc44-83pf"   # CVE-2026-45833: inyección de código con permiso UPDATE_COLLECTION
+effectiveUntil = 2027-01-31T00:00:00Z
+reason = "Solo servidor HTTP de Chroma; RUMBO usa PersistentClient. Sin versión corregida."
+
+[[IgnoredVulns]]
+id = "GHSA-2wm9-hf6c-p5cr"   # CVE-2026-45830: acceso entre tenants
+effectiveUntil = 2027-01-31T00:00:00Z
+reason = "Solo servidor HTTP multi-tenant de Chroma; RUMBO no lo usa. Sin versión corregida."
+
+[[IgnoredVulns]]
+id = "GHSA-xph7-9rjv-w5fr"   # CVE-2026-45831: SimpleRBACAuthorizationProvider sin alcance
+effectiveUntil = 2027-01-31T00:00:00Z
+reason = "RUMBO no configura autorización RBAC de Chroma. Sin versión corregida."
