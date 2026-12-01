@@ -99,13 +99,13 @@ La plantilla es la siguiente:
 
 - [ ] **La página le pareció útil.**
 - [ ] **La página le proporcionó información que considera relevante sobre los destinos turísticos.**
-- [ ] **La página le ayudó o considera que le podría ayudar a tomar decisiones sobre su próxima visita turística.**
+- [ ] **La página le ayudó (o considera que le podría ayudar) a tomar decisiones sobre su próxima visita turística.**
 - [ ] **La página le orientó a un destino turístico similar con mejores condiciones.**
 - [ ] **La página le ofreció visitar lugares que le generaron interés.**
 - [ ] **La página incluye lugares que no conocía antes.**
 - [ ] **Las opciones de accesibilidad le fueron de utilidad.**
 - [ ] **Encontró útil la creación de una cuenta en la página.**
-- [ ] **Consideró insegura la creación de una cuenta en la página.**
+- [ ] **Consideró segura la creación de una cuenta en la página.**
 - [ ] **Le agradó que se muestren los lugares un mapa.**
 - [ ] **Le agradó el sistema de reporte de saturación.**
 - [ ] **Le agradó el sistema de favoritos.**
