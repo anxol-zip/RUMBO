@@ -18,7 +18,8 @@ OLLAMA = llm.URL + "/api/tags"
 
 def _ollama() -> dict:
     try:
-        with urllib.request.urlopen(OLLAMA, timeout=1) as r:
+        # 3 s y no 1: por el túnel del laboratorio, la primera conexión TLS puede pasar de 1 s.
+        with urllib.request.urlopen(urllib.request.Request(OLLAMA, headers=llm.ACCESO), timeout=3) as r:
             return {"disponible": True, "modelos": [m["name"] for m in json.load(r).get("models", [])]}
     except (OSError, ValueError):
         return {"disponible": False, "modelos": []}

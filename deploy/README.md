@@ -71,4 +71,8 @@ En Supabase (Authentication → URL Configuration), `rumbo-demo` tiene Site URL
 ## Sin Ollama
 
 El asistente responde 503 (`SinOllama`) y el chat muestra `chat.noDisponible`; el resto de la app
-sigue igual. `/api/salud` reporta `ollama.disponible`.
+sigue igual. `/api/salud` reporta `ollama.disponible`. La causa va solo al log del backend.
+
+En producción, Ollama y el índice corren en la computadora del laboratorio detrás de Cloudflare Tunnel
+y Access: [asistente-laboratorio.md](asistente-laboratorio.md) (guía) y
+[CLAUDE-laboratorio.md](CLAUDE-laboratorio.md) (para instalarlo con Claude en esa computadora).
