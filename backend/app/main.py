@@ -75,7 +75,8 @@ def no_encontrado(_: Request, e: NoEncontrado):
 def sin_ollama(_: Request, e: SinOllama):
     # La causa va también a la terminal: el log de uvicorn solo muestra "503" (2026-10-16).
     log.warning("Asistente no disponible (503): %s", e)
-    return JSONResponse(status_code=503, content={"detail": f"El asistente no está disponible: {e}"})
+    # Sin la causa: incluye la URL de Ollama (la del laboratorio en producción). Se queda en el log.
+    return JSONResponse(status_code=503, content={"detail": "El asistente no está disponible."})
 
 
 @app.exception_handler(psycopg.OperationalError)
