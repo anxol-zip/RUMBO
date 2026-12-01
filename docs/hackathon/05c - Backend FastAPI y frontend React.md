@@ -85,7 +85,7 @@ backend/
 | GET | `/api/puntos/{id}/estado` | `escenario?` | Semáforo, afluencia, clima por hora, traslado, horario, eventos | Tarjeta de un punto |
 | POST | `/api/sesiones` | `perfil` (intereses) | `sesion_id` (lo genera el servidor) | Al abrir la app |
 | POST | `/api/recomendar` | `sesion_id`, `punto_id?`, `origen`, `intereses`, `horas`, `escenario?` | Alternativa + razón + `busqueda_id` | "Mejor ve a…" |
-| POST | `/api/busquedas/{id}/aceptar` | — | ok | El turista eligió la alternativa |
+| POST | `/api/busquedas/{id}/aceptar` | `sesion_id`, `aceptada?` | ok | El turista eligió la alternativa |
 | POST | `/api/reportes` | `sesion_id`, `punto_id`, `nivel`, `espera_min?`, `distancia_m?` | Reporte con `estado` y `peso` + estado nuevo del punto | Botón "¿Cómo está?" |
 | POST | `/api/chat` | `sesion_id`, `pregunta`, `origen?`, `escenario?` | `respuesta`, `fuentes[]`, `estado_usado[]` | Asistente ([[05b - ChromaDB y RAG]]) |
 | GET | `/api/panel/afluencia` | `escenario?` | Afluencia por punto (para el mapa de calor) | Panel |

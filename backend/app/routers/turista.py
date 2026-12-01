@@ -27,9 +27,9 @@ def recomendar(r: RecomendarIn, con: Con, ahora: Ahora):
 
 
 @router.post("/busquedas/{busqueda_id}/aceptar", response_model=RespuestaBusquedaOut)
-def aceptar(busqueda_id: int, con: Con, r: RespuestaBusquedaIn | None = None):
+def aceptar(busqueda_id: int, con: Con, r: RespuestaBusquedaIn):
     """El turista eligió la alternativa ("Vamos") o no ("Prefiero mi plan", con ``aceptada: false``)."""
-    return servicio.responder_busqueda(con, busqueda_id, True if r is None else r.aceptada)
+    return servicio.responder_busqueda(con, busqueda_id, r.sesion_id, r.aceptada)
 
 
 @router.post("/reportes", response_model=ReporteOut)

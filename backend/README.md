@@ -81,7 +81,7 @@ Todos llevan el prefijo `/api`.
 |              | `GET /puntos/{punto_id}/semana`       | Estimación por día y hora de los próximos días                  |
 | `turista.py` | `POST /sesiones`                      | Crea la sesión anónima con intereses, horas y punto de partida  |
 |              | `POST /recomendar`                    | "Mejor ve a…"                                                   |
-|              | `POST /busquedas/{busqueda_id}/aceptar` | Registra si el turista aceptó la recomendación                |
+|              | `POST /busquedas/{busqueda_id}/aceptar` | Registra la decisión con `sesion_id` de la búsqueda y `aceptada` (opcional, por defecto `true`)                |
 |              | `POST /reportes`                      | "¿Cómo está?": reporte de un turista                            |
 | `chat.py`    | `POST /chat`                          | Pregunta al asistente                                           |
 | `panel.py`   | `GET /panel/afluencia`                | Afluencia agregada                                              |

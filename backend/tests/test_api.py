@@ -76,7 +76,18 @@ def test_recomendar_guarda_la_busqueda_y_se_acepta(cliente):
     r = c.post("/api/recomendar", json={"sesion_id": sid, "punto_id": 2}).json()
     assert r["motivo"] == "afluencia" and r["alternativa"]["id"] == 1
     assert "Mejor ve a Punto 1" in r["razon"]
-    assert c.post(f"/api/busquedas/{r['busqueda_id']}/aceptar", json={"aceptada": True}).json()["aceptada"] is True
+    ruta = f"/api/busquedas/{r['busqueda_id']}/aceptar"
+    assert c.post(ruta).status_code == 422
+    assert c.post(ruta, json={"sesion_id": sid}).json()["aceptada"] is True
+
+    otra_sesion = sesion(c)
+    ajena = c.post(ruta, json={"sesion_id": otra_sesion, "aceptada": False})
+    inexistente = c.post("/api/busquedas/0/aceptar", json={"sesion_id": otra_sesion})
+    assert ajena.status_code == inexistente.status_code == 404
+    with conectar() as con:
+        fila = con.execute("SELECT aceptada FROM busqueda WHERE id = %s", (r["busqueda_id"],)).fetchone()
+        assert fila["aceptada"] == 1
+    assert c.post(ruta, json={"sesion_id": sid, "aceptada": False}).json()["aceptada"] is False
     assert c.post("/api/recomendar", json={"sesion_id": "no-existe"}).status_code == 404
 
 
@@ -199,7 +210,7 @@ def test_panel_separa_la_demo(cliente):
     reloj["demo"] = True
     sid = sesion(c, origen_id=2)
     b = c.post("/api/recomendar", json={"sesion_id": sid, "punto_id": 2}).json()["busqueda_id"]
-    c.post(f"/api/busquedas/{b}/aceptar")
+    assert c.post(f"/api/busquedas/{b}/aceptar", json={"sesion_id": sid}).status_code == 200
     assert c.get("/api/panel/redirecciones").json()["total_aceptadas"] == 0
     con_demo = c.get("/api/panel/redirecciones?incluir_demo=true").json()
     assert con_demo["total_aceptadas"] == 1 and con_demo["filas"][0]["hacia_id"] == 1
@@ -237,7 +248,7 @@ def test_derrama_redistribuida_y_nueva_sin_contar_dos_veces(cliente):
     for volvio in (False, True):
         sid = sesion(c, origen_id=2)
         b = c.post("/api/recomendar", json={"sesion_id": sid, "punto_id": 2}).json()["busqueda_id"]
-        c.post(f"/api/busquedas/{b}/aceptar")
+        assert c.post(f"/api/busquedas/{b}/aceptar", json={"sesion_id": sid}).status_code == 200
         if volvio:          # después reporta desde el lugar que había pedido: la parada se sumó a su plan
             reloj["t"] = T + timedelta(minutes=40)
             c.post("/api/reportes", json={"sesion_id": sid, "punto_id": 2, "nivel": 3})
