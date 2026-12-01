@@ -32,6 +32,7 @@ class RecomendarIn(BaseModel):
 
 
 class RespuestaBusquedaIn(BaseModel):
+    sesion_id: str = Field(min_length=1, description="Identificador de la sesión que creó la búsqueda")
     aceptada: bool = Field(default=True, description="true = 'Vamos'; false = 'Prefiero mi plan'")
 
 

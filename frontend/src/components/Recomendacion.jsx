@@ -60,11 +60,11 @@ function Recomendacion({ puntoId, sesionId, origenId, gps = null, desde = null, 
     // Se abre antes de esperar al servidor: Safari bloquea ventanas abiertas después de un await.
     window.open(urlComoLlegar(rec.alternativa.como_llegar_url, desde), '_blank', 'noopener')
     setAceptada(true)
-    await api.responderBusqueda(rec.busqueda_id, true).catch(() => {})
+    await api.responderBusqueda(rec.busqueda_id, sesionId, true).catch(() => {})
   }
 
   async function prefieroMiPlan() {
-    await api.responderBusqueda(rec.busqueda_id, false).catch(() => {})
+    await api.responderBusqueda(rec.busqueda_id, sesionId, false).catch(() => {})
     onVolver()
   }
 

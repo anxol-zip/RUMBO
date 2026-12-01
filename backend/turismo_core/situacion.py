@@ -17,7 +17,7 @@ from datetime import datetime, timedelta
 
 from turismo_core import clima
 from turismo_core.estado import EstadoSemaforo, evaluar
-from turismo_core.reportes import VIDA_MAX, Reporte
+from turismo_core.reportes import PESO_MAX_REPORTE, VIDA_MAX, Reporte
 from turismo_core.semaforo import AjusteManual, Umbrales, UMBRALES_GENERALES
 
 
@@ -73,12 +73,13 @@ def cargar_reportes(con: psycopg.Connection, momento: datetime) -> dict[int, lis
     desde = (momento - VIDA_MAX).isoformat(timespec="seconds")
     salida: dict[int, list[Reporte]] = {}
     for r in con.execute(
-        "SELECT punto_id, nivel, creado_en, peso, estado FROM reporte WHERE creado_en BETWEEN %s AND %s",
+        "SELECT punto_id, nivel, creado_en, peso, estado, sesion_id FROM reporte "
+        "WHERE creado_en BETWEEN %s AND %s ORDER BY id DESC",
         (desde, momento.isoformat(timespec="seconds")),
     ):
         salida.setdefault(r["punto_id"], []).append(
-            Reporte(r["nivel"], datetime.fromisoformat(r["creado_en"]), r["peso"] if r["peso"] is not None else 1.0,
-                    r["estado"] or "valido"))
+            Reporte(r["nivel"], datetime.fromisoformat(r["creado_en"]), r["peso"] if r["peso"] is not None else PESO_MAX_REPORTE,
+                    r["estado"] or "valido", r["sesion_id"]))
     return salida
 
 

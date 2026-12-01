@@ -73,7 +73,8 @@ export const api = {
   // origenId va en cada llamada: si el GPS cambió el punto de partida, la sesión del backend no lo sabe.
   pedirRecomendacion: ({ sesionId, puntoId, origenId, gps = null }) =>
     enviar('/recomendar', { sesion_id: sesionId, punto_id: puntoId, origen_id: origenId, ...(gps && { lat: gps.lat, lon: gps.lon }) }),
-  responderBusqueda: (busquedaId, aceptada) => enviar(`/busquedas/${busquedaId}/aceptar`, { aceptada }),
+  responderBusqueda: (busquedaId, sesionId, aceptada) =>
+    enviar(`/busquedas/${busquedaId}/aceptar`, { sesion_id: sesionId, aceptada }),
   // distanciaM: solo la distancia al lugar, nunca la ubicación (RN_04 y RN_07); sin ella el reporte vale la mitad.
   enviarReporte: ({ sesionId, puntoId, nivel, distanciaM }) =>
     enviar('/reportes', { sesion_id: sesionId, punto_id: puntoId, nivel, distancia_m: distanciaM ?? null }),

@@ -22,7 +22,7 @@ def test_niveles_caen_en_su_color():
 
 def test_peso_cae_a_la_mitad_en_unos_30_minutos():
     w = peso_temporal(Reporte(3, hace(30)), AHORA)
-    assert w == pytest.approx(0.51, abs=0.02)
+    assert w == pytest.approx(0.257, abs=0.01)
 
 
 @pytest.mark.parametrize(
@@ -44,22 +44,22 @@ def test_sin_reportes_manda_la_estimacion():
 
 def test_un_reporte_no_voltea_el_color():
     # El modelo dice verde; un solo "lleno" no debe pasarlo a rojo (docs/05)
-    f = fusionar(0.7, [Reporte(3, hace(1))], U, AHORA)
-    assert color(f.valor_final, U) != "rojo"
+    f = fusionar(0.7, [Reporte(3, hace(1), peso=1.0, sesion_id="a")], U, AHORA)
+    assert f.valor_final == 0.7
 
 
-def test_tres_reportes_recientes_confirman_y_mandan():
-    reportes = [Reporte(3, hace(m)) for m in (2, 5, 10)]
+def test_reportes_recientes_de_sesiones_distintas_confirman_y_mandan():
+    reportes = [Reporte(3, hace(m), sesion_id=str(m)) for m in range(5)]
     f = fusionar(0.7, reportes, U, AHORA)
     assert f.confianza == "confirmado por turistas"
     assert color(f.valor_final, U) == "rojo"
 
 
 def test_dudosos_pesan_pero_no_confirman():
-    reportes = [Reporte(3, hace(m), peso=0.5, estado="dudoso") for m in (2, 5, 10)]
+    reportes = [Reporte(3, hace(m), peso=0.5, estado="dudoso", sesion_id=str(m)) for m in (2, 5, 10)]
     f = fusionar(0.7, reportes, U, AHORA)
     assert f.n_reportes == 3
-    assert f.confianza == "estimado"
+    assert f.confianza == "estimado" and f.valor_final == 0.7
 
 
 def test_evaluar_con_ajuste_manual_vigente_y_vencido():
@@ -90,7 +90,7 @@ def test_filtro_gps_y_geocerca():
     sin_gps = filtrar(1, AHORA, True, None, [], minutos_coche)
     assert (sin_gps.estado, sin_gps.peso) == ("valido", 0.5)
     cerca = filtrar(1, AHORA, True, 120, [], minutos_coche)
-    assert (cerca.estado, cerca.peso, cerca.motivo) == ("valido", 1.0, None)
+    assert (cerca.estado, cerca.peso, cerca.motivo) == ("valido", 0.5, None)
     lejos = filtrar(1, AHORA, True, 900, [], minutos_coche)
     assert (lejos.estado, lejos.peso) == ("dudoso", 0.5)
 

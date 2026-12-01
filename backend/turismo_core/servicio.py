@@ -492,9 +492,12 @@ def recomendar(con: psycopg.Connection, ahora: datetime, sesion_id: str, punto_i
     return {"busqueda_id": cur.fetchone()["id"]} | recomendacion_dict(r, origen_id=origen_id, factor_de=factor_de)
 
 
-def responder_busqueda(con: psycopg.Connection, busqueda_id: int, aceptada: bool = True) -> dict:
+def responder_busqueda(con: psycopg.Connection, busqueda_id: int, sesion_id: str, aceptada: bool = True) -> dict:
     """"Vamos" (aceptada) o "Prefiero mi plan" (ignorada)."""
-    cur = con.execute("UPDATE busqueda SET aceptada = %s WHERE id = %s", (int(aceptada), busqueda_id))
+    cur = con.execute(
+        "UPDATE busqueda SET aceptada = %s WHERE id = %s AND sesion_id = %s",
+        (int(aceptada), busqueda_id, sesion_id),
+    )
     if cur.rowcount == 0:
         raise NoEncontrado(f"No existe la búsqueda {busqueda_id}")
     return {"busqueda_id": busqueda_id, "aceptada": aceptada}
