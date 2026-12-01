@@ -1,26 +1,29 @@
 # TODO's — RUMBO
 
-Lo que falta, por persona, para HCI y DdS. Actualizado el 2026-11-30.
-**Producción:** https://rumbo-production.vercel.app/ · **Release:** `v0.1.0`
+Lo que falta, por persona, para HCI y DdS. Es la única lista de pendientes del repo: lo que esté en otro documento se pasa aquí. Actualizado el 2026-12-01.
+**Producción:** https://rumbo-production.vercel.app/ · **Release:** `v0.2.0`
 
-**Próxima fecha:** mar 1 dic, defensa de HCI (cambio en vivo, sin IA). Documentos de DdS: fecha por confirmar en Moodle.
+**Próximas fechas:** jue 3 dic, montaje de la Expo Ibero; **vie 4 dic, Expo Ibero** (horarios por definir, ver [`ExpoIbero/Fechas.md`](ExpoIbero/Fechas.md)). Documentos de DdS: fecha por confirmar en Moodle.
 
 **Reglas:** todo entra por PR a `develop` (desde `feature/…`, `fix/…` o `docs/…`). Solo Angel mergea `develop` → `main` (despliega). No se mergea un draft ajeno. Cada quien commitea su trabajo con su cuenta. Cristian solo participa en DdS.
 
 ## Angel — HCI y DdS
 
-- [ ] Mergear `feature/mejoras-busqueda-ubicacion` (búsqueda, ubicación real, fotos de Google en la lista, animaciones y lista del Dashboard). Avisar a Axel: toca `backend/`.
-- [ ] Sacar `v0.2.0` con notas escritas.
-- [ ] Rulesets de `main` y `develop` (sin force push ni borrado, PR obligatorio).
-- [ ] GitHub: About y topics (#8), cerrar #5 y #6, limpiar ramas viejas y poner la imagen de *Social preview*.
-- [ ] Antes de la defensa: despertar `rumbo-api` (Render) y revisar que Supabase no haya pausado `rumbo-demo`.
-- [ ] Coordinar la presentación del 1 dic.
+- [x] Mergear `feature/mejoras-busqueda-ubicacion` (#24).
+- [x] Sacar `v0.2.0` con notas escritas.
+- [x] Rulesets de `main` y `develop`.
+- [x] GitHub: About y topics (#8), cerrar #5 y #6 y poner la imagen de *Social preview*.
+- [x] Presentación y defensa del 1 dic.
+- [ ] Mergear el PR #26 (`develop` → `main`), revisar producción y sacar `v0.2.1`.
+- [ ] Limpiar ramas viejas en GitHub y en local.
+- [ ] Lugares sin `google_place_id`: 22 de los 99 visibles del catálogo ampliado no tuvieron coincidencia con `backend/scripts/buscar_place_id.py`. Corregirlos a mano en `catalogo/puntos_ampliados.csv` si se encuentra el lugar ([fotos de los lugares](DdS/fotos-de-los-lugares.md)).
+- [ ] Confirmar el tope diario de consultas de Places en la consola de Google Cloud (con la foto en las miniaturas hay más llamadas).
+- [ ] Opcional: fotos tomadas por el equipo de los lugares que sigan sin foto propia, procesadas con `herramientas/fotos_lugares.py`.
 
 ## Axel — HCI y DdS
 
 - [ ] Regla de la base por usuario: hoy `reporte_uno_cada_30_min` cuenta por `sesion_id`. Con pruebas, y con la migración en `rumbo-dev` y luego en `rumbo-demo` (`pg_dump` antes).
 - [ ] Asistente en Hugging Face Spaces: el chat de producción responde sin 503.
-- [ ] Asistente listo en la laptop para la defensa (Ollama, modelos e índice).
 - [ ] Revisar el PR de Diego que quita `PUEBLA_DEMO`.
 
 ## Diego — HCI y DdS
@@ -30,35 +33,19 @@ Lo que falta, por persona, para HCI y DdS. Actualizado el 2026-11-30.
 
 ## Yohualli — HCI y DdS
 
-- [ ] Capa `frontend/src/logic/` con pruebas. Que solo `api/` y `data/` hablen con Supabase (hoy lo importan `FormResena.jsx`, `Resenas.jsx`, `cuenta/Cuenta.jsx` y `hooks/useDenuncias.js`). Agregar `"test": "node --test"` a `frontend/package.json`.
-
-## Cristian — solo DdS
-
-- [ ] Abrir el PR de `documentacion-upd-26-11-29`, donde ya están los documentos 01 a 04 y el README de DdS. Van en `docs/`, pero se pidieron en `docs/DdS/`.
-- [ ] **Pruebas con usuarios**: al menos 2 personas ajenas al equipo (mejor de 3 a 5), en producción y en celular. Tarea: *"Estás en el zócalo y la Catedral está llena. ¿Qué haces?"*. Se anota si encuentran "Mejor ve a…", cuánto tardan, dónde se atoran y el SUS de cada quien. Se deja por escrito quién probó, qué hizo y qué cambió por eso.
-- [ ] Declaración de uso de IA del equipo: qué herramientas, para qué y quién.
-
-## Equipo de HCI (sin Cristian)
-
 - [ ] **Capa `logic/` del frontend, con pruebas** (requisito de DdS: "lógica aparte, las capas de la Pokédex").
   - Pasar las funciones puras de los componentes a `frontend/src/logic/` (sin React ni Supabase).
   - Que solo `data/` y `api/` hablen con Supabase: hoy `FormResena.jsx`, `Resenas.jsx`, `cuenta/Cuenta.jsx` y `hooks/useDenuncias.js` lo importan directo.
   - Agregar `"test": "node --test"` a `frontend/package.json`: ya hay archivos `*.test.js` en `data/` y `cuenta/`, pero no hay comando para correrlos.
   - *Listo cuando:* `npm test` corre todas las pruebas del frontend y ningún componente importa `supabase` directo.
-- [ ] **Documento de las pruebas de usabilidad** (`docs/HCI/pruebas-usabilidad.md`): junta los resultados que aplique el equipo de HCI (ver abajo), con hallazgos, cambios hechos y el SUS de cada participante.
 
 ## Cristian (`Alexei-el-Ruso`) — solo DdS
 
-- [X] **Documentos de diseño en `docs/DdS/`**, cada uno en su propio commit:
-  - `01-requerimientos.md`: visión, actores, 10 historias de usuario o más, requerimientos funcionales y no funcionales.
-  - `02-modelo-datos.md`: tablas, campos, relaciones, políticas RLS y la regla de la base (desde `backend/sql/esquema_postgres.sql`).
-  - `03-arquitectura.md`: rutas de la API y capas pantalla / lógica / datos del frontend.
-  - `04-pantallas.md`: flujos y wireframes de los dos roles (turista y administrador).
-  - Punto de partida: `docs/hackathon/10 - Análisis FIS.md` (actores, casos de uso, reglas de negocio), `docs/hackathon/12 - Especificación del frontend.md` y la app en producción.
+- [x] **Documentos de diseño en `docs/DdS/`** (#23 y #25): `01-requerimientos.md`, `02-modelo-datos.md`, `03-arquitectura.md` y `04-pantallas.md`.
+- [x] **Poner al día `docs/DdS/README.md`** y borrar `docs/DdS/TODO's.md`.
+- [ ] Corregir la fila "Pruebas" de `docs/DdS/README.md`: dice 113 pruebas de backend y ninguna de frontend. Al 2026-12-01 son 356 de backend (`uv run pytest`) y 59 de frontend (`node --test`).
+- [ ] **Pruebas con usuarios** para DdS: al menos 2 personas ajenas al equipo (mejor de 3 a 5), en producción y en celular. Tarea: *"Estás en el zócalo y la Catedral está llena. ¿Qué haces?"*. Se anota si encuentran "Mejor ve a…", cuánto tardan, dónde se atoran y el SUS de cada quien. Se deja por escrito quién probó (con nombre), qué hizo y qué cambió por eso; sirve también para el resumen de la Expo. En curso en la rama `beta-testers` (prueba 1); falta su PR a `develop`.
 - [ ] **Declaración de uso de IA** del equipo (requisito de DdS): qué herramientas se usaron, para qué y quién.
-- [ ] **Evidencia de usuarios reales** para DdS: quién probó la app (con nombre), qué hizo y qué cambió por eso. Sale de las pruebas de usabilidad; sirve también para el resumen de la Expo.
-- [X] **Poner al día `docs/DdS/README.md`** ("Estado frente a los requisitos" sigue en el 7 de noviembre: dice Firebase, sin login y sin deploy) y borrar `docs/DdS/TODO's.md`, que ya no aplica.
-- [ ] **Correcciones de contenido de la Expo** (mié 25 – jue 26), junto con Angel como representante, si el comité las pide.
 
 ---
 
@@ -66,14 +53,13 @@ Lo que falta, por persona, para HCI y DdS. Actualizado el 2026-11-30.
 
 ### Equipo de HCI (Angel, Axel, Diego y Yohualli; sin Cristian)
 
-- [ ] **Pruebas de usabilidad**, antes del jueves 26 (requisito de HCI: al menos 2 personas ajenas al equipo; idealmente 3 a 5).
-  - Sobre producción, en celular. Tarea: *"Estás en el zócalo y la Catedral está llena. ¿Qué haces?"*
-  - Se anota si encuentran "Mejor ve a…", cuánto tardan y dónde se atoran; al final, el cuestionario SUS (0–100; el promedio es ~68).
-  - Cada quien consigue al menos un participante y le pasa sus notas a Yohualli.
-- [ ] **Presentación del 1 de diciembre** (PDF o diapositivas): problema y justificación, aportación social, principios de IPM aplicados y demostración. Angel coordina.
-- [ ] **Practicar la defensa sin IA:** cada quien explica un fragmento de lo que hizo, sin comentarios, y hace un cambio acotado en vivo.
+- [ ] **Pruebas de usabilidad de HCI** (al menos 2 personas ajenas al equipo; idealmente 3 a 5), con la misma tarea y el cuestionario SUS (0–100; el promedio es ~68). Cada quien consigue al menos un participante y le pasa sus notas a Yohualli.
+  - ⚠️ No pueden quedar a nombre de Cristian: alguien de HCI las acompaña.
+  - Se documentan en `docs/HCI/pruebas-usabilidad.md`: hallazgos, cambios hechos y el SUS de cada participante.
+- [x] **Presentación del 1 de diciembre**: problema y justificación, aportación social, principios de IPM aplicados y demostración.
+- [x] **Defensa sin IA:** cada quien explicó lo suyo e hizo un cambio acotado en vivo.
 
-### Expo Ibero (todo el equipo de DdS)
+### Expo Ibero, vie 4 dic (todo el equipo de DdS)
 
 - [ ] Póster impreso (`docs/DdS/Expo Ibero/poster_RUMBO.pptx`) y un QR a producción.
-- [ ] Laptop con el asistente (Axel) y producción despierta (Angel) antes de las 9:00.
+- [ ] Laptop con el asistente listo (Ollama, modelos e índice) (Axel) y producción despierta (Angel) antes de que abra la Expo: despertar `rumbo-api` (Render) y revisar que Supabase no haya pausado `rumbo-demo`.
