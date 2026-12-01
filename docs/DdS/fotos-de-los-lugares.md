@@ -48,6 +48,4 @@ Así ningún lugar se queda vacío, todo lo que se muestra tiene permiso de usar
 
 ## Pendiente
 
-- [ ] Conseguir la llave y ponerla en Render (`GOOGLE_MAPS_API_KEY`), con un tope diario en la consola.
-- [ ] Correr `backend/scripts/buscar_place_id.py` para los lugares que no tienen `google_place_id` (83 al 2026-11-29). Revisar los que queden sin coincidencia (`-`) y corregirlos a mano en `catalogo/puntos_ampliados.csv` si se encuentra el lugar.
-- [ ] Opcional: fotos tomadas por el equipo de los lugares que sigan sin foto propia, procesadas con `herramientas/fotos_lugares.py`.
+La llave `GOOGLE_MAPS_API_KEY` ya está en los dos servicios de Render, y `buscar_place_id.py` ya se corrió (`69cf1da`): 22 de los 99 lugares visibles del catálogo ampliado siguen sin `google_place_id`. Lo que falta vive en [`docs/TODO's.md`](../TODO's.md).
