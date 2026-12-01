@@ -42,3 +42,48 @@ def test_matriz_por_bloques_une_en_orden():
     assert len(llamadas) == 9
     assert m["durations"][6][2] == 62 and m["distances"][1][5] == 6.0
     assert all(len(fila) == 7 for fila in m["durations"])
+
+
+# ── Desde la ubicación real del turista ──
+
+PUNTOS = {1: (19.0430, -98.1980), 2: (19.0500, -98.2100)}
+
+
+@pytest.fixture
+def sin_recientes(monkeypatch):
+    monkeypatch.setattr(traslados, "_recientes", {})
+
+
+def falso_ors(llamadas, coche=(300.0, 1500.0), pie=(600.0, None)):
+    def consultar(coordenadas, origenes, destinos, modo, api_key, timeout=None):
+        llamadas.append((coordenadas, origenes, destinos, modo, timeout))
+        return {"durations": [list(coche if modo == "coche" else pie)], "distances": [[1.0, 2.0]]}
+    return consultar
+
+
+def test_desde_coordenadas_pide_una_fila_1xN_y_la_recuerda(sin_recientes):
+    llamadas, reloj = [], {"t": 0.0}
+    consultar = falso_ors(llamadas)
+    fila, fuente = traslados.desde_coordenadas(19.04, -98.20, PUNTOS, "k", consultar, lambda: reloj["t"])
+    assert fuente == "ors" and fila == {1: (5.0, 10.0), 2: (25.0, None)}
+    assert [(o, d, m) for _, o, d, m, _ in llamadas] == [([0], [1, 2], "coche"), ([0], [1, 2], "pie")]
+    assert llamadas[0][0][1:] == [PUNTOS[1], PUNTOS[2]] and llamadas[0][4] == traslados.TIMEOUT_VIVO_S
+    # Moverse dentro de la misma celda (~100 m) no vuelve a llamar a ORS; pasada la vigencia, sí.
+    traslados.desde_coordenadas(19.04001, -98.20001, PUNTOS, "k", consultar, lambda: reloj["t"])
+    assert len(llamadas) == 2
+    reloj["t"] = traslados.VIGENCIA_S + 1
+    traslados.desde_coordenadas(19.04, -98.20, PUNTOS, "k", consultar, lambda: reloj["t"])
+    assert len(llamadas) == 4
+
+
+def test_sin_llave_o_si_ors_falla_se_estima(sin_recientes):
+    def falla(*a, **k):
+        raise TimeoutError()
+
+    fila, fuente = traslados.desde_coordenadas(19.0430, -98.1980, PUNTOS, None, falla)
+    assert fuente == "estimado" and fila[1] == (0.0, 0.0)
+    fila, fuente = traslados.desde_coordenadas(19.0430, -98.1980, PUNTOS, "k", falla)
+    assert fuente == "estimado" and traslados._recientes == {}
+    coche, pie = fila[2]
+    km = traslados.distancia_m(*PUNTOS[1], *PUNTOS[2]) / 1000 * traslados.RODEO
+    assert pie == round(km / 4.8 * 60, 1) and coche < pie

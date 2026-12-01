@@ -10,10 +10,11 @@ import Icono from './Icono.jsx'
 // muestra la foto completa, sin el recorte 3:2 (rutaFoto 'completa'), con su proporción real; si esa
 // versión no carga, muestra la grande.
 //
-// Un lugar sin foto propia muestra, en la ficha, la foto de Google Places si llegó (`google`: enlace temporal
-// y autores, que se citan; no se guarda; también se amplía) y, si no, una ilustración de su tipo (`tipo`,
-// data/ilustracion.js).
-function Foto({ id, nombre, tamano = 'grande', credito = false, ampliable = false, tipo, google = null }) {
+// Un lugar sin foto propia muestra la foto de Google Places si llegó (`google`: enlace temporal y autores, que se
+// citan; no se guarda; en la ficha también se amplía) y, si no, una ilustración de su tipo (`tipo`,
+// data/ilustracion.js). En la miniatura no cabe el crédito completo: lleva la marca "Google" y los autores en el
+// título; el crédito completo va en la ficha. `onFallaGoogle`: el enlace de Google ya no carga (caducó).
+function Foto({ id, nombre, tamano = 'grande', credito = false, ampliable = false, tipo, google = null, onFallaGoogle }) {
   const { t } = useIdioma()
   const ventana = useRef(null)
   // Del visor: si la versión completa cargó y su proporción. Se guarda con su id: si la misma Foto pasa a
@@ -21,7 +22,7 @@ function Foto({ id, nombre, tamano = 'grande', credito = false, ampliable = fals
   const [visor, setVisor] = useState({ id, completa: true, proporcion: null })
   const ampliada = visor.id === id ? visor : { id, completa: true, proporcion: null }
   const foto = FOTOS[id]
-  const deGoogle = !foto && google && tamano === 'grande'
+  const deGoogle = Boolean(!foto && google)
   if (!foto && !deGoogle) {
     const { icono, familia } = ilustracion(tipo)
     return <div className={`foto ${tamano} ilustracion ${familia}`} aria-hidden="true"><Icono nombre={icono} /></div>
@@ -36,11 +37,14 @@ function Foto({ id, nombre, tamano = 'grande', credito = false, ampliable = fals
   const textoCredito = deGoogle
     ? t('foto.creditoGoogle', { autor: autoresGoogle })
     : t('foto.credito', { autor: foto.autor, licencia: foto.licencia })
-  const mostrarCredito = credito || deGoogle   // el crédito de Google siempre va, lo exigen sus términos
+  // El crédito de Google siempre va, lo exigen sus términos: completo en la grande, como marca en la miniatura.
+  const mostrarCredito = tamano === 'grande' && (credito || deGoogle)
   return (
-    <figure className={`foto ${tamano}${mostrarCredito ? ' con-credito' : ''}${deGoogle ? ' foto-google' : ''}`}>
+    <figure className={`foto ${tamano}${mostrarCredito ? ' con-credito' : ''}${deGoogle ? ' foto-google' : ''}`}
+      title={deGoogle && tamano === 'mini' ? textoCredito : undefined}>
       <img src={src} alt={alt} width={ancho} height={alto} loading={deGoogle ? undefined : 'lazy'} decoding="async"
-        referrerPolicy={deGoogle ? 'no-referrer' : undefined} />
+        referrerPolicy={deGoogle ? 'no-referrer' : undefined} onError={deGoogle ? onFallaGoogle : undefined} />
+      {deGoogle && tamano === 'mini' && <span className="foto-google-marca" aria-hidden="true">Google</span>}
       {ampliable && (
         <>
           <button type="button" className="foto-ampliar" onClick={() => ventana.current?.showModal()} aria-label={t('foto.ampliar', { nombre })}>

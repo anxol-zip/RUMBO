@@ -1,25 +1,32 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { PASO_MARCADOR, PASO_ORIGEN, debeActualizar, origenDesdeGps, urlComoLlegar } from './ubicacion.js'
+import { PASO_MARCADOR, PASO_ORIGEN, debeActualizar, leerGps, redondear, urlComoLlegar } from './ubicacion.js'
 
 const ZOCALO = { id: 1, lat: 19.0433, lon: -98.1981 }
 const CATEDRAL = { id: 2, lat: 19.0428, lon: -98.1986 }
 const PUNTOS = [ZOCALO, CATEDRAL]
 const lectura = (lat, lon, precision = 10, t = 0) => ({ lat, lon, precision, t })
 
-test('una lectura confiable y en la zona elige el punto más cercano', () => {
-  const r = origenDesdeGps(PUNTOS, lectura(19.04285, -98.19855))
-  assert.equal(r.tipo, 'cerca')
+test('una lectura confiable en la región sirve, y da el lugar más cercano como respaldo', () => {
+  const r = leerGps(PUNTOS, lectura(19.04285, -98.19855))
+  assert.equal(r.tipo, 'ok')
   assert.equal(r.punto.id, 2)
   assert.ok(r.distancia < 20)
+  // Ya no hace falta estar a 2 km de un lugar: a 10 km (en Cholula, por ejemplo) también sirve.
+  assert.equal(leerGps(PUNTOS, lectura(19.0633, -98.3064)).tipo, 'ok')
 })
 
-test('una lectura aproximada o lejos de la zona no cambia el punto de partida', () => {
-  assert.deepEqual(origenDesdeGps(PUNTOS, lectura(19.0433, -98.1981, 5000)), { tipo: 'aproximada' })
-  const lejos = origenDesdeGps(PUNTOS, lectura(19.4326, -99.1332))   // Ciudad de México
+test('una lectura aproximada o fuera de la región no sirve', () => {
+  assert.deepEqual(leerGps(PUNTOS, lectura(19.0433, -98.1981, 5000)), { tipo: 'aproximada' })
+  const lejos = leerGps(PUNTOS, lectura(19.4326, -99.1332))   // Ciudad de México
   assert.equal(lejos.tipo, 'lejos')
   assert.ok(lejos.distancia > 100_000)
-  assert.equal(origenDesdeGps([], lectura(19.0433, -98.1981)).tipo, 'lejos')
+  assert.equal(leerGps([], lectura(19.0433, -98.1981)).tipo, 'lejos')
+})
+
+test('solo sale la posición redondeada a ~100 m, sin precisión ni hora', () => {
+  assert.deepEqual(redondear(lectura(19.043349, -98.198151, 12, 99)), { lat: 19.043, lon: -98.198 })
+  assert.equal(redondear(null), null)
 })
 
 test('"Cómo llegar" sale del lugar elegido; con ubicación, de la del teléfono', () => {

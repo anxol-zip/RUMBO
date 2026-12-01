@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { claveDeError, supabase } from '../api/supabase.js'
 import { useCuenta } from '../cuenta/contexto.js'
 import { useIdioma } from '../i18n/contexto.js'
+import CargandoRumbo from './CargandoRumbo.jsx'
 
 const BORRADOR = 'rumbo:borradorResena'   // lo escrito, si la sesión venció al guardar
 const MAXIMO = 1000
@@ -92,7 +93,9 @@ function FormResena({ puntoId, mia = null, onGuardada, onCancelar = null }) {
       <p id="contador-resena" className="suave">{texto.length}/{MAXIMO}</p>
 
       <div className="fila-botones">
-        <button type="submit" className="boton primario" disabled={enviando}>{t(mia ? 'resena.guardar' : 'resena.publicar')}</button>
+        <button type="submit" className="boton primario" disabled={enviando} aria-busy={enviando}>
+          {enviando && <CargandoRumbo />}{t(mia ? 'resena.guardar' : 'resena.publicar')}
+        </button>
         {onCancelar && <button type="button" className="boton" onClick={onCancelar}>{t('cuenta.cancelar')}</button>}
         {mia && <button type="button" className="boton-texto peligro" disabled={enviando} onClick={borrar}>{t('resena.borrar')}</button>}
       </div>

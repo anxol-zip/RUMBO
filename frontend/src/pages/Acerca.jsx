@@ -60,7 +60,7 @@ const CONTENIDO = {
     detalles: [
       { icono: 'nube', titulo: 'Dónde', texto: 'En Supabase, un servicio en la nube con servidores fuera de México. No vendemos ni compartimos tus datos.' },
       { icono: 'reloj', titulo: 'Cuánto tiempo', texto: 'Mientras exista tu cuenta. Puedes borrarla cuando quieras desde el botón con tu nombre → “Borrar mi cuenta”: se elimina en ese momento todo lo anterior.' },
-      { icono: 'pin', titulo: 'Tu ubicación', texto: 'No la guardamos; solo la distancia al lugar cuando reportas. Si usas el GPS para centrar el mapa, tus coordenadas no salen de tu celular. Los reportes “¿Cómo está?” son anónimos aunque tengas cuenta.' },
+      { icono: 'pin', titulo: 'Tu ubicación', texto: 'No la guardamos. Si usas tu ubicación, se manda redondeada (unos 100 m) solo para calcular cuánto tardas a cada lugar, y se descarta; al reportar, solo va la distancia al lugar. Los reportes “¿Cómo está?” son anónimos aunque tengas cuenta.' },
       { icono: 'edificio', titulo: 'La Secretaría', texto: <>Solo le llegan <strong>totales por lugar y hora</strong>, nunca tus reportes individuales.</> },
       { icono: 'chat', titulo: 'El asistente', texto: 'Tus preguntas se procesan en nuestro equipo, sin enviarse a terceros.' },
     ],
@@ -132,7 +132,7 @@ const CONTENIDO = {
     detalles: [
       { icono: 'nube', titulo: 'Where', texto: 'In Supabase, a cloud service with servers outside Mexico. We don’t sell or share your data.' },
       { icono: 'reloj', titulo: 'For how long', texto: 'For as long as your account exists. You can delete it at any time from the button with your name → “Delete my account”: everything above is removed right away.' },
-      { icono: 'pin', titulo: 'Your location', texto: 'We don’t store it; only your distance to the place when you report. If you use GPS to center the map, your coordinates never leave your phone. “How is it?” reports are anonymous even if you have an account.' },
+      { icono: 'pin', titulo: 'Your location', texto: 'We don’t store it. If you use your location, it’s sent rounded (about 100 m) only to work out how long it takes to reach each place, then discarded; when you report, only your distance to the place is sent. “How is it?” reports are anonymous even if you have an account.' },
       { icono: 'edificio', titulo: 'The Tourism Office', texto: <>It only receives <strong>totals per place and hour</strong>, never your individual reports.</> },
       { icono: 'chat', titulo: 'The assistant', texto: 'Your questions are processed on our own computer and are not sent to third parties.' },
     ],

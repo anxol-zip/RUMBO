@@ -1,4 +1,5 @@
-// Distancias en el celular: la ubicación del turista nunca sale del navegador (RN_07).
+// Distancias en el celular (geocerca del reporte y lugar más cercano). Para los traslados, la ubicación se manda
+// redondeada al backend y no se guarda (RN_07, data/ubicacion.js).
 
 // Distancia en línea recta en metros (haversine), igual que backend/turismo_core/conocimiento.distancia_m.
 export function distanciaM(lat1, lon1, lat2, lon2) {

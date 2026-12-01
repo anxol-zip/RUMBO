@@ -13,6 +13,7 @@ import { ficha } from '../i18n/backend.js'
 import { useIdioma } from '../i18n/contexto.js'
 import DatosGoogle from './DatosGoogle.jsx'
 import Foto from './Foto.jsx'
+import { fotoEnMemoria, olvidarFoto, recordarFoto } from '../hooks/useFotoGoogle.js'
 import GenteAhora from './GenteAhora.jsx'
 import Semaforo from './Semaforo.jsx'
 import Semana from './Semana.jsx'
@@ -46,7 +47,9 @@ function actualizacion(datos, t) {
 // revision: sube cuando entra un reporte. La ficha se vuelve a pedir sin desmontarse: lo que ya se veía
 // se queda (con su scroll) hasta que llega lo nuevo, en lugar de regresar al esqueleto.
 // `desde`: el lugar elegido como punto de partida, si no hay ubicación del GPS (para "Cómo llegar").
-function TarjetaPunto({ puntoId, origenId, desde = null, revision = 0, onVolver, onAlternativa, onEstoyAqui, onCargado, onError }) {
+// `gps`: tu ubicación redondeada ({ lat, lon }) o null; con ella el traslado sale de donde estás. Al moverte,
+// la ficha se vuelve a pedir sin regresar al esqueleto (como con `revision`).
+function TarjetaPunto({ puntoId, origenId, gps = null, desde = null, revision = 0, onVolver, onAlternativa, onEstoyAqui, onCargado, onError }) {
   const { idioma, t } = useIdioma()
   const clave = `${puntoId}|${origenId}`
   const [respuesta, setRespuesta] = useState(null)
@@ -56,7 +59,12 @@ function TarjetaPunto({ puntoId, origenId, desde = null, revision = 0, onVolver,
   // "¿Cuándo me conviene ir?": la ficha sale y entra la semana en su lugar; al cerrarla, la ficha regresa.
   // fase: 'ficha' | 'saliendo' | 'semana' | 'regresando'
   const [fase, setFase] = useState('ficha')
-  const [fotoGoogle, setFotoGoogle] = useState(null)   // sin foto propia: la de Google, si llegó
+  // Sin foto propia: la de Google. Si la lista ya la pidió (hooks/useFotoGoogle.js) se usa esa y la ficha no
+  // vuelve a pedirla; si no (p. ej., al entrar por un enlace), la pide la ficha y se recuerda para la lista.
+  const [fotoGoogle, setFotoGoogle] = useState(() => fotoEnMemoria(puntoId) ?? null)
+  const [fotoEnFicha] = useState(() => fotoEnMemoria(puntoId) === undefined)
+  const alLlegarFoto = useCallback((foto) => { setFotoGoogle(foto); recordarFoto(puntoId, foto) }, [puntoId])
+  const fotoRota = useCallback(() => { setFotoGoogle(null); olvidarFoto(puntoId) }, [puntoId])
   const botonSemana = useRef(null)
   const espera = useRef(null)
   useEffect(() => () => clearTimeout(espera.current), [])
@@ -73,13 +81,15 @@ function TarjetaPunto({ puntoId, origenId, desde = null, revision = 0, onVolver,
     if (fase === 'regresando') botonSemana.current?.focus()
   }, [fase])
 
+  const lat = gps?.lat ?? null
+  const lon = gps?.lon ?? null
   useEffect(() => {
     let vigente = true
-    api.obtenerEstadoPunto(puntoId, origenId)
+    api.obtenerEstadoPunto(puntoId, origenId, lat != null && lon != null ? { lat, lon } : null)
       .then((datos) => { if (vigente) setRespuesta({ clave, estado: datos, error: false }) })
       .catch((e) => { if (vigente) { setRespuesta({ clave, estado: null, error: true }); onError(codigoDe(e)) } })
     return () => { vigente = false }
-  }, [puntoId, origenId, onError, clave, revision])
+  }, [puntoId, origenId, lat, lon, onError, clave, revision])
 
   useEffect(() => {
     if (estado) onCargado?.(titulo.current)
@@ -122,7 +132,7 @@ function TarjetaPunto({ puntoId, origenId, desde = null, revision = 0, onVolver,
       <button type="button" className="boton-texto volver" onClick={onVolver}>
         <Icono nombre="atras" />{t('ficha.volver').replace(/^←\s*/, '')}
       </button>
-      <div className="ficha-portada"><Foto id={estado.clave} nombre={estado.nombre} tipo={estado.tipo} google={fotoGoogle} credito ampliable /></div>
+      <div className="ficha-portada"><Foto id={estado.clave} nombre={estado.nombre} tipo={estado.tipo} google={fotoGoogle} onFallaGoogle={fotoRota} credito ampliable /></div>
       <p className="ficha-destino"><Icono nombre="pin" />{estado.destino}{estado.es_inah ? t('ficha.inah') : ''}</p>
       <div className="ficha-titulo">
         <h2 id="ficha-titulo" ref={titulo} tabIndex={-1}>{estado.nombre}</h2>
@@ -175,7 +185,7 @@ function TarjetaPunto({ puntoId, origenId, desde = null, revision = 0, onVolver,
           {hechos.map((h) => <li key={h.clave}><Icono nombre={h.icono} />{h.texto}</li>)}
         </ul>
       )}
-      <DatosGoogle puntoId={estado.id} verificado={estado.verificado} conFoto={!FOTOS[estado.clave]} onFoto={setFotoGoogle} />
+      <DatosGoogle puntoId={estado.id} verificado={estado.verificado} conFoto={fotoEnFicha && !FOTOS[estado.clave]} onFoto={alLlegarFoto} />
       {descripcion && <p className="descripcion">{descripcion}</p>}
 
       <div className="ficha-acciones">

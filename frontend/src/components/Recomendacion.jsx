@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, codigoDe } from '../api/cliente.js'
 import { hora, partesRazon, textoTraslado } from '../data/formato.js'
 import { urlComoLlegar } from '../data/ubicacion.js'
@@ -33,7 +33,9 @@ function porque(alt, idioma, t) {
 // (RN_03) y, si conviene, otra hora para el lugar pedido. En inglés, la explicación se arma aquí
 // con los mismos datos (el backend la redacta en español).
 // `desde`: el lugar elegido como punto de partida, si no hay ubicación del GPS (para "Vamos").
-function Recomendacion({ puntoId, sesionId, origenId, desde = null, catalogo, intereses, onVolver, onElegir, onPropuesta, onError }) {
+// `gps`: tu ubicación redondeada o null; con ella los traslados de las alternativas salen de donde estás. Se toma
+// la de cuando se abrió: cada pedido guarda una búsqueda (estadísticas del panel), así que moverse no vuelve a pedir.
+function Recomendacion({ puntoId, sesionId, origenId, gps = null, desde = null, catalogo, intereses, onVolver, onElegir, onPropuesta, onError }) {
   const { idioma, t } = useIdioma()
   const [rec, setRec] = useState(null)
   const [fallo, setFallo] = useState(false)
@@ -41,9 +43,10 @@ function Recomendacion({ puntoId, sesionId, origenId, desde = null, catalogo, in
   const [verSemana, setVerSemana] = useState(false)   // sin alternativa: la semana del lugar pedido
   const cerrarSemana = useCallback(() => setVerSemana(false), [])
 
+  const gpsAlAbrir = useRef(gps)
   useEffect(() => {
     let vigente = true
-    api.pedirRecomendacion({ sesionId, puntoId, origenId })
+    api.pedirRecomendacion({ sesionId, puntoId, origenId, gps: gpsAlAbrir.current })
       .then((datos) => {
         if (!vigente) return
         setRec(datos)
