@@ -212,6 +212,10 @@ CREATE TABLE IF NOT EXISTS ajuste_manual (
 
 CREATE INDEX IF NOT EXISTS ix_reporte_punto_fecha ON reporte (punto_id, creado_en);
 CREATE INDEX IF NOT EXISTS ix_establecimiento_mun ON establecimiento (cve_mun, giro);
+-- obs_clima: la PK (punto_id, consultado_en, valido_para) no sirve para buscar por hora pronosticada.
+-- ix_obs_clima_hora: purgar_superados y ultimo_pronostico. ix_obs_clima_consulta: MAX(consultado_en).
+CREATE INDEX IF NOT EXISTS ix_obs_clima_hora ON obs_clima (valido_para, punto_id, consultado_en);
+CREATE INDEX IF NOT EXISTS ix_obs_clima_consulta ON obs_clima (consultado_en);
 
 -- ───────────── Reglas que hace cumplir la base ─────────────
 
