@@ -59,3 +59,52 @@ def test_ultimo_pronostico_usa_la_consulta_mas_reciente(esquema_prueba):
     ult = clima.ultimo_pronostico(con, datetime(2026, 10, 18), datetime(2026, 10, 19))
     p = ult[(1, hora)]
     assert p.prob_lluvia_pct == 85 and p.consultado_en == datetime(2026, 10, 18, 11)
+
+
+def _punto(con, pid=1):
+    con.execute("INSERT INTO destino (id, nombre) VALUES (1, 'X') ON CONFLICT DO NOTHING")
+    con.execute("INSERT INTO punto (id, clave, nombre, destino_id, lat, lon) VALUES (%s, %s, 'X', 1, 19, -98)",
+                (pid, f"x{pid}"))
+
+
+def test_purgar_superados_deja_solo_la_consulta_mas_reciente_por_hora(esquema_prueba):
+    con = esquema_prueba()
+    _punto(con, 1)
+    _punto(con, 2)
+    horas = [datetime(2026, 10, 18, h) for h in (12, 13, 14)]
+    # Tres corridas: cada una vuelve a pronosticar las mismas horas para los dos puntos.
+    for consulta, prob in ((8, 10), (9, 40), (10, 85)):
+        clima.guardar(con, [Pronostico(pid, h, 20, prob, 0, 1) for pid in (1, 2) for h in horas],
+                      datetime(2026, 10, 18, consulta))
+    assert con.execute("SELECT COUNT(*) AS n FROM obs_clima").fetchone()["n"] == 18
+
+    assert clima.purgar_superados(con) == 12
+    filas = con.execute("SELECT punto_id, valido_para, consultado_en, prob_lluvia_pct FROM obs_clima").fetchall()
+    assert len(filas) == 6                                              # una por punto y hora
+    assert {f["consultado_en"] for f in filas} == {"2026-10-18T10:00"}  # la más reciente
+    assert {f["prob_lluvia_pct"] for f in filas} == {85}
+
+
+def test_purgar_superados_conserva_horas_que_la_consulta_nueva_ya_no_cubre(esquema_prueba):
+    """La historia de horas pasadas se queda: es la que sirve para calibrar la lluvia."""
+    con = esquema_prueba()
+    _punto(con)
+    ayer, hoy = datetime(2026, 10, 17, 13), datetime(2026, 10, 18, 13)
+    clima.guardar(con, [Pronostico(1, ayer, 18, 70, 2.0, 61), Pronostico(1, hoy, 20, 10, 0, 1)],
+                  datetime(2026, 10, 17, 8))
+    clima.guardar(con, [Pronostico(1, hoy, 21, 5, 0, 1)], datetime(2026, 10, 18, 8))  # ya no trae ayer
+
+    assert clima.purgar_superados(con) == 1
+    ult = clima.ultimo_pronostico(con, datetime(2026, 10, 17), datetime(2026, 10, 19))
+    assert ult[(1, ayer)].prob_lluvia_pct == 70        # la historia de ayer sigue
+    assert ult[(1, hoy)].prob_lluvia_pct == 5          # y hoy queda la consulta nueva
+
+
+def test_purgar_superados_es_idempotente(esquema_prueba):
+    con = esquema_prueba()
+    _punto(con)
+    hora = datetime(2026, 10, 18, 13)
+    clima.guardar(con, [Pronostico(1, hora, 20, 10, 0, 1)], datetime(2026, 10, 18, 8))
+    clima.guardar(con, [Pronostico(1, hora, 19, 85, 3.0, 63)], datetime(2026, 10, 18, 11))
+    assert clima.purgar_superados(con) == 1
+    assert clima.purgar_superados(con) == 0
