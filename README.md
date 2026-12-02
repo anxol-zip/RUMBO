@@ -1,6 +1,6 @@
 # RUMBO
 
-**Pruébalo:** [rumbo-production.vercel.app](https://rumbo-production.vercel.app/) · **Versión actual:** [`v0.1.0`](https://github.com/anxol-zip/RUMBO/releases/tag/v0.1.0)
+**Pruébalo:** [rumbo-production.vercel.app](https://rumbo-production.vercel.app/) · **Versión actual:** [`v0.2.1`](https://github.com/anxol-zip/RUMBO/releases/tag/v0.2.1)
 
 **RUMBO** (Redistribución Unificada con Mapas, Búsquedas y Opiniones) es el repositorio del proyecto final de dos materias de la Universidad Iberoamericana Puebla. Cada materia tiene su propio equipo, entregables y documentación:
 
@@ -43,7 +43,7 @@ flowchart TD
 
 - **El frontend no tiene datos propios:** todo lo pide a la API.
 - **La lógica vive en una sola capa:** FastAPI y el servidor MCP solo traducen hacia `turismo_core`, así que los dos responden lo mismo.
-- **El estado actual, según el código:** la base es PostgreSQL en Supabase (`rumbo-dev` para desarrollo, `rumbo-demo` para la demo) y hay cuentas opcionales con Microsoft (Supabase Auth) para guardar gustos y Favoritos y dejar reseñas; sin cuenta, la app identifica a cada turista con una sesión anónima. El panel de la Secretaría solo lo abre un administrador. Lo que cambiará por Diseño de Software está en la sección [Qué aporta cada materia](#qué-aporta-cada-materia).
+- **El estado actual, según el código:** la base es PostgreSQL en Supabase (`rumbo-dev` para desarrollo, `rumbo-demo` para la demo) y hay cuentas opcionales con Microsoft (Supabase Auth) para guardar gustos y Favoritos y dejar reseñas; sin cuenta, la app identifica a cada turista con una sesión anónima. El panel de la Secretaría solo lo abre un administrador. Lo que se agregó por Diseño de Software está en la sección [Qué aporta cada materia](#qué-aporta-cada-materia).
 
 ## Estructura
 
@@ -56,20 +56,24 @@ RUMBO/
 ├── frontend/          # app del turista y panel de la Secretaría
 ├── catalogo/          # los 23 lugares curados y el catálogo ampliado
 ├── herramientas/      # script que crea la base de desarrollo
+├── deploy/            # deploy en Vercel y Render, y el asistente en la computadora del laboratorio
+├── render.yaml        # Blueprint de Render para el backend de producción
+├── .github/workflows/ # escaneo de dependencias con OSV-Scanner
 └── docs/              # documentación por materia y del hackathon
-    ├── HCI/           # instrucciones, propuesta y avances 1 a 3 (PDF)
-    ├── DdS/           # instrucciones, ficha, pre-registro y estado de requisitos
+    ├── HCI/           # instrucciones, propuesta, avances 1 a 4 (PDF), rediseños y material de la Expo
+    ├── DdS/           # instrucciones, ficha, documentos 01 a 04, estado de requisitos y pruebas con usuarios
+    ├── ExpoIbero/     # calendario, instrucciones del pre-registro y fechas de la Expo Ibero
     ├── hackathon/     # las 18 notas del hackathon (00 a 14)
-    ├── 00 - Calendario ExpoIbero.png
-    └── 01 - Instrucciones Pre-registro.png
+    └── TODO's.md      # pendientes del equipo
 ```
 
 | Elemento                   | Qué es y para qué sirve                                                                                                                                            | Más detalle                                |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
 | `backend/`                 | API en **FastAPI**, `turismo_core` (semáforo, recomendador, reportes y asistente), servidor MCP, pipeline de datos y pruebas. Usa Python, `uv`, PostgreSQL (Supabase) y ChromaDB  | [`backend/README.md`](backend/README.md)   |
-| `frontend/`                | La app en **React 19 + Vite**: pantalla del turista, panel de la Secretaría y "Acerca de"                                                                          | [`frontend/README.md`](frontend/README.md) |
+| `frontend/`                | La app en **React 19 + Vite**: pantalla del turista, cuentas, panel de la Secretaría y "Acerca de"                                                                 | [`frontend/README.md`](frontend/README.md) |
 | `catalogo/`                | CSV de los 23 lugares curados y del catálogo ampliado (~100 más): es la fuente de la tabla `punto` y de las fichas que usa el asistente                            | [`catalogo/README.md`](catalogo/README.md) |
 | `herramientas/`            | `bd_desarrollo.py`: crea la base de desarrollo sin claves ni datos crudos                                                                                          | [`herramientas/README.md`](herramientas/README.md) |
+| `deploy/` y `render.yaml`  | Ambientes (producción, preview y local), frontend en Vercel, backend en Render y el asistente servido desde la computadora del laboratorio                         | [`deploy/README.md`](deploy/README.md)     |
 | `docs/`                    | Documentación de cada materia y del hackathon, con el calendario de la Expo Ibero y las instrucciones de su pre-registro                                           | [`docs/DdS/README.md`](docs/DdS/README.md) |
 | `INSTALACION.md`           | Instalación, modos de ejecución, pruebas en celulares y problemas conocidos                                                                                        | [`INSTALACION.md`](INSTALACION.md)         |
 
@@ -111,17 +115,18 @@ Requisitos: Python ≥ 3.12 con [`uv`](https://docs.astral.sh/uv/), Node ≥ 22.
 
 ### DdS
 
-Aplicando los conocimientos de la clase, se busca hacer lo siguiente:
-- **Login:** con 2 roles (turista y administrador)
-- **Datos con dueño**
-- **Regla de la base**
-- **Lógica en capas:** con pruebas de funcionamiento
-- **URL desplegada:** con servicios para el frontend y backend de forma separada
-- **Pruebas con usuarios reales**
-- **Migración a Firebase**
-- **Adopción de capas en frontend**
+Aplicando los conocimientos de la clase, se hizo lo siguiente:
+- **Login:** con 2 roles (turista y administrador), con cuentas de Microsoft en Supabase Auth
+- **Datos con dueño:** Favoritos y reseñas de cada cuenta
+- **Regla de la base:** políticas RLS y un trigger en PostgreSQL
+- **Lógica en capas:** funciones puras con pruebas (59 en el frontend con `node --test` y 364 en el backend con pytest)
+- **URL desplegada:** frontend en Vercel y backend en Render, por separado
+- **Pruebas con usuarios reales:** tres pruebas con el cuestionario de calidad, en [`docs/DdS/ResultadosPruebas/`](docs/DdS/ResultadosPruebas/)
+- **Base en la nube:** se descartó Firebase y se usa PostgreSQL en Supabase
 
-La [ficha del proyecto](docs/DdS/00%20-%20Proyecto.md), las instrucciones, el estado frente a cada requisito y el pre-registro están en [`docs/DdS/`](docs/DdS/README.md); el [calendario de la Expo](docs/00%20-%20Calendario%20ExpoIbero.png) está en `docs/`.
+El estado de cada requisito, con lo que quedó pendiente, está en [`docs/DdS/README.md`](docs/DdS/README.md#estado-frente-a-los-requisitos).
+
+La [ficha del proyecto](docs/DdS/00%20-%20Proyecto.md), las instrucciones, el estado frente a cada requisito y el pre-registro están en [`docs/DdS/`](docs/DdS/README.md); el [calendario de la Expo](docs/ExpoIbero/00%20-%20Calendario%20ExpoIbero.png) está en `docs/ExpoIbero/`.
 
 ### HCI
 
@@ -132,7 +137,7 @@ Aplicando los conocimientos de la clase, se implementó lo siguiente:
 - **Adaptación para distintas edades y capacidades:** botones grandes, uso con teclado y lector de pantalla, y lectura en voz alta;
 - **Pruebas de usabilidad**: con personas ajenas al equipo, antes y después.
 
-La [propuesta inicial](docs/HCI/00%20-%20Propuesta.pdf) y los avances ([1](docs/HCI/01%20-%20Avance_1.pdf), [2](docs/HCI/02%20-%20Avance_2.pdf) y [3](docs/HCI/03%20-%20Avance_3.pdf)) están en `docs/HCI/`. La propuesta mencionaba PySide6 y Qt Designer: la profesora autorizó después seguir en React. Además, el proyecto **también se presenta en Expo Ibero** registrado con esta materia, pero, haciendo énfasis en partes distintas a DdS.
+La [propuesta inicial](docs/HCI/00%20-%20Propuesta.pdf) y los avances ([1](docs/HCI/01%20-%20Avance_1.pdf), [2](docs/HCI/02%20-%20Avance_2.pdf), [3](docs/HCI/03%20-%20Avance_3.pdf) y [4](docs/HCI/04%20-%20Avance_4.pdf)) están en `docs/HCI/`. La propuesta mencionaba PySide6 y Qt Designer: la profesora autorizó después seguir en React. Además, el proyecto **también se presenta en Expo Ibero** registrado con esta materia, pero, haciendo énfasis en partes distintas a DdS.
 
 ## Origen del código
 
