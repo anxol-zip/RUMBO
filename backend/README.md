@@ -63,7 +63,7 @@ backend/
 ├── scripts/           # pipeline de datos y utilidades
 ├── sql/
 │   └── esquema.sql    # tablas, índices y trigger
-├── tests/             # 113 pruebas con pytest
+├── tests/             # 364 pruebas con pytest
 └── data/              # datos de entrada, procesados y bases
 ```
 
