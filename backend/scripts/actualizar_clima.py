@@ -25,10 +25,12 @@ def main() -> bool:
             ultima = con.execute("SELECT MAX(consultado_en) AS m FROM obs_clima").fetchone()["m"]
             print(f"  AVISO Open-Meteo no respondió ({e}); se usa la última consulta guardada: {ultima or 'ninguna'}")
             return False
-        n = clima.guardar(con, pronosticos, ahora)
+        with con.transaction():
+            n = clima.guardar(con, pronosticos, ahora)
+            borradas = clima.purgar_superados(con)
         lluvia = sum(clima.nivel_lluvia(p.prob_lluvia_pct, p.lluvia_mm) != "sin" for p in pronosticos)
         print(f"  {n} horas de pronóstico para {len(puntos)} puntos (consulta {ahora:%Y-%m-%d %H:%M}); "
-              f"{lluvia} con lluvia moderada o fuerte")
+              f"{lluvia} con lluvia moderada o fuerte; {borradas} pronósticos reemplazados borrados")
         return True
 
 
