@@ -34,8 +34,8 @@ Lo que falta, por persona, para HCI y DdS. Actualizado el 2026-11-30.
 
 ## Cristian — solo DdS
 
-- [ ] Abrir el PR de `documentacion-upd-26-11-29`, donde ya están los documentos 01 a 04 y el README de DdS. Van en `docs/`, pero se pidieron en `docs/DdS/`.
-- [ ] **Pruebas con usuarios**: al menos 2 personas ajenas al equipo (mejor de 3 a 5), en producción y en celular. Tarea: *"Estás en el zócalo y la Catedral está llena. ¿Qué haces?"*. Se anota si encuentran "Mejor ve a…", cuánto tardan, dónde se atoran y el SUS de cada quien. Se deja por escrito quién probó, qué hizo y qué cambió por eso.
+- [X] Abrir el PR de `documentacion-upd-26-11-29`, donde ya están los documentos 01 a 04 y el README de DdS. Van en `docs/`, pero se pidieron en `docs/DdS/`.
+- [X] **Pruebas con usuarios**: al menos 2 personas ajenas al equipo (mejor de 3 a 5), en producción y en celular. Tarea: *"Estás en el zócalo y la Catedral está llena. ¿Qué haces?"*. Se anota si encuentran "Mejor ve a…", cuánto tardan, dónde se atoran y el SUS de cada quien. Se deja por escrito quién probó, qué hizo y qué cambió por eso.
 - [ ] Declaración de uso de IA del equipo: qué herramientas, para qué y quién.
 
 ## Equipo de HCI (sin Cristian)
@@ -56,7 +56,7 @@ Lo que falta, por persona, para HCI y DdS. Actualizado el 2026-11-30.
   - `04-pantallas.md`: flujos y wireframes de los dos roles (turista y administrador).
   - Punto de partida: `docs/hackathon/10 - Análisis FIS.md` (actores, casos de uso, reglas de negocio), `docs/hackathon/12 - Especificación del frontend.md` y la app en producción.
 - [ ] **Declaración de uso de IA** del equipo (requisito de DdS): qué herramientas se usaron, para qué y quién.
-- [ ] **Evidencia de usuarios reales** para DdS: quién probó la app (con nombre), qué hizo y qué cambió por eso. Sale de las pruebas de usabilidad; sirve también para el resumen de la Expo.
+- [X] **Evidencia de usuarios reales** para DdS: quién probó la app (con nombre), qué hizo y qué cambió por eso. Sale de las pruebas de usabilidad; sirve también para el resumen de la Expo.
 - [X] **Poner al día `docs/DdS/README.md`** ("Estado frente a los requisitos" sigue en el 7 de noviembre: dice Firebase, sin login y sin deploy) y borrar `docs/DdS/TODO's.md`, que ya no aplica.
 - [ ] **Correcciones de contenido de la Expo** (mié 25 – jue 26), junto con Angel como representante, si el comité las pide.
 
