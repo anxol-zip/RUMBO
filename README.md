@@ -17,32 +17,79 @@
 
 ```mermaid
 flowchart TD
-    usuarios["Turista y Secretaría"] --> web["frontend/<br/>React + Vite"]
-    clientes["Clientes MCP<br/>Claude Desktop, etc."] --> servidor_mcp["backend/mcp_server/<br/>FastMCP"]
-    web -- "/api" --> api["backend/app/<br/>FastAPI"]
-    api --> nucleo["backend/turismo_core/<br/>semáforo, recomendador, reportes,<br/>afluencia y asistente RAG"]
-    servidor_mcp --> nucleo
+    usuarios["Turista y Secretaría"]
+    clientes["Clientes MCP<br/>Claude Desktop, etc."]
 
-    subgraph almacenamiento["Datos y modelos"]
-        postgres[("PostgreSQL en Supabase<br/>números y datos de la app")]
-        chroma[("ChromaDB<br/>textos del asistente")]
-        ollama["Ollama<br/>qwen3 y bge-m3, modelos locales"]
+    subgraph frontend["frontend/ · React + Vite, en Vercel"]
+        subgraph fe_pantalla["Pantalla"]
+            paginas["pages/<br/>Turista, Panel y Acerca"]
+            componentes["components/ y hooks/<br/>mapa, lista, ficha y panel"]
+            proveedores["cuenta/, i18n/ y preferencias/<br/>estado compartido con Context"]
+        end
+        subgraph fe_logica["Lógica"]
+            logica["data/<br/>funciones puras, con pruebas"]
+        end
+        subgraph fe_datos["Datos"]
+            cliente["api/cliente.js<br/>llamadas a la API"]
+            cliente_supabase["api/supabase.js<br/>cuentas, Favoritos y reseñas"]
+        end
     end
 
+    subgraph backend["backend/ · Python + uv, en Render"]
+        subgraph be_entradas["Entradas"]
+            api["app/<br/>FastAPI y tareas periódicas"]
+            servidor_mcp["mcp_server/<br/>FastMCP"]
+            pipeline["scripts/<br/>pipeline de datos"]
+        end
+        subgraph be_nucleo["Núcleo"]
+            nucleo["turismo_core/<br/>semáforo, recomendador, reportes,<br/>afluencia, traslados y asistente RAG"]
+        end
+    end
+
+    subgraph almacenamiento["Datos y modelos"]
+        auth["Supabase Auth<br/>login con Microsoft"]
+        postgres[("PostgreSQL en Supabase<br/>números y datos de la app")]
+        chroma[("ChromaDB<br/>textos del asistente")]
+        ollama["Ollama<br/>qwen3 y bge-m3"]
+    end
+
+    externos["Servicios externos<br/>Open-Meteo, TomTom,<br/>OpenRouteService y Google Places"]
+    subgraph origen["Datos de origen"]
+        fuentes["catalogo/ y datos oficiales<br/>Observatorio Turístico, INAH, DENUE"]
+        herramienta["herramientas/bd_desarrollo.py<br/>base de desarrollo"]
+    end
+
+    usuarios --> fe_pantalla
+    fe_pantalla --> fe_logica
+    fe_pantalla --> fe_datos
+    cliente -- "/api" --> api
+    clientes --> servidor_mcp
+    fuentes --> pipeline
+    be_entradas --> be_nucleo
+
+    cliente_supabase --> auth
+    cliente_supabase -- "tablas con RLS" --> postgres
     nucleo --> postgres
     nucleo --> chroma
     nucleo --> ollama
-
-    fuentes["catalogo/ y datos oficiales<br/>Observatorio Turístico, INAH, DENUE"] --> pipeline["backend/scripts/<br/>pipeline de datos"]
-    externos["Servicios externos<br/>Open-Meteo, TomTom, OpenRouteService"] --> pipeline
-    pipeline --> postgres
-    pipeline --> chroma
-    fuentes --> herramienta["herramientas/bd_desarrollo.py<br/>base de desarrollo"]
+    nucleo --> externos
+    fuentes --> herramienta
     herramienta --> postgres
+
+    style frontend fill:transparent,stroke:#2563eb,stroke-width:2px,stroke-dasharray:8 4
+    style backend fill:transparent,stroke:#16a34a,stroke-width:2px,stroke-dasharray:8 4
+    style origen fill:transparent,stroke:#9ca3af,stroke-width:2px,stroke-dasharray:8 4
+    style almacenamiento fill:transparent,stroke:#9333ea,stroke-width:2px,stroke-dasharray:8 4
+    style fe_pantalla fill:transparent,stroke:#60a5fa,stroke-dasharray:4 4
+    style fe_logica fill:transparent,stroke:#60a5fa,stroke-dasharray:4 4
+    style fe_datos fill:transparent,stroke:#60a5fa,stroke-dasharray:4 4
+    style be_entradas fill:transparent,stroke:#4ade80,stroke-dasharray:4 4
+    style be_nucleo fill:transparent,stroke:#4ade80,stroke-dasharray:4 4
 ```
 
-- **El frontend no tiene datos propios:** todo lo pide a la API.
-- **La lógica vive en una sola capa:** FastAPI y el servidor MCP solo traducen hacia `turismo_core`, así que los dos responden lo mismo.
+- **Cómo leer el diagrama:** cada cuadro punteado grueso es una parte del sistema y cada cuadro punteado delgado, una capa dentro de ella. El frontend sigue las tres capas de la Pokédex de Diseño de Software: pantalla, lógica y datos ([`docs/DdS/03-arquitectura.md`](docs/DdS/03-arquitectura.md#52-capas-del-frontend)).
+- **El frontend no tiene datos propios:** todo lo pide a la API o, para las cuentas, directo a Supabase.
+- **La lógica del backend vive en una sola capa:** FastAPI, el servidor MCP y el pipeline solo traducen hacia `turismo_core`, así que FastAPI y MCP responden lo mismo.
 - **El estado actual, según el código:** la base es PostgreSQL en Supabase (`rumbo-dev` para desarrollo, `rumbo-demo` para la demo) y hay cuentas opcionales con Microsoft (Supabase Auth) para guardar gustos y Favoritos y dejar reseñas; sin cuenta, la app identifica a cada turista con una sesión anónima. El panel de la Secretaría solo lo abre un administrador. Lo que se agregó por Diseño de Software está en la sección [Qué aporta cada materia](#qué-aporta-cada-materia).
 
 ## Estructura
