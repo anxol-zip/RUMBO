@@ -78,13 +78,13 @@ Los íconos se apelmazan demasiado.
 
 - [X] **La página le pareció útil.**
 - [X] **La página le proporcionó información que considera relevante sobre los destinos turísticos.**
-- [X] **La página le ayudó o considera que le podría ayudar a tomar decisiones sobre su próxima visita turística.**
+- [X] **La página le ayudó (o considera que le podría ayudar) a tomar decisiones sobre su próxima visita turística.**
 - [X] **La página le orientó a un destino turístico similar con mejores condiciones.**
 - [X] **La página le ofreció visitar lugares que le generaron interés.**
 - [X] **La página incluye lugares que no conocía antes.**
 - [X] **Las opciones de accesibilidad le fueron de utilidad.**
 - [ ] **Encontró útil la creación de una cuenta en la página.**
-- [ ] **Consideró insegura la creación de una cuenta en la página.**
+- [X] **Consideró segura la creación de una cuenta en la página.**
 - [X] **Le agradó que se muestren los lugares un mapa.**
 - [X] **Le agradó el sistema de reporte de saturación.**
 - [X] **Le agradó el sistema de favoritos.**
