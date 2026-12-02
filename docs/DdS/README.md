@@ -89,4 +89,6 @@ Revisado el 2 de diciembre de 2026 sobre `develop` ([`3ab9edb`](https://github.c
 
 - **2026-11-xx:** Se determinó que la mejor solución para la autenticación sería propia del sistema integrado de Supabase, usando Supabase Auth con Microsoft Azure como proveedor de identidad.
 
+- **2026-11-29:** Se incorporará el sistema de tailwind para los estilos de la página. Esto es una adaptación visual. 
+
 - **2026-11-xx:** Se solicitó un despliegue accesible en internet. Para esto, se consideró Vercel, por su facilidad de uso para el proyecto ya desarrollado.
