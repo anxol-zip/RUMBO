@@ -3,8 +3,11 @@
 - **Una sola consulta** con las coordenadas de todos los puntos, cada hora, con
   ``timezone=America/Mexico_City``. Sin clave; datos con licencia CC BY 4.0 (se da crédito
   en "Acerca de", RN_13).
-- Cada pronóstico se **guarda** en ``obs_clima`` (no se tira): con unas semanas da historia propia
-  para calibrar el efecto de la lluvia (docs/05, "¿Por qué guardar el clima?").
+- Cada pronóstico se **guarda** en ``obs_clima``: con unas semanas da historia propia para calibrar
+  el efecto de la lluvia (docs/05, "¿Por qué guardar el clima?"). De cada punto y hora se conserva
+  solo la consulta **más reciente** (``purgar_superados``): cada corrida trae 8 días × 24 h por punto,
+  y guardar también las versiones que una consulta nueva ya reemplazó llenaba la base (~3 MB por
+  corrida con 122 puntos) sin aportar nada a esa historia.
 - Si la consulta falla, se usa el último pronóstico guardado y se dice de cuándo es
   (``ultimo_pronostico`` devuelve ``consultado_en``).
 
@@ -117,6 +120,20 @@ def guardar(con: psycopg.Connection, pronosticos: Iterable[Pronostico], consulta
         "temp_c = EXCLUDED.temp_c, prob_lluvia_pct = EXCLUDED.prob_lluvia_pct, lluvia_mm = EXCLUDED.lluvia_mm, "
         "weather_code = EXCLUDED.weather_code", filas)
     return len(filas)
+
+
+def purgar_superados(con: psycopg.Connection) -> int:
+    """Borra los pronósticos que una consulta más reciente ya reemplazó para el mismo punto y hora.
+
+    Queda una fila por (punto, hora): la de la consulta más nueva, que es la que usa
+    ``ultimo_pronostico`` y la más cercana al clima que de verdad hubo. Las horas pasadas no se
+    borran, así se conserva la historia para calibrar. Devuelve cuántas filas borró.
+    """
+    cur = con.execute(
+        """DELETE FROM obs_clima o USING obs_clima n
+           WHERE n.punto_id = o.punto_id AND n.valido_para = o.valido_para
+             AND n.consultado_en > o.consultado_en""")
+    return cur.rowcount
 
 
 def ultimo_pronostico(con: psycopg.Connection, desde: datetime, hasta: datetime) -> dict[tuple[int, datetime], Pronostico]:
