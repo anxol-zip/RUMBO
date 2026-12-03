@@ -76,16 +76,20 @@ function ContenidoPanel({ onError }) {
   }, [version, onError])
 
   async function fijar(ajuste) {
-    await api.fijarColor(ajuste)
+    const r = await api.fijarColor(ajuste)
     setVersion((v) => v + 1)
+    return r
   }
 
+  // true si se quitó: FijarColor oculta su aviso de "Deshacer" solo entonces.
   async function quitar(id) {
     try {
       await api.quitarAjuste(id)
       setVersion((v) => v + 1)
+      return true
     } catch (e) {
       onError(codigoDe(e))
+      return false
     }
   }
 

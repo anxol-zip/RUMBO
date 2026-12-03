@@ -210,6 +210,10 @@ def fijar_ajuste(con: psycopg.Connection, ahora: datetime, punto_id: int, color:
     if color not in COLORES_AJUSTE:
         raise ValueError(f"Color inválido: {color}")
     ajuste = AjusteManual(color, motivo.strip(), ahora + timedelta(hours=horas))
+    # Un solo ajuste vigente por lugar: el nuevo reemplaza al anterior, así "Deshacer" regresa al color
+    # calculado y no a un ajuste viejo que seguía debajo.
+    con.execute("UPDATE ajuste_manual SET hasta = %s WHERE punto_id = %s AND hasta > %s",
+                (ahora.isoformat(timespec="seconds"), punto_id, ahora.isoformat(timespec="seconds")))
     cur = con.execute(
         "INSERT INTO ajuste_manual (punto_id, color, motivo, creado_en, hasta) VALUES (%s, %s, %s, %s, %s) RETURNING id",
         (punto_id, ajuste.color, ajuste.motivo, ahora.isoformat(timespec="seconds"),

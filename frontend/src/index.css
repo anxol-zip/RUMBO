@@ -1666,6 +1666,10 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
 .ajustes-vigentes h3 { font-size: var(--t-sub); }
 .ajustes-vigentes ul { list-style: none; margin: var(--e-3) 0 0; padding: 0; display: grid; gap: var(--e-2); }
 .ajuste { padding: var(--e-3) var(--e-4); border-radius: var(--r-s); background: var(--blanco); border: 1px solid var(--linea); }
+.ajuste-hecho { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2) var(--e-3);
+  margin-bottom: var(--e-3); padding: var(--e-3) var(--e-4); border-radius: var(--r-s); background: var(--verde-bg); border: 1px solid var(--linea); }
+.ajuste-hecho p { margin: 0; font-weight: 550; }
+.ajuste-quitar { margin-top: var(--e-2); min-height: 2.5rem; font-size: var(--t-meta); }
 .ajuste-cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--e-2); }
 .ajuste-lugar { font-weight: 650; }
 .ajuste-motivo { margin-top: var(--e-1); }

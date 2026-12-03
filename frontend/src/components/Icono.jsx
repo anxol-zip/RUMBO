@@ -50,6 +50,7 @@ const TRAZOS = {
   cafe: <path d="M10 2v2M14 2v2M6 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />,
   arbol: <path d="M12 22v-7M9 15h6a4 4 0 0 0 1-7.9A5 5 0 0 0 7.1 6 4 4 0 0 0 9 15Z" />,
   buscar: <><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></>,
+  deshacer: <path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />,
 }
 
 function Icono({ nombre, relleno = false, className = '' }) {

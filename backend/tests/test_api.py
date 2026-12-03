@@ -228,6 +228,22 @@ def test_ajuste_manual_gana_y_se_quita(cliente):
     assert c.delete(f"/api/panel/ajustes/{a['ajuste_id']}").json()["punto"]["color"] == "verde"
 
 
+def test_ajuste_manual_tambien_en_un_lugar_cerrado(cliente):
+    c, _ = cliente
+    a = c.post("/api/panel/ajustes", json={"punto_id": 3, "color": "amarillo", "motivo": "Abre por evento", "horas": 2}).json()
+    assert a["punto"]["color"] == "amarillo" and a["punto"]["ajuste_manual"] == "Abre por evento"
+    assert c.delete(f"/api/panel/ajustes/{a['ajuste_id']}").json()["punto"]["color"] == "cerrado"
+
+
+def test_un_ajuste_nuevo_reemplaza_al_anterior(cliente):
+    c, _ = cliente
+    c.post("/api/panel/ajustes", json={"punto_id": 1, "color": "rojo", "motivo": "Obra en la entrada", "horas": 2})
+    b = c.post("/api/panel/ajustes", json={"punto_id": 1, "color": "amarillo", "motivo": "Fila larga", "horas": 2}).json()
+    vigentes = c.get("/api/panel/ajustes").json()
+    assert [v["motivo"] for v in vigentes] == ["Fila larga"]
+    assert c.delete(f"/api/panel/ajustes/{b['ajuste_id']}").json()["punto"]["color"] == "verde"
+
+
 def _observatorio(valores: dict[str, float], derrama_por_visitante: float = 1000.0):
     con = conectar()
     for p, v in valores.items():

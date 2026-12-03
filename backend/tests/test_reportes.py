@@ -62,6 +62,13 @@ def test_dudosos_pesan_pero_no_confirman():
     assert f.confianza == "estimado" and f.valor_final == 0.7
 
 
+def test_evaluar_sin_estimacion_toma_el_color_fijado():
+    """Un lugar cerrado o sin dato a esa hora toma el color que fijó la Secretaría (situacion lo abre)."""
+    ajuste = AjusteManual("amarillo", "Abre por evento", hasta=AHORA + timedelta(hours=2))
+    e = evaluar(None, U, [], AHORA, ajuste)
+    assert (e.semaforo, e.ajuste_manual, e.valor_final) == ("amarillo", "Abre por evento", None)
+
+
 def test_evaluar_con_ajuste_manual_vigente_y_vencido():
     ajuste = AjusteManual("rojo", "Cerrado por evento privado", hasta=AHORA + timedelta(hours=2))
     e = evaluar(0.7, U, [], AHORA, ajuste)
