@@ -1,4 +1,4 @@
-"""Panel de gobierno (CU_07): solo agregados (RN_12); la demo del stand se separa (RN_11)."""
+"""Panel de gobierno (CU_07): solo agregados (RN_12)."""
 
 from __future__ import annotations
 
@@ -15,24 +15,22 @@ router = APIRouter(prefix="/panel", tags=["panel"], dependencies=[Depends(solo_a
 
 
 @router.get("/afluencia")
-def afluencia(con: Con, ahora: Ahora, incluir_demo: bool = False):
+def afluencia(con: Con, ahora: Ahora):
     """Mapa de calor: estado de cada punto ahora y totales del día (reportes y redirecciones)."""
-    return panel.afluencia(con, ahora, incluir_demo)
+    return panel.afluencia(con, ahora)
 
 
 @router.get("/redirecciones")
-def redirecciones(con: Con, ahora: Ahora, desde: date | None = None, hasta: date | None = None,
-                  incluir_demo: bool = False):
+def redirecciones(con: Con, ahora: Ahora, desde: date | None = None, hasta: date | None = None):
     """De dónde → a dónde → por qué. Por defecto, hoy."""
-    return panel.redirecciones(con, desde or ahora.date(), hasta or ahora.date(), incluir_demo)
+    return panel.redirecciones(con, desde or ahora.date(), hasta or ahora.date())
 
 
 @router.get("/derrama")
-def derrama(con: Con, ahora: Ahora, desde: date | None = None, hasta: date | None = None,
-            incluir_demo: bool = False):
+def derrama(con: Con, ahora: Ahora, desde: date | None = None, hasta: date | None = None):
     """Derrama **redistribuida** y **nueva estimada** (RN_14), con el gasto por visitante de cada destino
     (Observatorio) y el supuesto escrito. Por defecto, hoy."""
-    return panel.derrama(con, desde or ahora.date(), hasta or ahora.date(), incluir_demo)
+    return panel.derrama(con, desde or ahora.date(), hasta or ahora.date())
 
 
 @router.get("/semaforo-estatal")

@@ -185,7 +185,6 @@ La estructura se compone de tablas relacionadas mediante identificadores y restr
 | id	| TEXT	| Identificador único de la sesión. |
 | creada_en	| TEXT	| Fecha y hora de creación de la sesión. |
 | perfil	| TEXT	| Perfil asociado a la sesión. |
-| es_demo	| INTEGER	| Indica si se trata de una sesión de demostración. |
 
 #### reporte
 

@@ -407,16 +407,16 @@ def espera_reportada(con: psycopg.Connection, punto_id: int, ahora: datetime) ->
 # ───────────── Sesiones (CU_01) ─────────────
 
 def crear_sesion(con: psycopg.Connection, ahora: datetime, intereses: Iterable[str] = (),
-                 horas: float | None = None, origen_id: int | None = None, es_demo: bool = False) -> dict:
+                 horas: float | None = None, origen_id: int | None = None) -> dict:
     """El identificador lo genera el servidor: en http:// por IP el celular no tiene ``crypto.randomUUID`` (docs/05c §4).
     Sin datos personales (RN_07): solo intereses, tiempo y el punto de partida elegido de la lista."""
     if origen_id is not None:
         _existe_punto(con, origen_id)
     sesion_id = secrets.token_urlsafe(12)
     perfil = {"intereses": sorted({i.strip() for i in intereses if i.strip()}), "horas": horas, "origen_id": origen_id}
-    con.execute("INSERT INTO sesion (id, creada_en, perfil, es_demo) VALUES (%s, %s, %s, %s)",
-                (sesion_id, ahora.isoformat(timespec="seconds"), json.dumps(perfil, ensure_ascii=False), int(es_demo)))
-    return {"sesion_id": sesion_id, "es_demo": es_demo, "perfil": perfil}
+    con.execute("INSERT INTO sesion (id, creada_en, perfil) VALUES (%s, %s, %s)",
+                (sesion_id, ahora.isoformat(timespec="seconds"), json.dumps(perfil, ensure_ascii=False)))
+    return {"sesion_id": sesion_id, "perfil": perfil}
 
 
 # ───────────── "Mejor ve a…" (CU_04) ─────────────
@@ -514,9 +514,8 @@ MENSAJES = {
 def registrar_reporte(con: psycopg.Connection, ahora: datetime, sesion_id: str, punto_id: int, nivel: int,
                       espera_min: int | None = None, distancia_m: float | None = None) -> dict:
     """Aplica los filtros antispam (``reportes.filtrar``), guarda el reporte y devuelve el estado nuevo del punto."""
-    s = _sesion(con, sesion_id)
+    _sesion(con, sesion_id)
     _existe_punto(con, punto_id)
-    es_demo = bool(s["es_demo"])
     p = situacion(con, ahora)[punto_id]
     desde = (ahora - VIDA_MAX).isoformat(timespec="seconds")
 
@@ -529,7 +528,7 @@ def registrar_reporte(con: psycopg.Connection, ahora: datetime, sesion_id: str, 
             (sesion_id, desde))]
         matriz = traslados(con)
         f = filtrar(punto_id, ahora, p.abierto, distancia_m, previos,
-                    lambda a, b: (matriz.get((a, b)) or (None, None))[0], es_demo=es_demo)
+                    lambda a, b: (matriz.get((a, b)) or (None, None))[0])
         estado, peso, motivo, descartar = f.estado, f.peso, f.motivo, f.descartar_sesion
 
     try:

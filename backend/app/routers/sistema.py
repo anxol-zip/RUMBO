@@ -7,7 +7,7 @@ import urllib.request
 
 from fastapi import APIRouter, Request
 
-from app.deps import Ahora, Con, EsDemo
+from app.deps import Ahora, Con
 from turismo_core import llm, trafico, vector
 from turismo_core.config import clave
 from turismo_core.servicio import frescura
@@ -33,12 +33,11 @@ def _chroma() -> dict:
 
 
 @router.get("/salud")
-def salud(con: Con, ahora: Ahora, demo: EsDemo, request: Request):
+def salud(con: Con, ahora: Ahora, request: Request):
     """PostgreSQL, frescura del clima y la afluencia, claves presentes (sin mostrarlas), Ollama y la última actualización."""
     cuenta = lambda sql: next(iter(con.execute(sql).fetchone().values()))  # noqa: E731
     programador = getattr(request.app.state, "programador", None)
     return {
-        "modo_demo": demo,
         "bd": {
             "puntos": cuenta("SELECT COUNT(*) FROM punto"),
             "puntos_verificados": cuenta("SELECT COUNT(*) FROM punto WHERE verificado = 1"),

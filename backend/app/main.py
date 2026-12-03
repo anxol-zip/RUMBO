@@ -2,9 +2,9 @@
 
     cd backend
     uv run uvicorn app.main:app --reload --port 8000                  # desarrollo · Swagger en /docs
-    PUEBLA_DEMO=1 uv run uvicorn app.main:app --host 0.0.0.0 --port 8000   # stand (hotspot)
+    uv run uvicorn app.main:app --host 0.0.0.0 --port 8000             # stand (hotspot)
 
-Variables: ``PUEBLA_DEMO=1`` marca las sesiones como demo (RN_11); ``PUEBLA_TAREAS=0`` apaga la
+Variables: ``PUEBLA_TAREAS=0`` apaga la
 actualización cada hora (y la precarga de los modelos); ``CORS_ORIGINS`` (separadas por coma) para el
 Vite de desarrollo; ``OLLAMA_MODELO`` (``qwen3:8b`` en la PC, ``qwen3:4b`` en la laptop).
 """

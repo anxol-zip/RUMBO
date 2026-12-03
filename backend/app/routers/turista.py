@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from app.deps import Ahora, Con, EsDemo
+from app.deps import Ahora, Con
 from app.schemas import (RecomendacionOut, RecomendarIn, ReporteIn, ReporteOut, RespuestaBusquedaIn,
                          RespuestaBusquedaOut, SesionIn, SesionOut)
 from turismo_core import servicio
@@ -13,9 +13,9 @@ router = APIRouter(tags=["turista"])
 
 
 @router.post("/sesiones", response_model=SesionOut)
-def crear_sesion(s: SesionIn, con: Con, ahora: Ahora, demo: EsDemo):
+def crear_sesion(s: SesionIn, con: Con, ahora: Ahora):
     """Al abrir la app. El servidor genera el ``sesion_id``; sin cuenta ni datos personales (RN_07)."""
-    return servicio.crear_sesion(con, ahora, s.intereses, s.horas, s.origen_id, es_demo=demo)
+    return servicio.crear_sesion(con, ahora, s.intereses, s.horas, s.origen_id)
 
 
 @router.post("/recomendar", response_model=RecomendacionOut)

@@ -102,9 +102,8 @@ def test_filtro_cerrado_y_repetido():
     assert filtrar(1, AHORA, True, None, [ReportePrevio(1, hace(31))], minutos_coche).estado == "valido"
 
 
-def test_filtro_velocidad_imposible_salvo_en_demo():
+def test_filtro_velocidad_imposible():
     previo = [ReportePrevio(2, hace(5))]               # 5 min desde un punto a 20 min en coche
     f = filtrar(1, AHORA, True, None, previo, minutos_coche)
     assert f.estado == "descartado" and f.descartar_sesion
-    assert filtrar(1, AHORA, True, None, previo, minutos_coche, es_demo=True).estado == "valido"
     assert filtrar(1, AHORA, True, None, [ReportePrevio(2, hace(15))], minutos_coche).estado == "valido"

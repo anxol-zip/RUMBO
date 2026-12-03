@@ -7,7 +7,7 @@
 FastMCP del SDK oficial (``mcp`` 1.x, fijado ``<2``: en la 2.x FastMCP se renombró a ``MCPServer``).
 Cada tool llama a las mismas funciones de ``turismo_core`` que FastAPI, así que las dos puertas dicen lo
 mismo. Las tools de consulta no escriben nada; solo ``puebla_reportar`` guarda (con los filtros antispam
-de la app) y usa una sesión del servidor, marcada como demo si ``PUEBLA_DEMO=1`` (RN_11).
+de la app) y usa una sesión del servidor.
 
 Los puntos se piden por id o por nombre libre ("la pirámide", "zócalo"); si el nombre es ambiguo, el
 error dice cuáles son los candidatos.
@@ -16,7 +16,6 @@ error dice cuáles son los candidatos.
 from __future__ import annotations
 
 import json
-import os
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import date, datetime
@@ -155,37 +154,37 @@ def reportar(punto: Punto,
     cerrado; sin GPS vale la mitad) y devuelve el estado nuevo del punto. Escribe en la base de datos."""
     with _bd() as con:
         if "id" not in _SESION:
-            _SESION["id"] = servicio.crear_sesion(con, _ahora(), es_demo=os.environ.get("PUEBLA_DEMO") == "1")["sesion_id"]
+            _SESION["id"] = servicio.crear_sesion(con, _ahora())["sesion_id"]
         return servicio.registrar_reporte(con, _ahora(), _SESION["id"], _punto(con, punto), nivel, espera_min)
 
 
 # ───────────── Gobierno (solo agregados, RN_12) ─────────────
 
 @mcp.tool(name="puebla_afluencia_zona", title="Afluencia de la zona piloto", annotations=LECTURA)
-def afluencia_zona(incluir_demo: Annotated[bool, Field(description="Incluir las sesiones de demo del stand")] = False) -> dict:
+def afluencia_zona() -> dict:
     """Estado de los 23 puntos ahora y totales del día (reportes y redirecciones)."""
     with _bd() as con:
-        return panel.afluencia(con, _ahora(), incluir_demo)
+        return panel.afluencia(con, _ahora())
 
 
 Fecha = Annotated[date | None, Field(description="YYYY-MM-DD; por defecto, hoy")]
 
 
 @mcp.tool(name="puebla_redirecciones", title="Redirecciones", annotations=LECTURA)
-def redirecciones(desde: Fecha = None, hasta: Fecha = None, incluir_demo: bool = False) -> dict:
+def redirecciones(desde: Fecha = None, hasta: Fecha = None) -> dict:
     """De dónde a dónde se fueron los turistas y por qué (sugeridas, aceptadas e ignoradas)."""
     with _bd() as con:
         hoy = _ahora().date()
-        return panel.redirecciones(con, desde or hoy, hasta or hoy, incluir_demo)
+        return panel.redirecciones(con, desde or hoy, hasta or hoy)
 
 
 @mcp.tool(name="puebla_derrama", title="Derrama redistribuida y nueva", annotations=LECTURA)
-def derrama(desde: Fecha = None, hasta: Fecha = None, incluir_demo: bool = False) -> dict:
+def derrama(desde: Fecha = None, hasta: Fecha = None) -> dict:
     """Derrama redistribuida y nueva estimada (RN_14), con el gasto por visitante de cada destino
     (Observatorio) y el supuesto escrito."""
     with _bd() as con:
         hoy = _ahora().date()
-        return panel.derrama(con, desde or hoy, hasta or hoy, incluir_demo)
+        return panel.derrama(con, desde or hoy, hasta or hoy)
 
 
 @mcp.tool(name="puebla_semaforo_estatal", title="Semáforo estatal mensual", annotations=LECTURA)

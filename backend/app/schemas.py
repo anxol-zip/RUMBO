@@ -257,7 +257,6 @@ class DatosGoogle(BaseModel):
 
 class SesionOut(BaseModel):
     sesion_id: str
-    es_demo: bool
     perfil: dict
 
 

@@ -1538,9 +1538,6 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
 .tablero-zona { font-size: var(--t-meta); color: var(--tinta-2); }
 .tablero-cabeza h1 { margin-top: var(--e-1); font-size: 2.25rem; line-height: 1.1; letter-spacing: -0.035em; }
 .tablero-actualizado { display: flex; align-items: center; gap: var(--e-2); margin-top: var(--e-2); font-size: var(--t-meta); color: var(--tinta-2); }
-.tablero-actividad { display: grid; gap: var(--e-1); justify-items: end; max-width: 24rem; text-align: right; }
-.tablero-actividad-titulo { font-size: var(--t-meta); font-weight: 650; }
-.tablero-actividad .segmentado button { min-height: 2.5rem; padding: 0 var(--e-4); }
 .tablero-ayuda { font-size: var(--t-meta); color: var(--tinta-2); text-wrap: pretty; }
 
 .tablero-pestanas {
@@ -1685,7 +1682,6 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
   /* En una columna ya no hay mapa al lado: la caja tiene su propia altura. */
   .t-lugares { contain: none; }
   .lugares-ahora-caja { flex: none; height: 26rem; }
-  .tablero-actividad { justify-items: start; text-align: left; }
 }
 @media (max-width: 640px) {
   .tablero-cabeza h1 { font-size: 1.75rem; }

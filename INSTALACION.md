@@ -314,17 +314,11 @@ Para que otras personas usen la app desde su celular, todos tienen que estar en 
 2. Busca la IP con `ip -4 addr` o `hostname -I`.
 3. Si el firewall está activo (`sudo ufw status`), abre el puerto: `sudo ufw allow 8000/tcp`.
 
-**En los dos sistemas**, arranca el servidor en modo demo. `PUEBLA_DEMO=1` marca las sesiones como de prueba (RN_11), y así no se mezclan con datos reales:
-
-```powershell
-cd backend
-$env:PUEBLA_DEMO = '1'
-uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
+**En los dos sistemas**, arranca el servidor escuchando en la red:
 
 ```bash
 cd backend
-PUEBLA_DEMO=1 uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
+uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
 Prueba desde un celular: `http://<IP>:8000`.

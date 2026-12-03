@@ -19,7 +19,7 @@ Lo que falta, por persona, para HCI y DdS. Es la única lista de pendientes del 
 - [ ] Dominio `rumbo-live.org` para producción: agregado en Vercel (`www` redirige) y en las Redirect URLs de `rumbo-demo`. Falta el DNS en Cloudflare (Axel) y comprobar sitio, `/api/salud` y login. Desde la red de la Ibero se sigue usando `rumbo-production.vercel.app` (Umbrella bloquea el dominio).
 - [ ] Asistente en producción: variables del túnel en `rumbo-api-dev`, revisar `/api/salud`; después PR `develop` → `main` y las mismas variables en `rumbo-api` (`deploy/asistente-laboratorio.md`).
 - [ ] **Retoques finales** (`feature/retoques-interfaz`):
-  - [ ] Quitar `PUEBLA_DEMO` y el selector "Qué actividad contar" del panel.
+  - [x] Quitar `PUEBLA_DEMO` y el selector "Qué actividad contar" del panel.
   - [ ] Ficha: la barra de "Estoy aquí" / "Cómo llegar" deja un hueco debajo.
   - [ ] Mapa: agrupar los marcadores al alejar (zona, cuántos lugares y de qué color).
   - [ ] Acerca de: premio "Mejor solución basada en datos" del hackathon, con foto.
@@ -40,7 +40,7 @@ Lo que falta, por persona, para HCI y DdS. Es la única lista de pendientes del 
 
 ## Diego — HCI y DdS
 
-- [ ] Quitar `PUEBLA_DEMO` y RN_11 (`feature/quitar-demo`). Listo cuando `git grep -nE "es_demo|EsDemo|incluir_demo|incluirDemo|PUEBLA_DEMO|modo_demo"` no encuentre nada fuera de `docs/hackathon/` y las pruebas pasen.
+- [x] ~~Quitar `PUEBLA_DEMO` y RN_11 (`feature/quitar-demo`)~~: lo hizo Angel en `feature/retoques-interfaz`. Listo cuando `git grep -nE "es_demo|EsDemo|incluir_demo|incluirDemo|PUEBLA_DEMO|modo_demo"` no encuentre nada fuera de `docs/hackathon/` y las pruebas pasen.
 - [ ] `docs/HCI/accesibilidad.md`: tres decisiones de accesibilidad, para quién y con qué principio.
 
 ## Yohualli — HCI y DdS
