@@ -1,6 +1,6 @@
 # RUMBO
 
-**Pruébalo:** [rumbo-production.vercel.app](https://rumbo-production.vercel.app/) · **Versión actual:** [`v0.2.1`](https://github.com/anxol-zip/RUMBO/releases/tag/v0.2.1)
+**Pruébalo:** [rumbo-live.org](https://rumbo-live.org/) (desde la red de la Ibero: [rumbo-production.vercel.app](https://rumbo-production.vercel.app/)) · **Versión actual:** [`v0.2.1`](https://github.com/anxol-zip/RUMBO/releases/tag/v0.2.1)
 
 **RUMBO** (Redistribución Unificada con Mapas, Búsquedas y Opiniones) es el repositorio del proyecto final de dos materias de la Universidad Iberoamericana Puebla. Cada materia tiene su propio equipo, entregables y documentación:
 

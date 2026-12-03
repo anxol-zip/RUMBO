@@ -56,7 +56,8 @@ instala el driver actual de nvidia.com antes de seguir.
 4. Vuelve a Cloudflare y espera a que el dominio diga **Active** (minutos, a veces hasta 24 h).
    Cloudflare manda un correo cuando queda.
 
-El frontend no se toca: sigue en `rumbo-production.vercel.app`. El dominio solo es para el asistente.
+El frontend de producción también usa el dominio (`rumbo-live.org` y `www`, registros DNS hacia Vercel;
+ver [`README.md`](README.md)), y sigue en `rumbo-production.vercel.app`. La API no: sigue en Render.
 
 ## 3. Ollama y los modelos
 

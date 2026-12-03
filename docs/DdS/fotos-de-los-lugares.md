@@ -16,7 +16,7 @@ Así ningún lugar se queda vacío, todo lo que se muestra tiene permiso de usar
 
 ## Por qué no imágenes de internet sin permiso
 
-- **La app está publicada.** RUMBO es un proyecto escolar, pero está en producción (`rumbo-production.vercel.app`) y el repositorio es público: cualquiera puede ver y descargar lo que contiene.
+- **La app está publicada.** RUMBO es un proyecto escolar, pero está en producción (`rumbo-live.org`) y el repositorio es público: cualquiera puede ver y descargar lo que contiene.
 - **Las fotos tienen dueño.** Las que salen en buscadores, reseñas o Google Maps son de los negocios, de fotógrafos o de las personas que las subieron. Que estén en internet no da permiso de copiarlas.
 - **Google lo prohíbe expresamente.** Los términos de Google Maps Platform no permiten descargar ni guardar su contenido, salvo el `place_id`. Lo que sí permiten es mostrarlo en vivo con su atribución.
 - **Es lo que se evalúa.** En Diseño de Software, cómo se usan los datos y los recursos de terceros es parte del diseño. Coincide con lo que la app ya hace con el resto de sus fuentes: cita el origen de cada dato en "Acerca de" (RN_13).
