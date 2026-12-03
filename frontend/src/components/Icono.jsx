@@ -51,6 +51,7 @@ const TRAZOS = {
   arbol: <path d="M12 22v-7M9 15h6a4 4 0 0 0 1-7.9A5 5 0 0 0 7.1 6 4 4 0 0 0 9 15Z" />,
   buscar: <><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></>,
   deshacer: <path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />,
+  trofeo: <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2C7.9 18.8 7 20.2 7 22M14 14.7V17c0 .6.5 1 1 1.2 1.1.5 2 2 2 3.8M18 2H6v7a6 6 0 0 0 12 0Z" />,
 }
 
 function Icono({ nombre, relleno = false, className = '' }) {

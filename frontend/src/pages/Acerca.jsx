@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import logoIntelligentia from '../assets/intelligentia.png'
 import logoTechCapital from '../assets/tech-capital-puebla-2026.png'
+import fotoPremio from '../assets/hackathon-premio.jpg'
 import Icono from '../components/Icono.jsx'
 import { FOTOS, rutaFoto } from '../data/fotos.js'
 import { NOMBRE } from '../data/marca.js'
@@ -23,6 +24,10 @@ const CONTENIDO = {
     origen: 'Equipo',
     origenTexto: `${NOMBRE} nació en el hackathon «Puebla Turística 360°». Después siguió creciendo en dos materias de la IBERO Puebla: en Interacción Persona Máquina se rediseñó su interfaz para que cualquier persona la pueda usar, y en Diseño de Software se desarrolló como sistema.`,
     evento: 'Hackathon de SECIHTI Puebla dentro de Tech Capital Puebla 2026, con Intelligentia (Compromiso, Innovación, Conocimiento).',
+    premio: 'Mejor solución basada en datos',
+    premioTexto: 'En el hackathon «Puebla Turística 360°» de Tech Capital Puebla 2026, la propuesta que dio origen a RUMBO ganó el premio a la Mejor solución basada en datos.',
+    premioFoto: 'Angel Rugerio y Axel García con sus constancias en Tech Capital Puebla 2026, frente a la pantalla de cierre del evento.',
+    premioPie: 'Angel Rugerio y Axel García, al cierre de Tech Capital Puebla 2026.',
     personas: [
       ['Angel Rugerio Jiménez', ['Arquitectura de Interfaces (UI)', 'Desarrollo Frontend', 'Implementación y Despliegue (Deploy)', 'Gestión de Flujo de Información']],
       ['Axel García Arellano', ['Desarrollo Backend', 'Desarrollo del asistente', 'Arquitecto BD', 'Arquitecto API']],
@@ -95,6 +100,10 @@ const CONTENIDO = {
     origen: 'Team',
     origenTexto: `${NOMBRE} began at the “Puebla Turística 360°” hackathon. It then kept growing in two courses at IBERO Puebla: in Human-Computer Interaction its interface was redesigned so anyone can use it, and in Software Design it was developed as a system.`,
     evento: 'SECIHTI Puebla hackathon at Tech Capital Puebla 2026, with Intelligentia (Commitment, Innovation, Knowledge).',
+    premio: 'Best data-driven solution',
+    premioTexto: 'At the “Puebla Turística 360°” hackathon of Tech Capital Puebla 2026, the proposal that became RUMBO won the Best data-driven solution award.',
+    premioFoto: 'Angel Rugerio and Axel García holding their certificates at Tech Capital Puebla 2026, in front of the event’s closing screen.',
+    premioPie: 'Angel Rugerio and Axel García at the close of Tech Capital Puebla 2026.',
     personas: [
       ['Angel Rugerio Jiménez', ['Interface Architecture (UI)', 'Frontend development', 'Implementation and Deployment', 'Information Flow Management']],
       ['Axel García Arellano', ['Backend development', 'Assistant development', 'Database architect', 'API architect']],
@@ -298,6 +307,14 @@ function Acerca() {
                 <p>{c.evento}</p>
               </div>
             </div>
+            <figure className="premio">
+              <img src={fotoPremio} alt={c.premioFoto} width="900" height="1200" loading="lazy" decoding="async" />
+              <figcaption>
+                <p className="premio-titulo"><Icono nombre="trofeo" />{c.premio}</p>
+                <p>{c.premioTexto}</p>
+                <p className="premio-pie">{c.premioPie}</p>
+              </figcaption>
+            </figure>
           </section>
 
           {/* Privacidad: tres compromisos, la comparación sin cuenta / con cuenta, lo que aplica siempre y tus derechos */}

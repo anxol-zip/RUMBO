@@ -962,6 +962,15 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
 .docentes li strong { display: block; font-weight: 600; }
 .docentes li span { display: block; font-size: var(--t-meta); color: var(--tinta-2); }
 .acerca-creditos-equipo .pie-evento { margin: 0; padding: 0; border: 0; }
+/* Premio del hackathon: la foto a la izquierda y el texto a la derecha; en celular, uno sobre otro. */
+.premio { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: var(--e-5); align-items: center;
+  margin: var(--e-4) 0 0; padding: var(--e-4) var(--e-5); border-radius: var(--r-m); border: 1px solid var(--linea); background: var(--blanco); }
+.premio img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 80%; border-radius: var(--r-s); }
+.premio figcaption { display: grid; gap: var(--e-2); }
+.premio-titulo { display: flex; align-items: center; gap: var(--e-2); font-size: var(--t-sub); font-weight: 700; color: var(--rosa); }
+.premio-titulo .icono { width: 1.4em; height: 1.4em; }
+.premio-pie { font-size: var(--t-meta); color: var(--tinta-2); }
+@media (max-width: 640px) { .premio { grid-template-columns: 1fr; } .premio img { max-height: 26rem; } }
 
 /* Privacidad: tres compromisos arriba, en una franja */
 .promesas { list-style: none; padding: 0; margin: var(--e-5) 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-3); }
