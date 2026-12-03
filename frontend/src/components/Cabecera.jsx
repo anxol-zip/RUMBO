@@ -58,10 +58,12 @@ function Cabecera({ catalogo, cargandoCatalogo, errorCatalogo, onReintentarCatal
   }
   return (
     <header className={`cabecera${abierto ? ' menu-abierto' : ''}`} ref={cabecera}>
-      <NavLink to="/" className="marca" aria-label={t('nav.inicio')}>
+      {/* Enlace normal, no de React Router: recarga la página y regresa a la pantalla de inicio, como entrar
+          de nuevo (con NavLink solo volvía al mapa con la visita abierta). */}
+      <a href="/" className="marca" aria-label={t('nav.inicio')}>
         <span className="marca-logo" aria-hidden="true"><span /></span>
         <span className="marca-texto">{NOMBRE}</span>
-      </NavLink>
+      </a>
 
       <button ref={boton} type="button" className="boton-menu" aria-expanded={abierto} aria-controls="cabecera-panel" onClick={() => setAbierto((valor) => !valor)}>{t(abierto ? 'nav.cerrarMenu' : 'nav.menu')}</button>
       <div id="cabecera-panel" ref={panel} className={`cabecera-panel${abierto ? ' abierto' : ''}`}>

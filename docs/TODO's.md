@@ -24,7 +24,7 @@ Lo que falta, por persona, para HCI y DdS. Es la única lista de pendientes del 
   - [ ] Mapa: agrupar los marcadores al alejar (zona, cuántos lugares y de qué color).
   - [ ] Acerca de: premio "Mejor solución basada en datos" del hackathon, con foto.
   - [ ] Panel: "Fijar color" no cambia un lugar cerrado, y no hay forma clara de deshacerlo.
-  - [ ] El logo regresa al inicio de la página, como al recargar.
+  - [x] El logo regresa al inicio de la página, como al recargar.
   - [ ] Celular: mapa grande, buscador y menú arriba, lista en la hoja inferior y letra más compacta.
 - [ ] Lugares sin `google_place_id`: 22 de los 99 visibles del catálogo ampliado no tuvieron coincidencia con `backend/scripts/buscar_place_id.py`. Corregirlos a mano en `catalogo/puntos_ampliados.csv` si se encuentra el lugar ([fotos de los lugares](DdS/fotos-de-los-lugares.md)).
 - [ ] Confirmar el tope diario de consultas de Places en la consola de Google Cloud (con la foto en las miniaturas hay más llamadas).
