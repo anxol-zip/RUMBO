@@ -21,7 +21,7 @@ Lo que falta, por persona, para HCI y DdS. Es la única lista de pendientes del 
 - [ ] **Retoques finales** (`feature/retoques-interfaz`):
   - [x] Quitar `PUEBLA_DEMO` y el selector "Qué actividad contar" del panel.
   - [x] Ficha: la barra de "Estoy aquí" / "Cómo llegar" deja un hueco debajo.
-  - [ ] Mapa: agrupar los marcadores al alejar (zona, cuántos lugares y de qué color).
+  - [x] Mapa: agrupar los marcadores al alejar (zona, cuántos lugares y de qué color).
   - [x] Acerca de: premio "Mejor solución basada en datos" del hackathon, con foto.
   - [x] Panel: "Fijar color" no cambia un lugar cerrado, y no hay forma clara de deshacerlo.
   - [x] El logo regresa al inicio de la página, como al recargar.

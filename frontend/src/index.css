@@ -220,6 +220,19 @@ a { color: inherit; }
 .marcador .forma path.glifo-trazo { stroke: var(--glifo); stroke-width: 2.8; }
 .marcador.seleccionado .forma path:not([class]) { stroke: var(--tinta); stroke-width: 4; }
 .marcador.propuesto .forma path:not([class]) { stroke: var(--rosa); stroke-width: 4; }
+/* Grupo de lugares al alejar: tarjeta centrada en el punto (el ícono no tiene tamaño fijo). */
+.grupo-mapa { position: absolute; transform: translate(-50%, -50%); display: grid; gap: 4px; padding: 6px 10px 7px;
+  min-width: max-content; border-radius: var(--r-s); background: var(--blanco); color: var(--tinta); box-shadow: var(--sombra);
+  border: 2px solid var(--tinta); font-family: var(--fuente); cursor: pointer; animation: grupo-aparece .22s ease-out; }
+.grupo-mapa:hover { border-color: var(--rosa); }
+.grupo-zona { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: .8125rem; font-weight: 700; line-height: 1.2; }
+.grupo-total { min-width: 1.5em; padding: 0 6px; border-radius: var(--r-pill); background: var(--tinta); color: var(--blanco); text-align: center; font-size: .75rem; }
+.grupo-colores { display: flex; gap: 8px; font-size: .8125rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.grupo-color { display: inline-flex; align-items: center; gap: 3px; }
+.grupo-color .forma { width: 1.15em; height: 1.15em; }
+.leaflet-marker-icon:focus-visible .grupo-mapa { outline: 3px solid var(--rosa); outline-offset: 2px; }
+@keyframes grupo-aparece { from { opacity: 0; transform: translate(-50%, -50%) scale(.85); } }
+@media (prefers-reduced-motion: reduce) { .grupo-mapa { animation: none; } }
 .etiqueta-mapa { font-family: var(--fuente); font-weight: 650; font-size: var(--t-meta); border-radius: var(--r-s); padding: 4px 10px; box-shadow: var(--sombra); }
 .etiqueta-mapa.propuesta { background: var(--rosa); color: var(--blanco); border-color: var(--rosa); }
 .etiqueta-mapa.propuesta::before { border-top-color: var(--rosa); }

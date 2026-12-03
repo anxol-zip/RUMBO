@@ -1,16 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
-import { Circle, MapContainer, Marker, TileLayer, Tooltip, useMap } from 'react-leaflet'
+import { Circle, MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet'
 import { CAPAS } from './capaBase.js'
 import CapaCalor from './CapaCalor.jsx'
 import ControlesMapa from './ControlesMapa.jsx'
 import LeyendaMapa from './LeyendaMapa.jsx'
-import { iconoSemaforo } from './marcadores.js'
+import { iconoGrupo, iconoSemaforo } from './marcadores.js'
+import { agrupar, resumenGrupo } from '../data/agrupar.js'
 import { ESCALA_MARCADOR, usePreferencias } from '../preferencias/contexto.js'
 
 const RADIO_INICIAL_M = 2000     // al entrar: tu ubicación y lo que hay alrededor
 const RADIO_CERCA_M = 800        // el lugar elegido está donde ya estás
 const ZOOM_GPS = 16              // al centrar en tu ubicación real
+const ZOOM_SUELTOS = 17          // de aquí para arriba (calle), cada lugar va solo aunque esté pegado a otro
 const ICONO_YO = L.divIcon({ className: '', html: '<div class="marcador-yo"></div>', iconSize: [22, 22], iconAnchor: [11, 11] })
 
 // Lo que tapan el panel (escritorio) o la hoja inferior (celular), para encuadrar en lo que se ve.
@@ -84,6 +86,83 @@ function Camara({ yo, enfoque, margenInferior, panelAncho, centro }) {
   return null
 }
 
+// Marcadores del semáforo. Al alejar, los que se enciman se juntan en una tarjeta con la zona y cuántos
+// hay de cada color (data/agrupar.js); al acercar se vuelven a separar. Se recalcula al terminar cada zoom,
+// en píxeles de ese zoom, así que mover el mapa sin cambiar el zoom no cambia nada. El lugar elegido y la
+// alternativa de "Mejor ve a…" nunca se agrupan: siempre se ven con su etiqueta.
+// Tocar un grupo acerca el mapa hasta que se ven sus lugares (`onAbrirGrupo(mapa, latlngs)`).
+function Marcadores({ puntos, seleccionadoId, destacadoId, tamano, onSeleccionar, onAbrirGrupo, textos }) {
+  const mapa = useMap()
+  const [zoom, setZoom] = useState(() => mapa.getZoom())
+  useMapEvents({ zoomend: () => setZoom(mapa.getZoom()) })
+  const grupos = useMemo(() => {
+    const resto = puntos.filter((p) => p.id !== seleccionadoId && p.id !== destacadoId)
+    if (zoom >= ZOOM_SUELTOS) return resto.map((p) => ({ miembros: [p] }))
+    const proyectados = resto.map((p) => { const q = mapa.project([p.lat, p.lon], zoom); return { ...p, x: q.x, y: q.y } })
+    const escala = tamano / 44
+    return agrupar(proyectados, tamano * 1.1, { ancho: 150 * escala, alto: 56 * escala })
+  }, [puntos, seleccionadoId, destacadoId, zoom, tamano, mapa])
+  const destacados = puntos.filter((p) => p.id === seleccionadoId || p.id === destacadoId)
+
+  const marcador = (p) => {
+    const elegido = p.id === seleccionadoId
+    const propuesto = p.id === destacadoId
+    return (
+      <Marker
+        key={p.id}
+        position={[p.lat, p.lon]}
+        icon={iconoSemaforo(p.color, { seleccionado: elegido || propuesto, propuesto, tamano })}
+        title={`${p.nombre}: ${textos.semaforo[p.color]}`}
+        alt={`${p.nombre}: ${textos.semaforo[p.color]}`}
+        zIndexOffset={elegido || propuesto ? 1000 : 0}
+        eventHandlers={{ click: () => onSeleccionar(p.id) }}
+      >
+        {(elegido || propuesto) && (
+          <Tooltip permanent direction="top" offset={[0, -Math.round(tamano * 0.7)]} className={`etiqueta-mapa${propuesto ? ' propuesta' : ''}`}>
+            {p.nombre.split(' (')[0]}
+          </Tooltip>
+        )}
+      </Marker>
+    )
+  }
+
+  return <>
+    {grupos.map((g) => {
+      if (g.miembros.length === 1) return marcador(g.miembros[0])
+      const r = resumenGrupo(g.miembros)
+      const zona = r.mezcla ? textos.grupo.alrededores(r.zona) : r.zona
+      const detalle = Object.entries(r.porColor).filter(([, n]) => n > 0).map(([c, n]) => `${n} ${textos.semaforo[c].toLowerCase()}`).join(', ')
+      const etiqueta = textos.grupo.etiqueta({ zona, n: r.n, detalle })
+      return (
+        <Marker
+          key={`grupo-${g.miembros.map((m) => m.id).join('-')}`}
+          position={mapa.unproject([g.x, g.y], zoom)}
+          icon={iconoGrupo(r, zona)}
+          title={etiqueta}
+          alt={etiqueta}
+          zIndexOffset={500}
+          eventHandlers={{ click: () => onAbrirGrupo(mapa, g.miembros.map((m) => [m.lat, m.lon])) }}
+        />
+      )
+    })}
+    {destacados.map(marcador)}
+  </>
+}
+
+// Acerca el mapa hasta los lugares de un grupo, dejando libre lo que tapan el panel o la hoja.
+function useAbrirGrupo(margenInferior, panelAncho) {
+  const datos = useRef({ margenInferior, panelAncho })
+  useEffect(() => { datos.current = { margenInferior, panelAncho } }, [margenInferior, panelAncho])
+  return useCallback((mapa, latlngs) => {
+    const { margenInferior: inferior, panelAncho: ancho } = datos.current
+    const opciones = { ...margenes(mapa.getSize(), inferior, ancho, anchoLeyenda(mapa)), maxZoom: ZOOM_SUELTOS }
+    const limites = L.latLngBounds(latlngs)
+    // Lugares casi en el mismo punto: con fitBounds el zoom no cambiaría; se acerca a nivel de calle.
+    if (limites.getNorthEast().distanceTo(limites.getSouthWest()) < 30) mapa.flyTo(limites.getCenter(), ZOOM_SUELTOS, { duration: 0.6 })
+    else mapa.flyToBounds(limites, { ...opciones, duration: 0.6 })
+  }, [])
+}
+
 // Mapa del turista: calor de afluencia abajo, semáforo encima y tu ubicación.
 // "Tu ubicación" es la del GPS si el turista la pidió y el navegador la dio con buena precisión
 // (`gps`, ya filtrado en Turista; se mueve contigo); si no, el lugar que eligió en el inicio. Una ubicación aproximada
@@ -106,33 +185,15 @@ function Mapa({ puntos, seleccionadoId, destacadoId, origen, gps, centro, buscan
     () => [[sLat, sLon], [dLat, dLon]].filter(([lat]) => lat != null),
     [sLat, sLon, dLat, dLon],
   )
+  const abrirGrupo = useAbrirGrupo(margenInferior, panelAncho)
 
   return (
     <div className="mapa" aria-label={textos.etiqueta}>
       <MapContainer center={[19.04, -98.2]} zoom={13} zoomControl={false} style={{ height: '100%', width: '100%' }}>
         {CAPAS.map((c) => <TileLayer key={c.url} {...c} />)}
         <CapaCalor puntos={puntos} />
-        {puntos.map((p) => {
-          const elegido = p.id === seleccionadoId
-          const propuesto = p.id === destacadoId
-          return (
-            <Marker
-              key={p.id}
-              position={[p.lat, p.lon]}
-              icon={iconoSemaforo(p.color, { seleccionado: elegido || propuesto, propuesto, tamano })}
-              title={`${p.nombre}: ${textos.semaforo[p.color]}`}
-              alt={`${p.nombre}: ${textos.semaforo[p.color]}`}
-              zIndexOffset={elegido || propuesto ? 1000 : 0}
-              eventHandlers={{ click: () => onSeleccionar(p.id) }}
-            >
-              {(elegido || propuesto) && (
-                <Tooltip permanent direction="top" offset={[0, -Math.round(tamano * 0.7)]} className={`etiqueta-mapa${propuesto ? ' propuesta' : ''}`}>
-                  {p.nombre.split(' (')[0]}
-                </Tooltip>
-              )}
-            </Marker>
-          )
-        })}
+        <Marcadores puntos={puntos} seleccionadoId={seleccionadoId} destacadoId={destacadoId} tamano={tamano}
+          onSeleccionar={onSeleccionar} onAbrirGrupo={abrirGrupo} textos={textos} />
         {gps && (
           <Circle
             center={[gps.lat, gps.lon]}

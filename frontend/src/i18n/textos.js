@@ -57,6 +57,7 @@ const es = {
   'asistente.boton': 'Pregúntale al asistente',
 
   'mapa.etiqueta': 'Mapa de la zona piloto: calor de afluencia, semáforo y tu ubicación', 'mapa.tu': 'Tu ubicación',
+  'mapa.grupo': '{zona}: {n} lugares ({detalle}). Acercar para verlos', 'mapa.grupoAlrededores': '{zona} y alrededores',
   'mapa.lugarElegido': 'el lugar que elegiste', 'mapa.elegido': 'El lugar que elegiste',
   'mapa.ubicar': 'Centrar en mi ubicación', 'mapa.buscando': 'Buscando tu ubicación…', 'mapa.acercar': 'Acercar', 'mapa.alejar': 'Alejar',
   'ubic.inseguro': 'Tu navegador solo da la ubicación en páginas seguras (https o localhost). Elige dónde estás en el inicio.',
@@ -403,6 +404,7 @@ const en = {
   'asistente.boton': 'Ask the assistant',
 
   'mapa.etiqueta': 'Map of the pilot area: crowd heat, traffic light and your location', 'mapa.tu': 'Your location',
+  'mapa.grupo': '{zona}: {n} places ({detalle}). Zoom in to see them', 'mapa.grupoAlrededores': '{zona} and around',
   'mapa.lugarElegido': 'the place you picked', 'mapa.elegido': 'The place you picked',
   'mapa.ubicar': 'Center on my location', 'mapa.buscando': 'Finding your location…', 'mapa.acercar': 'Zoom in', 'mapa.alejar': 'Zoom out',
   'ubic.inseguro': 'Your browser only shares your location on secure pages (https or localhost). Pick where you are on the start screen.',
