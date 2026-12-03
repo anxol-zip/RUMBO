@@ -20,7 +20,7 @@ Lo que falta, por persona, para HCI y DdS. Es la única lista de pendientes del 
 - [ ] Asistente en producción: variables del túnel en `rumbo-api-dev`, revisar `/api/salud`; después PR `develop` → `main` y las mismas variables en `rumbo-api` (`deploy/asistente-laboratorio.md`).
 - [ ] **Retoques finales** (`feature/retoques-interfaz`):
   - [x] Quitar `PUEBLA_DEMO` y el selector "Qué actividad contar" del panel.
-  - [ ] Ficha: la barra de "Estoy aquí" / "Cómo llegar" deja un hueco debajo.
+  - [x] Ficha: la barra de "Estoy aquí" / "Cómo llegar" deja un hueco debajo.
   - [ ] Mapa: agrupar los marcadores al alejar (zona, cuántos lugares y de qué color).
   - [ ] Acerca de: premio "Mejor solución basada en datos" del hackathon, con foto.
   - [ ] Panel: "Fijar color" no cambia un lugar cerrado, y no hay forma clara de deshacerlo.

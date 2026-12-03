@@ -393,8 +393,10 @@ body.cambiando-ancho :is(.panel-flotante, .columna-lateral) { transition: none; 
 .ficha-acciones .boton.primario { box-shadow: 0 6px 16px rgba(228, 0, 124, .25); }
 @media (min-width: 821px) {
   .ficha-fuentes { padding-bottom: var(--e-4); }
+  /* bottom negativo = el padding inferior de .panel-cuerpo: sticky se mide desde el borde interior del padding,
+     y con bottom: 0 quedaba un hueco de ese alto debajo de la barra por donde se veía el contenido. */
   .ficha-acciones {
-    position: sticky; bottom: 0; z-index: 3; margin-inline: calc(-1 * var(--e-4)); padding: var(--e-3) var(--e-4);
+    position: sticky; bottom: calc(-1 * var(--e-6)); z-index: 3; margin-inline: calc(-1 * var(--e-4)); padding: var(--e-3) var(--e-4);
     background: var(--blanco); border-top: 2px solid var(--rosa);
   }
 }
