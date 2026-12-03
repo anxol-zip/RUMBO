@@ -43,7 +43,8 @@ function textosMapa(t) {
     controles: { ubicar: t('mapa.ubicar'), buscando: t('mapa.buscando'), acercar: t('mapa.acercar'), alejar: t('mapa.alejar') },
     leyenda: { titulo: t('leyenda.titulo'), menos: t('leyenda.menos'), mas: t('leyenda.mas'), semaforo },
     grupo: {
-      alrededores: (zona) => t('mapa.grupoAlrededores', { zona }),
+      lugares: (n) => t('mapa.grupoLugares', { n }),
+      yOtras: (zona) => t('mapa.grupoYOtras', { zona }),
       etiqueta: (datos) => t('mapa.grupo', datos),
     },
   }

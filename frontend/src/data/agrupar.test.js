@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { agrupar, resumenGrupo } from './agrupar.js'
+import { agrupar, quitarTapados, resumenGrupo, variasZonas } from './agrupar.js'
 
 test('junta los puntos que se enciman y deja solos los lejanos', () => {
   const grupos = agrupar([{ id: 1, x: 0, y: 0 }, { id: 2, x: 10, y: 0 }, { id: 3, x: 200, y: 0 }], 44)
@@ -38,4 +38,20 @@ test('dos tarjetas que chocarían se juntan en una', () => {
 test('una tarjeta lejos de todo no se toca', () => {
   const puntos = [{ id: 1, x: 0, y: 0 }, { id: 2, x: 5, y: 0 }, { id: 3, x: 400, y: 0 }]
   assert.equal(agrupar(puntos, 44, { ancho: 140, alto: 52 }).length, 2)
+})
+
+test('la tarjeta que choca con el lugar elegido se quita; los marcadores sueltos se quedan', () => {
+  const grupos = [
+    { miembros: [{ id: 1 }, { id: 2 }], x: 100, y: 100 },
+    { miembros: [{ id: 3 }, { id: 4 }], x: 400, y: 100 },
+    { miembros: [{ id: 5 }], x: 110, y: 100 },
+  ]
+  const quedan = quitarTapados(grupos, [{ x: 130, y: 90, ancho: 120, alto: 80 }], { ancho: 150, alto: 56 })
+  assert.deepEqual(quedan.map((g) => g.miembros[0].id), [3, 5])
+  assert.equal(quitarTapados(grupos, [], { ancho: 150, alto: 56 }).length, 3)
+})
+
+test('la zona solo se escribe si en el mapa hay más de una', () => {
+  assert.equal(variasZonas([{ destino: 'Cd. Puebla' }, { destino: 'Cd. Puebla' }]), false)
+  assert.equal(variasZonas([{ destino: 'Cd. Puebla' }, { destino: 'Atlixco' }]), true)
 })

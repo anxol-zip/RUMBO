@@ -6,7 +6,7 @@ import CapaCalor from './CapaCalor.jsx'
 import ControlesMapa from './ControlesMapa.jsx'
 import LeyendaMapa from './LeyendaMapa.jsx'
 import { iconoGrupo, iconoSemaforo } from './marcadores.js'
-import { agrupar, resumenGrupo } from '../data/agrupar.js'
+import { agrupar, quitarTapados, resumenGrupo, variasZonas } from '../data/agrupar.js'
 import { ESCALA_MARCADOR, usePreferencias } from '../preferencias/contexto.js'
 
 const RADIO_INICIAL_M = 2000     // al entrar: tu ubicación y lo que hay alrededor
@@ -86,23 +86,37 @@ function Camara({ yo, enfoque, margenInferior, panelAncho, centro }) {
   return null
 }
 
-// Marcadores del semáforo. Al alejar, los que se enciman se juntan en una tarjeta con la zona y cuántos
-// hay de cada color (data/agrupar.js); al acercar se vuelven a separar. Se recalcula al terminar cada zoom,
-// en píxeles de ese zoom, así que mover el mapa sin cambiar el zoom no cambia nada. El lugar elegido y la
-// alternativa de "Mejor ve a…" nunca se agrupan: siempre se ven con su etiqueta.
-// Tocar un grupo acerca el mapa hasta que se ven sus lugares (`onAbrirGrupo(mapa, latlngs)`).
+// Marcadores del semáforo. Al alejar, los que se enciman se juntan en una tarjeta con cuántos lugares hay y
+// cuántos de cada color ahora (data/agrupar.js); al acercar se vuelven a separar. Se recalcula al terminar cada
+// zoom, en píxeles de ese zoom. El lugar elegido y la alternativa de "Mejor ve a…" nunca se agrupan: siempre se
+// ven con su etiqueta, y la tarjeta que les quedaría encima se quita mientras estén elegidos.
+// La zona (Cd. Puebla, Atlixco…) solo se escribe en las tarjetas cuando en el mapa se ve más de una.
+// Tocar un grupo acerca el mapa hasta que se separan sus lugares (`onAbrirGrupo(mapa, latlngs, centro)`).
+const etiquetaCorta = (p) => p.nombre.split(' (')[0]
+
 function Marcadores({ puntos, seleccionadoId, destacadoId, tamano, onSeleccionar, onAbrirGrupo, textos }) {
   const mapa = useMap()
   const [zoom, setZoom] = useState(() => mapa.getZoom())
-  useMapEvents({ zoomend: () => setZoom(mapa.getZoom()) })
+  const [limites, setLimites] = useState(() => mapa.getBounds())
+  useMapEvents({ zoomend: () => setZoom(mapa.getZoom()), moveend: () => setLimites(mapa.getBounds()) })
+  const destacados = puntos.filter((p) => p.id === seleccionadoId || p.id === destacadoId)
   const grupos = useMemo(() => {
     const resto = puntos.filter((p) => p.id !== seleccionadoId && p.id !== destacadoId)
     if (zoom >= ZOOM_SUELTOS) return resto.map((p) => ({ miembros: [p] }))
-    const proyectados = resto.map((p) => { const q = mapa.project([p.lat, p.lon], zoom); return { ...p, x: q.x, y: q.y } })
+    const proyectar = (p) => mapa.project([p.lat, p.lon], zoom)
     const escala = tamano / 44
-    return agrupar(proyectados, tamano * 1.1, { ancho: 150 * escala, alto: 56 * escala })
+    const tarjeta = { ancho: 150 * escala, alto: 60 * escala }
+    const juntos = agrupar(resto.map((p) => { const q = proyectar(p); return { ...p, x: q.x, y: q.y } }), tamano * 1.1, tarjeta)
+    // Lo que ocupa cada lugar elegido: su marcador y, encima, la etiqueta con el nombre (se estima su ancho).
+    const obstaculos = puntos.filter((p) => p.id === seleccionadoId || p.id === destacadoId).map((p) => {
+      const q = proyectar(p)
+      const arriba = q.y - tamano * 0.7 - 36 * escala
+      const abajo = q.y + tamano / 2
+      return { x: q.x, y: (arriba + abajo) / 2, ancho: Math.max(tamano, (etiquetaCorta(p).length * 8.5 + 28) * escala), alto: abajo - arriba }
+    })
+    return quitarTapados(juntos, obstaculos, tarjeta)
   }, [puntos, seleccionadoId, destacadoId, zoom, tamano, mapa])
-  const destacados = puntos.filter((p) => p.id === seleccionadoId || p.id === destacadoId)
+  const conZona = useMemo(() => variasZonas(puntos.filter((p) => limites.contains([p.lat, p.lon]))), [puntos, limites])
 
   const marcador = (p) => {
     const elegido = p.id === seleccionadoId
@@ -119,7 +133,7 @@ function Marcadores({ puntos, seleccionadoId, destacadoId, tamano, onSeleccionar
       >
         {(elegido || propuesto) && (
           <Tooltip permanent direction="top" offset={[0, -Math.round(tamano * 0.7)]} className={`etiqueta-mapa${propuesto ? ' propuesta' : ''}`}>
-            {p.nombre.split(' (')[0]}
+            {etiquetaCorta(p)}
           </Tooltip>
         )}
       </Marker>
@@ -130,18 +144,21 @@ function Marcadores({ puntos, seleccionadoId, destacadoId, tamano, onSeleccionar
     {grupos.map((g) => {
       if (g.miembros.length === 1) return marcador(g.miembros[0])
       const r = resumenGrupo(g.miembros)
-      const zona = r.mezcla ? textos.grupo.alrededores(r.zona) : r.zona
+      const zona = !conZona ? null : r.mezcla ? textos.grupo.yOtras(r.zona) : r.zona
+      const total = textos.grupo.lugares(r.n)
       const detalle = Object.entries(r.porColor).filter(([, n]) => n > 0).map(([c, n]) => `${n} ${textos.semaforo[c].toLowerCase()}`).join(', ')
-      const etiqueta = textos.grupo.etiqueta({ zona, n: r.n, detalle })
+      const etiqueta = textos.grupo.etiqueta({ lugares: zona ? `${zona}: ${total}` : total, detalle })
+      const centro = mapa.unproject([g.x, g.y], zoom)
       return (
         <Marker
-          key={`grupo-${g.miembros.map((m) => m.id).join('-')}`}
-          position={mapa.unproject([g.x, g.y], zoom)}
-          icon={iconoGrupo(r, zona)}
+          // La zona va en la clave: Leaflet fija title y alt al crear el marcador; si aparece o se va, se crea de nuevo.
+          key={`grupo-${zona ?? ''}-${g.miembros.map((m) => m.id).join('-')}`}
+          position={centro}
+          icon={iconoGrupo(r, total, zona)}
           title={etiqueta}
           alt={etiqueta}
           zIndexOffset={500}
-          eventHandlers={{ click: () => onAbrirGrupo(mapa, g.miembros.map((m) => [m.lat, m.lon])) }}
+          eventHandlers={{ click: () => onAbrirGrupo(mapa, g.miembros.map((m) => [m.lat, m.lon]), centro) }}
         />
       )
     })}
@@ -149,17 +166,20 @@ function Marcadores({ puntos, seleccionadoId, destacadoId, tamano, onSeleccionar
   </>
 }
 
-// Acerca el mapa hasta los lugares de un grupo, dejando libre lo que tapan el panel o la hoja.
+// Acerca el mapa hasta los lugares de un grupo, dejando libre lo que tapan el panel o la hoja. Siempre acerca:
+// si sus lugares ya caben en pantalla (un grupo grande), encuadrarlos no cambiaría el zoom y el grupo seguiría
+// junto, así que entonces se acerca dos niveles sobre la tarjeta.
 function useAbrirGrupo(margenInferior, panelAncho) {
   const datos = useRef({ margenInferior, panelAncho })
   useEffect(() => { datos.current = { margenInferior, panelAncho } }, [margenInferior, panelAncho])
-  return useCallback((mapa, latlngs) => {
+  return useCallback((mapa, latlngs, centro) => {
     const { margenInferior: inferior, panelAncho: ancho } = datos.current
-    const opciones = { ...margenes(mapa.getSize(), inferior, ancho, anchoLeyenda(mapa)), maxZoom: ZOOM_SUELTOS }
+    const m = margenes(mapa.getSize(), inferior, ancho, anchoLeyenda(mapa))
     const limites = L.latLngBounds(latlngs)
-    // Lugares casi en el mismo punto: con fitBounds el zoom no cambiaría; se acerca a nivel de calle.
-    if (limites.getNorthEast().distanceTo(limites.getSouthWest()) < 30) mapa.flyTo(limites.getCenter(), ZOOM_SUELTOS, { duration: 0.6 })
-    else mapa.flyToBounds(limites, { ...opciones, duration: 0.6 })
+    const actual = mapa.getZoom()
+    const encuadre = Math.min(ZOOM_SUELTOS, mapa.getBoundsZoom(limites, false, L.point(m.paddingTopLeft).add(m.paddingBottomRight)))
+    if (encuadre >= actual + 1) mapa.flyToBounds(limites, { ...m, maxZoom: ZOOM_SUELTOS, duration: 0.6 })
+    else mapa.flyTo(centro, Math.min(ZOOM_SUELTOS, actual + 2), { duration: 0.6 })
   }, [])
 }
 

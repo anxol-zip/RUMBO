@@ -26,6 +26,16 @@ export function agrupar(puntos, radio, tarjeta = null) {
   return tarjeta ? juntarTarjetas(grupos, radio, tarjeta) : grupos
 }
 
+// El lugar elegido (y la alternativa de "Mejor ve a…") se dibuja solo, con su etiqueta encima, y nunca se agrupa.
+// Si una tarjeta quedaría encima o debajo de él, se quita mientras siga elegido: así no se enciman. Sus lugares
+// vuelven a aparecer al acercar, al mover el zoom o al cerrar la ficha.
+// obstaculos: [{ x, y, ancho, alto }] centrados, en px. Los marcadores sueltos se quedan (el elegido va encima).
+export function quitarTapados(grupos, obstaculos, tarjeta) {
+  if (!obstaculos.length) return grupos
+  return grupos.filter((g) => g.miembros.length === 1 || !obstaculos.some((o) =>
+    Math.abs(g.x - o.x) < (tarjeta.ancho + o.ancho) / 2 && Math.abs(g.y - o.y) < (tarjeta.alto + o.alto) / 2))
+}
+
 // Medio ancho y medio alto de lo que se dibuja: tarjeta si es grupo, marcador (radio) si va solo.
 const medio = (g, radio, tarjeta) => (g.miembros.length > 1 ? [tarjeta.ancho / 2, tarjeta.alto / 2] : [radio / 2, radio / 2])
 
@@ -54,7 +64,7 @@ function juntarTarjetas(grupos, radio, tarjeta) {
 }
 
 // Lo que dice la etiqueta de un grupo: la zona que más se repite, cuántos lugares y cuántos de cada color.
-// mezcla = true si hay lugares de más de una zona (la etiqueta dice "y alrededores").
+// mezcla = true si hay lugares de más de una zona.
 export function resumenGrupo(miembros) {
   const zonas = new Map()
   const porColor = Object.fromEntries(ORDEN_COLORES.map((c) => [c, 0]))
@@ -64,4 +74,11 @@ export function resumenGrupo(miembros) {
   }
   const [zona] = [...zonas.entries()].sort((a, b) => b[1] - a[1])[0] ?? ['']
   return { zona, mezcla: zonas.size > 1, n: miembros.length, porColor }
+}
+
+// ¿Vale la pena escribir la zona en las tarjetas? Solo si en lo que se ve del mapa hay lugares de más de una
+// (Puebla y Cholula, por ejemplo). Dentro de la ciudad casi todo es "Cd. Puebla" y repetirlo en cada tarjeta
+// no dice nada: ahí la tarjeta dice solo cuántos lugares hay y cómo están ahora.
+export function variasZonas(puntos) {
+  return new Set(puntos.map((p) => p.destino)).size > 1
 }

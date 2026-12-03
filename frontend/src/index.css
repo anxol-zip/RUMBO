@@ -225,8 +225,9 @@ a { color: inherit; }
   min-width: max-content; border-radius: var(--r-s); background: var(--blanco); color: var(--tinta); box-shadow: var(--sombra);
   border: 2px solid var(--tinta); font-family: var(--fuente); cursor: pointer; animation: grupo-aparece .22s ease-out; }
 .grupo-mapa:hover { border-color: var(--rosa); }
-.grupo-zona { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: .8125rem; font-weight: 700; line-height: 1.2; }
-.grupo-total { min-width: 1.5em; padding: 0 6px; border-radius: var(--r-pill); background: var(--tinta); color: var(--blanco); text-align: center; font-size: .75rem; }
+.grupo-titulo { display: grid; line-height: 1.2; }
+.grupo-total { font-size: .8125rem; font-weight: 700; }
+.grupo-zona { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; font-weight: 550; color: var(--tinta-2); }
 .grupo-colores { display: flex; gap: 8px; font-size: .8125rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .grupo-color { display: inline-flex; align-items: center; gap: 3px; }
 .grupo-color .forma { width: 1.15em; height: 1.15em; }
@@ -1255,7 +1256,9 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
   @keyframes sube { from { transform: translateY(100%); } }
   .mapa-caja { height: 300px; }
   .panel-encabezado { padding: var(--e-1) var(--e-4) var(--e-2); }
-  .panel-cuerpo { padding: var(--e-1) var(--e-3) var(--e-4); }
+  /* Sin desplazamiento horizontal en la hoja (en iPhone la ficha se veía corrida a la izquierda); los carruseles
+     de adentro (fotos, próximas horas) tienen su propio scroll. */
+  .panel-cuerpo { padding: var(--e-1) var(--e-3) var(--e-4); overflow-x: hidden; overscroll-behavior-x: none; }
   .detalle-punto h2 { font-size: 1.3125rem; }
 }
 

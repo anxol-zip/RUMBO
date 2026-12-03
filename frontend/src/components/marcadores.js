@@ -18,16 +18,17 @@ export function iconoSemaforo(color, { seleccionado = false, propuesto = false, 
 
 const escapar = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 
-// Grupo de lugares que se enciman al alejar: una tarjeta con la zona, cuántos lugares son y cuántos hay de
-// cada color (con su forma, igual que la leyenda). Sin tamaño fijo: el CSS la centra sobre el punto.
-// resumen: data/agrupar.js · resumenGrupo. zona: el texto ya armado ("Cd. Puebla y alrededores").
-export function iconoGrupo(resumen, zona) {
+// Grupo de lugares que se enciman al alejar: una tarjeta con cuántos lugares son y cuántos hay de cada color
+// ahora (con su forma, igual que la leyenda). Sin tamaño fijo: el CSS la centra sobre el punto.
+// resumen: data/agrupar.js · resumenGrupo. total: "5 lugares". zona: "Atlixco", o null si no hace falta.
+export function iconoGrupo(resumen, total, zona = null) {
   const chips = ORDEN_COLORES.filter((c) => resumen.porColor[c] > 0)
     .map((c) => `<span class="grupo-color">${svgForma(c)}<span>${resumen.porColor[c]}</span></span>`).join('')
   return L.divIcon({
     className: '',
     iconSize: null,
-    html: `<div class="grupo-mapa"><span class="grupo-zona"><span class="grupo-nombre">${escapar(zona)}</span>`
-      + `<span class="grupo-total">${resumen.n}</span></span><span class="grupo-colores">${chips}</span></div>`,
+    html: `<div class="grupo-mapa"><span class="grupo-titulo"><span class="grupo-total">${escapar(total)}</span>`
+      + (zona ? `<span class="grupo-zona">${escapar(zona)}</span>` : '') + '</span>'
+      + `<span class="grupo-colores">${chips}</span></div>`,
   })
 }
