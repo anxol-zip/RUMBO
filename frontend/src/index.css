@@ -1395,6 +1395,10 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
 .cuenta { position: relative; display: flex; }
 .boton-cuenta { min-height: 2.75rem; padding: 0 var(--e-4); max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .boton-cuenta:has(.avatar) { display: inline-flex; align-items: center; gap: var(--e-2); padding: 0 var(--e-3) 0 var(--e-1); }
+/* El texto se recorta con "…" en vez de empujar el avatar fuera del botón (.boton centra su contenido). */
+.boton-cuenta:has(.avatar) { justify-content: flex-start; }
+.boton-cuenta-texto { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.boton-cuenta-texto.en-menu { display: none; }
 .boton-cuenta[aria-expanded='true'] { border-color: var(--rosa); box-shadow: 0 0 0 3px var(--rosa-claro); }
 .favorito-publico { height: 100%; overflow-y: auto; padding: var(--e-4); }
 .favorito-publico > .detalle-punto { max-width: 65rem; margin-inline: auto; }
@@ -1559,7 +1563,8 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
   .perfil-cabeza, .perfil-cuerpo, .perfil-pie { padding-inline: var(--e-4); }
   .perfil-pestanas { padding-inline: var(--e-2); gap: 0; }
   .perfil-pestanas [role='tab'] { flex: 1 1 auto; justify-content: center; gap: 6px; padding: 0 var(--e-2); font-size: var(--t-meta); }
-  .boton-cuenta-texto { display: inline; }
+  .boton-cuenta-texto { display: none; }
+  .boton-cuenta-texto.en-menu { display: inline; }
 }
 @media (prefers-reduced-motion: reduce) {
   .panel-perfil { transition: none; }
