@@ -1,4 +1,4 @@
-"""Dependencias de FastAPI: conexión del pool por petición, la hora, el modo demo y el acceso al panel.
+"""Dependencias de FastAPI: conexión del pool por petición, la hora y el acceso al panel.
 
 En las pruebas se reemplazan con ``app.dependency_overrides`` (BD temporal y hora fija).
 """
@@ -6,7 +6,6 @@ En las pruebas se reemplazan con ``app.dependency_overrides`` (BD temporal y hor
 from __future__ import annotations
 
 import logging
-import os
 from collections.abc import Iterator
 from datetime import datetime
 from functools import cache
@@ -32,14 +31,8 @@ def ahora() -> datetime:
     return datetime.now().replace(microsecond=0)
 
 
-def es_demo() -> bool:
-    """``PUEBLA_DEMO=1`` al levantar la API en el stand: las sesiones nuevas se marcan ``es_demo`` (RN_11)."""
-    return os.environ.get("PUEBLA_DEMO", "0") == "1"
-
-
 Con = Annotated[psycopg.Connection, Depends(conexion)]
 Ahora = Annotated[datetime, Depends(ahora)]
-EsDemo = Annotated[bool, Depends(es_demo)]
 
 
 @cache

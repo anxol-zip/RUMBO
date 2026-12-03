@@ -1,0 +1,37 @@
+# Escaneo de dependencias con OSV-Scanner sobre los dos lockfiles del repo.
+# - En cada pull request a develop o main compara la rama base contra la del PR y falla solo si el PR
+#   AGREGA vulnerabilidades conocidas. Así lo que ya está en develop (por ejemplo React Router 7.18.4
+#   mientras no se integre la rama de seguridad) no bloquea PRs ajenos, y el PR que lo corrige lo muestra.
+# - Cada lunes y a mano: escaneo completo. Los avisos aceptados viven en backend/osv-scanner.toml con fecha
+#   de vencimiento.
+name: Escaneo de dependencias (OSV)
+
+on:
+  pull_request:
+    branches: [develop, main]
+  merge_group:
+  schedule:
+    - cron: "17 13 * * 1"   # lunes 07:17 en Puebla (13:17 UTC)
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  security-events: write    # subir el SARIF a Security > Code scanning (repo público)
+
+jobs:
+  pull-request:
+    if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+    with:
+      scan-args: |-
+        --lockfile=backend/uv.lock
+        --lockfile=frontend/package-lock.json
+
+  completo:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+    with:
+      scan-args: |-
+        --lockfile=backend/uv.lock
+        --lockfile=frontend/package-lock.json

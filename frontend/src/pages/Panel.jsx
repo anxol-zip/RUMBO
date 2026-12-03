@@ -54,9 +54,6 @@ function ContenidoPanel({ onError }) {
   const { t } = useIdioma()
   const [datos, setDatos] = useState(null)
   const [fallo, setFallo] = useState(false)
-  // RN_11: las sesiones del stand de la Expo (API con PUEBLA_DEMO=1) se marcan como prueba. Separar las
-  // bases de desarrollo y de datos reales no lo cubre: el stand y los turistas reales usan la misma.
-  const [actividad, setActividad] = useState('todas')
   const [version, setVersion] = useState(0)
   const [pestana, setPestana] = useState('resumen')
   const [puntoAjuste, setPuntoAjuste] = useState(null)
@@ -67,7 +64,7 @@ function ContenidoPanel({ onError }) {
     let vigente = true
     async function cargar() {
       try {
-        const d = await api.obtenerPanel({ incluirDemo: actividad === 'todas' })
+        const d = await api.obtenerPanel()
         if (vigente) { setDatos(d); setFallo(false); onError(null) }
       } catch (e) {
         if (vigente) { setFallo(true); onError(codigoDe(e)) }
@@ -76,19 +73,23 @@ function ContenidoPanel({ onError }) {
     cargar()
     const id = setInterval(cargar, RECARGA_MS)
     return () => { vigente = false; clearInterval(id) }
-  }, [actividad, version, onError])
+  }, [version, onError])
 
   async function fijar(ajuste) {
-    await api.fijarColor(ajuste)
+    const r = await api.fijarColor(ajuste)
     setVersion((v) => v + 1)
+    return r
   }
 
+  // true si se quitó: FijarColor oculta su aviso de "Deshacer" solo entonces.
   async function quitar(id) {
     try {
       await api.quitarAjuste(id)
       setVersion((v) => v + 1)
+      return true
     } catch (e) {
       onError(codigoDe(e))
+      return false
     }
   }
 
@@ -140,15 +141,6 @@ function ContenidoPanel({ onError }) {
           <p className="tablero-zona">{t('tablero.zona')}</p>
           <h1>{t('tablero.titulo')}</h1>
           <p className="tablero-actualizado"><span className="punto-vivo" aria-hidden="true" />{t('tablero.actualizado', { hora: hora(afluencia.datos.ahora) })}</p>
-        </div>
-        <div className="tablero-actividad" role="group" aria-labelledby="tablero-actividad-titulo" aria-describedby="tablero-actividad-ayuda">
-          <p id="tablero-actividad-titulo" className="tablero-actividad-titulo">{t('tablero.actividad')}</p>
-          <div className="segmentado">
-            {['todas', 'reales'].map((a) => (
-              <button key={a} type="button" aria-pressed={actividad === a} onClick={() => setActividad(a)}>{t(`tablero.actividad.${a}`)}</button>
-            ))}
-          </div>
-          <p id="tablero-actividad-ayuda" className="tablero-ayuda">{t('tablero.actividadAyuda')}</p>
         </div>
       </header>
 

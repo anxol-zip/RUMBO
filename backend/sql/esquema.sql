@@ -148,8 +148,7 @@ CREATE TABLE IF NOT EXISTS obs_trafico (
 CREATE TABLE IF NOT EXISTS sesion (
     id          TEXT PRIMARY KEY,
     creada_en   TEXT,
-    perfil      TEXT,
-    es_demo     INTEGER DEFAULT 0
+    perfil      TEXT
 );
 
 CREATE TABLE IF NOT EXISTS reporte (

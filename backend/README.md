@@ -53,7 +53,7 @@ backend/
 ├── uv.lock            # versiones exactas de las dependencias
 ├── app/               # API HTTP
 │   ├── main.py        # crea la app, registra routers y sirve el frontend compilado
-│   ├── deps.py        # dependencias: conexión a la base, hora y modo demo
+│   ├── deps.py        # dependencias: conexión a la base, hora y acceso al panel
 │   ├── schemas.py     # contrato con el frontend (modelos Pydantic)
 │   ├── tareas.py      # actualizaciones periódicas mientras corre la API
 │   └── routers/       # endpoints por tema
@@ -63,7 +63,7 @@ backend/
 ├── scripts/           # pipeline de datos y utilidades
 ├── sql/
 │   └── esquema.sql    # tablas, índices y trigger
-├── tests/             # 113 pruebas con pytest
+├── tests/             # 364 pruebas con pytest
 └── data/              # datos de entrada, procesados y bases
 ```
 
@@ -81,7 +81,7 @@ Todos llevan el prefijo `/api`.
 |              | `GET /puntos/{punto_id}/semana`       | Estimación por día y hora de los próximos días                  |
 | `turista.py` | `POST /sesiones`                      | Crea la sesión anónima con intereses, horas y punto de partida  |
 |              | `POST /recomendar`                    | "Mejor ve a…"                                                   |
-|              | `POST /busquedas/{busqueda_id}/aceptar` | Registra si el turista aceptó la recomendación                |
+|              | `POST /busquedas/{busqueda_id}/aceptar` | Registra la decisión con `sesion_id` de la búsqueda y `aceptada` (opcional, por defecto `true`)                |
 |              | `POST /reportes`                      | "¿Cómo está?": reporte de un turista                            |
 | `chat.py`    | `POST /chat`                          | Pregunta al asistente                                           |
 | `panel.py`   | `GET /panel/afluencia`                | Afluencia agregada                                              |
@@ -227,7 +227,7 @@ Para desarrollar sin datos reales, usa `rumbo-dev`; se recarga con [`herramienta
 
 ## Configuración
 
-Se define en el entorno o en `backend/.env`, que nunca se sube a git. Excepción: `PUEBLA_DEMO`, `PUEBLA_TAREAS` y `CORS_ORIGINS` solo se leen del entorno. La plantilla es `backend/.env.example`.
+Se define en el entorno o en `backend/.env`, que nunca se sube a git. Excepción: `PUEBLA_TAREAS` y `CORS_ORIGINS` solo se leen del entorno. La plantilla es `backend/.env.example`.
 
 | Variable                       | Uso                                                                  | Valor por defecto                                 |
 | ------------------------------ | -------------------------------------------------------------------- | ------------------------------------------------- |
@@ -237,7 +237,6 @@ Se define en el entorno o en `backend/.env`, que nunca se sube a git. Excepción
 | `RUMBO_ESQUEMA`                | Esquema de Postgres de cada conexión. Solo lo usan las pruebas       | Sin valor (`public`)                              |
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Solo para `tests/test_seguridad.py`                      | Sin valor: la prueba se salta                     |
 | `PUEBLA_TAREAS`                | `0` apaga las actualizaciones periódicas                             | Encendidas                                        |
-| `PUEBLA_DEMO`                  | `1` marca las sesiones nuevas como demo                              | `0`                                               |
 | `CORS_ORIGINS`                 | Orígenes permitidos, separados por coma                              | `localhost` y `127.0.0.1` en el puerto 5173       |
 | `ORS_API_KEY`                  | Clave de OpenRouteService                                            | Sin valor                                         |
 | `TOMTOM_API_KEY`               | Clave de TomTom                                                      | Sin valor                                         |

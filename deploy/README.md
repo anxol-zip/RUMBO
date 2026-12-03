@@ -9,7 +9,7 @@ Turista ─> Vercel (frontend/) ── rewrite /api/* ──> API (backend/, Fas
 
 | Ambiente | Rama | Frontend (Vercel) | Backend (Render) | Supabase | `RUMBO_AMBIENTE` |
 | --- | --- | --- | --- | --- | --- |
-| Production | `main` | `rumbo-production.vercel.app` | `rumbo-api` (región Virginia) | `rumbo-demo` (`us-east-1`) | `demo` |
+| Production | `main` | `rumbo-live.org` (`www` redirige; sigue también en `rumbo-production.vercel.app`) | `rumbo-api` (región Virginia) | `rumbo-demo` (`us-east-1`) | `demo` |
 | Preview | `develop` | `rumbo-develop.vercel.app` (con login de Vercel) | `rumbo-api-dev` (región Oregon) | `rumbo-dev` (`us-west-2`) | `dev` |
 | Local | cualquiera | Vite en `localhost:5173` (`frontend/.env.local`) | uvicorn en `localhost:8000` (`backend/.env`) | `rumbo-dev` | `dev` |
 
@@ -65,10 +65,15 @@ Lo que empieza con `VITE_` termina en el bundle público: nunca poner ahí `DATA
 APIs.
 
 En Supabase (Authentication → URL Configuration), `rumbo-demo` tiene Site URL
-`https://rumbo-production.vercel.app`; `rumbo-dev` deja `http://localhost:5173` y acepta en Redirect URLs
+`https://rumbo-production.vercel.app` y acepta en Redirect URLs `https://rumbo-live.org/**` y
+`https://www.rumbo-live.org/**`; `rumbo-dev` deja `http://localhost:5173` y acepta en Redirect URLs
 `rumbo-develop.vercel.app` y `rumbo-*-rumbo-b663.vercel.app` (previews de ramas).
 
 ## Sin Ollama
 
 El asistente responde 503 (`SinOllama`) y el chat muestra `chat.noDisponible`; el resto de la app
-sigue igual. `/api/salud` reporta `ollama.disponible`.
+sigue igual. `/api/salud` reporta `ollama.disponible`. La causa va solo al log del backend.
+
+En producción, Ollama y el índice corren en la computadora del laboratorio detrás de Cloudflare Tunnel
+y Access: [asistente-laboratorio.md](asistente-laboratorio.md) (guía) y
+[CLAUDE-laboratorio.md](CLAUDE-laboratorio.md) (para instalarlo con Claude en esa computadora).

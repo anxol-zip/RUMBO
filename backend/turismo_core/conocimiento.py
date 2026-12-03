@@ -316,18 +316,18 @@ def docs_establecimientos(con: psycopg.Connection) -> list[Doc]:
     return salida
 
 
-# ───────────── Bitácora: resumen diario de los reportes (sin la demo) ─────────────
+# ───────────── Bitácora: resumen diario de los reportes ─────────────
 
 NIVEL = {1: "vacío", 2: "normal", 3: "lleno"}
 
 
 def docs_bitacora(con: psycopg.Connection, desde: date) -> list[Doc]:
-    """Una línea por punto y día con reportes válidos o dudosos de sesiones reales (RN_11, RN_12: solo agregados)."""
+    """Una línea por punto y día con reportes válidos o dudosos (RN_12: solo agregados)."""
     filas = con.execute(
         "SELECT r.punto_id, p.nombre, d.nombre AS destino, substr(r.creado_en, 1, 10) AS dia, "
         "CAST(substr(r.creado_en, 12, 2) AS INTEGER) AS hora, r.nivel FROM reporte r "
-        "JOIN sesion s ON s.id = r.sesion_id JOIN punto p ON p.id = r.punto_id JOIN destino d ON d.id = p.destino_id "
-        "WHERE s.es_demo = 0 AND r.estado <> 'descartado' AND r.creado_en >= %s", (desde.isoformat(),)).fetchall()
+        "JOIN punto p ON p.id = r.punto_id JOIN destino d ON d.id = p.destino_id "
+        "WHERE r.estado <> 'descartado' AND r.creado_en >= %s", (desde.isoformat(),)).fetchall()
     grupos: dict[tuple, list] = defaultdict(list)
     for f in filas:
         grupos[(f["punto_id"], f["nombre"], f["destino"], f["dia"])].append((f["hora"], f["nivel"]))

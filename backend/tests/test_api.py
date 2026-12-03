@@ -40,10 +40,9 @@ def cliente(esquema_prueba, monkeypatch):
         with conectar() as c:
             yield c
 
-    reloj = {"t": T, "demo": False}
+    reloj = {"t": T}
     app.dependency_overrides[deps.conexion] = conexion
     app.dependency_overrides[deps.ahora] = lambda: reloj["t"]
-    app.dependency_overrides[deps.es_demo] = lambda: reloj["demo"]
     app.dependency_overrides[deps.solo_admin] = lambda: "admin-de-prueba"   # el acceso se prueba abajo y en test_panel_admin
     yield TestClient(app), reloj
     app.dependency_overrides.clear()
@@ -76,18 +75,43 @@ def test_recomendar_guarda_la_busqueda_y_se_acepta(cliente):
     r = c.post("/api/recomendar", json={"sesion_id": sid, "punto_id": 2}).json()
     assert r["motivo"] == "afluencia" and r["alternativa"]["id"] == 1
     assert "Mejor ve a Punto 1" in r["razon"]
-    assert c.post(f"/api/busquedas/{r['busqueda_id']}/aceptar", json={"aceptada": True}).json()["aceptada"] is True
+    ruta = f"/api/busquedas/{r['busqueda_id']}/aceptar"
+    assert c.post(ruta).status_code == 422
+    assert c.post(ruta, json={"sesion_id": sid}).json()["aceptada"] is True
+
+    otra_sesion = sesion(c)
+    ajena = c.post(ruta, json={"sesion_id": otra_sesion, "aceptada": False})
+    inexistente = c.post("/api/busquedas/0/aceptar", json={"sesion_id": otra_sesion})
+    assert ajena.status_code == inexistente.status_code == 404
+    with conectar() as con:
+        fila = con.execute("SELECT aceptada FROM busqueda WHERE id = %s", (r["busqueda_id"],)).fetchone()
+        assert fila["aceptada"] == 1
+    assert c.post(ruta, json={"sesion_id": sid, "aceptada": False}).json()["aceptada"] is False
     assert c.post("/api/recomendar", json={"sesion_id": "no-existe"}).status_code == 404
 
 
-def test_tres_reportes_llenos_confirman_y_cambian_el_color(cliente):
+def test_reportes_de_varias_sesiones_confirman_y_cambian_el_color(cliente):
     c, reloj = cliente
-    for i in range(3):
+    for i in range(5):
         reloj["t"] = T + timedelta(minutes=i)
         r = c.post("/api/reportes", json={"sesion_id": sesion(c), "punto_id": 1, "nivel": 3, "distancia_m": 50}).json()
     assert r["reporte"]["estado"] == "valido"
     assert (r["punto"]["color"], r["punto"]["confianza"]) == ("rojo", "confirmado por turistas")
     assert r["punto"]["normalmente"] == "verde"
+
+
+def test_una_sesion_solo_aporta_su_ultimo_reporte_al_semaforo(cliente):
+    c, reloj = cliente
+    sid = sesion(c)
+    for minutos in (0, 30):
+        reloj["t"] = T + timedelta(minutes=minutos)
+        r = c.post("/api/reportes", json={
+            "sesion_id": sid, "punto_id": 1, "nivel": 3, "distancia_m": 0,
+        }).json()
+        assert r["reporte"]["peso"] == 0.5
+    assert (r["punto"]["color"], r["punto"]["confianza"], r["punto"]["n_reportes"]) == (
+        "verde", "estimado", 1,
+    )
 
 
 def _guardar_reporte(con, sid, punto_id, creado_en, estado=None):
@@ -177,7 +201,7 @@ def test_reporte_repetido_y_punto_cerrado(cliente):
     assert c.post("/api/reportes", json={"sesion_id": sid, "punto_id": 1, "nivel": 5}).status_code == 422
 
 
-def test_velocidad_imposible_descarta_la_sesion_salvo_en_demo(cliente):
+def test_velocidad_imposible_descarta_la_sesion(cliente):
     c, reloj = cliente
     sid = sesion(c)
     c.post("/api/reportes", json={"sesion_id": sid, "punto_id": 1, "nivel": 2})
@@ -186,23 +210,14 @@ def test_velocidad_imposible_descarta_la_sesion_salvo_en_demo(cliente):
     assert r["reporte"]["motivo"].startswith("velocidad imposible")
     assert c.get("/api/panel/afluencia").json()["hoy"]["reportes_por_estado"]["descartado"] == 2
 
-    reloj["demo"] = True
-    demo = sesion(c)
-    reloj["t"] = T + timedelta(minutes=3)
-    c.post("/api/reportes", json={"sesion_id": demo, "punto_id": 1, "nivel": 2})
-    reloj["t"] = T + timedelta(minutes=4)
-    assert c.post("/api/reportes", json={"sesion_id": demo, "punto_id": 2, "nivel": 3}).json()["reporte"]["estado"] == "valido"
 
-
-def test_panel_separa_la_demo(cliente):
-    c, reloj = cliente
-    reloj["demo"] = True
+def test_panel_cuenta_todas_las_redirecciones(cliente):
+    c, _ = cliente
     sid = sesion(c, origen_id=2)
     b = c.post("/api/recomendar", json={"sesion_id": sid, "punto_id": 2}).json()["busqueda_id"]
-    c.post(f"/api/busquedas/{b}/aceptar")
-    assert c.get("/api/panel/redirecciones").json()["total_aceptadas"] == 0
-    con_demo = c.get("/api/panel/redirecciones?incluir_demo=true").json()
-    assert con_demo["total_aceptadas"] == 1 and con_demo["filas"][0]["hacia_id"] == 1
+    assert c.post(f"/api/busquedas/{b}/aceptar", json={"sesion_id": sid}).status_code == 200
+    r = c.get("/api/panel/redirecciones").json()
+    assert r["total_aceptadas"] == 1 and r["filas"][0]["hacia_id"] == 1
 
 
 def test_ajuste_manual_gana_y_se_quita(cliente):
@@ -211,6 +226,22 @@ def test_ajuste_manual_gana_y_se_quita(cliente):
     assert a["punto"]["color"] == "rojo" and a["punto"]["ajuste_manual"] == "Obra en la entrada"
     assert len(c.get("/api/panel/ajustes").json()) == 1
     assert c.delete(f"/api/panel/ajustes/{a['ajuste_id']}").json()["punto"]["color"] == "verde"
+
+
+def test_ajuste_manual_tambien_en_un_lugar_cerrado(cliente):
+    c, _ = cliente
+    a = c.post("/api/panel/ajustes", json={"punto_id": 3, "color": "amarillo", "motivo": "Abre por evento", "horas": 2}).json()
+    assert a["punto"]["color"] == "amarillo" and a["punto"]["ajuste_manual"] == "Abre por evento"
+    assert c.delete(f"/api/panel/ajustes/{a['ajuste_id']}").json()["punto"]["color"] == "cerrado"
+
+
+def test_un_ajuste_nuevo_reemplaza_al_anterior(cliente):
+    c, _ = cliente
+    c.post("/api/panel/ajustes", json={"punto_id": 1, "color": "rojo", "motivo": "Obra en la entrada", "horas": 2})
+    b = c.post("/api/panel/ajustes", json={"punto_id": 1, "color": "amarillo", "motivo": "Fila larga", "horas": 2}).json()
+    vigentes = c.get("/api/panel/ajustes").json()
+    assert [v["motivo"] for v in vigentes] == ["Fila larga"]
+    assert c.delete(f"/api/panel/ajustes/{b['ajuste_id']}").json()["punto"]["color"] == "verde"
 
 
 def _observatorio(valores: dict[str, float], derrama_por_visitante: float = 1000.0):
@@ -237,7 +268,7 @@ def test_derrama_redistribuida_y_nueva_sin_contar_dos_veces(cliente):
     for volvio in (False, True):
         sid = sesion(c, origen_id=2)
         b = c.post("/api/recomendar", json={"sesion_id": sid, "punto_id": 2}).json()["busqueda_id"]
-        c.post(f"/api/busquedas/{b}/aceptar")
+        assert c.post(f"/api/busquedas/{b}/aceptar", json={"sesion_id": sid}).status_code == 200
         if volvio:          # después reporta desde el lugar que había pedido: la parada se sumó a su plan
             reloj["t"] = T + timedelta(minutes=40)
             c.post("/api/reportes", json={"sesion_id": sid, "punto_id": 2, "nivel": 3})
@@ -288,11 +319,11 @@ def test_semana_hoy_espera_y_vs_normal(cliente):
     assert c.get("/api/puntos/99/semana").status_code == 404
     e = c.get("/api/puntos/1/estado").json()
     assert e["espera_reportada"] is None and e["vs_normal"] == "igual"
-    for i, espera in enumerate((10, 30, 20)):                                        # 3 turistas, mediana 20
+    for i, espera in enumerate((10, 30, 20, None, None)):                                        # 3 tiempos de espera, mediana 20
         reloj["t"] = T + timedelta(minutes=i)
         c.post("/api/reportes", json={"sesion_id": sesion(c), "punto_id": 1, "nivel": 3, "espera_min": espera, "distancia_m": 50})
     e = c.get("/api/puntos/1/estado").json()
-    assert e["espera_reportada"] == {"minutos": 20, "n_reportes": 3, "ultima_hace_min": 0}
+    assert e["espera_reportada"] == {"minutos": 20, "n_reportes": 3, "ultima_hace_min": 2}
     assert (e["color"], e["normalmente"], e["vs_normal"]) == ("rojo", "verde", "mas_lleno")
 
 

@@ -2,9 +2,9 @@
 
     cd backend
     uv run uvicorn app.main:app --reload --port 8000                  # desarrollo · Swagger en /docs
-    PUEBLA_DEMO=1 uv run uvicorn app.main:app --host 0.0.0.0 --port 8000   # stand (hotspot)
+    uv run uvicorn app.main:app --host 0.0.0.0 --port 8000             # stand (hotspot)
 
-Variables: ``PUEBLA_DEMO=1`` marca las sesiones como demo (RN_11); ``PUEBLA_TAREAS=0`` apaga la
+Variables: ``PUEBLA_TAREAS=0`` apaga la
 actualización cada hora (y la precarga de los modelos); ``CORS_ORIGINS`` (separadas por coma) para el
 Vite de desarrollo; ``OLLAMA_MODELO`` (``qwen3:8b`` en la PC, ``qwen3:4b`` en la laptop).
 """
@@ -75,7 +75,8 @@ def no_encontrado(_: Request, e: NoEncontrado):
 def sin_ollama(_: Request, e: SinOllama):
     # La causa va también a la terminal: el log de uvicorn solo muestra "503" (2026-10-16).
     log.warning("Asistente no disponible (503): %s", e)
-    return JSONResponse(status_code=503, content={"detail": f"El asistente no está disponible: {e}"})
+    # Sin la causa: incluye la URL de Ollama (la del laboratorio en producción). Se queda en el log.
+    return JSONResponse(status_code=503, content={"detail": "El asistente no está disponible."})
 
 
 @app.exception_handler(psycopg.OperationalError)

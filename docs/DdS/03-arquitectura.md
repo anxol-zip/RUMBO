@@ -71,8 +71,6 @@ Estas rutas requieren un token de autenticación de Supabase. El backend verific
 | POST | `/panel/ajustes` | Establece un ajuste manual para un punto turístico. |
 | DELETE | `/panel/ajustes/{ajusteId}` | Elimina un ajuste manual. |
 
-Las consultas del panel pueden incluir el parámetro `incluir_demo`, que permite considerar la actividad generada durante la demostración de la aplicación.
-
 ## 4. Comunicación directa con Supabase
 
 Además de la API del backend, el frontend utiliza el cliente oficial de Supabase para las funcionalidades relacionadas con las cuentas de usuario.
@@ -101,7 +99,7 @@ El frontend está desarrollado con React y se organiza mediante carpetas que sep
 | `src/assets/` | Recursos estáticos importados desde el código fuente. |
 | `src/components/` | Componentes reutilizables de la interfaz. |
 | `src/cuenta/` | Funcionalidades relacionadas con las cuentas de usuario. |
-| `src/data/` | Datos utilizados por la aplicación. |
+| `src/data/` | Constantes y funciones puras (reglas y cálculos), sin React ni red, con sus pruebas. |
 | `src/hooks/` | Hooks personalizados para reutilizar lógica y gestionar estados y efectos. |
 | `src/i18n/` | Configuración de idiomas y traducciones. |
 | `src/pages/` | Páginas y vistas principales de la aplicación. |
@@ -110,12 +108,24 @@ El frontend está desarrollado con React y se organiza mediante carpetas que sep
 
 ### 5.2. Capas del frontend
 
-Para describir la organización funcional del frontend, sus carpetas pueden agruparse en tres capas:
+El frontend sigue las tres capas vistas en clase con la Pokédex: pantalla, `logic/` y `data/`. En RUMBO los nombres de las carpetas no coinciden con los de clase: **`src/data/` contiene la lógica** (funciones puras) y **`src/api/` es el acceso a datos**.
 
-| Capa | Carpetas | Responsabilidad |
+| Capa (en clase) | Archivos de RUMBO | Responsabilidad |
 |---|---|---|
-| Pantalla y presentación | `pages/`, `components/`, `assets/`, `public/` | Presentar la información y proporcionar los elementos de interacción con el usuario. |
-| Lógica | `hooks/`, `cuenta/`, `preferencias/`, `i18n/` | Gestionar comportamientos, estados, preferencias, cuentas y traducciones. |
-| Datos y comunicación | `api/`, `data/` | Obtener, enviar y organizar la información utilizada por la aplicación. |
+| Pantalla (`App.jsx`) | `App.jsx`, `pages/`, `components/`, `hooks/` y los proveedores `cuenta/Cuenta.jsx`, `i18n/Idioma.jsx` y `preferencias/Preferencias.jsx` | Estado de React, efectos y eventos. Decide el orden de las operaciones: valida con la lógica, pide o guarda con los datos y actualiza el estado. |
+| Lógica (`logic/`) | `data/*.js`, `cuenta/nombre.js`, `cuenta/ordenFavoritos.js`, `i18n/textos.js` e `i18n/backend.js` | Funciones puras: reciben lo que necesitan y regresan un resultado. No importan React ni hacen peticiones, así que se prueban solas con Node. |
+| Datos (`data/`) | `api/cliente.js`, `api/supabase.js` y `cuenta/pendiente.js` | Comunicación con FastAPI (`/api`), con Supabase (Auth y tablas con RLS) y con el almacenamiento del navegador. Los errores se lanzan como códigos (`ErrorApi`) y la pantalla decide cómo mostrarlos. |
 
-Esta separación permite organizar el código por responsabilidades y facilita el mantenimiento y la reutilización de sus componentes.
+**Regla de dependencias:** la pantalla importa de la lógica y de los datos. La lógica no importa React, `api/` ni Supabase.
+
+**Diferencias con el modelo de clase:**
+
+- En la Pokédex solo `App.jsx` llama a los datos. En RUMBO varios componentes piden directamente lo que muestran (por ejemplo, `TarjetaPunto`, `Chat`, `BotonReporte` y `Resenas`), en lugar de recibirlo todo de `pages/`.
+- `cuenta/datosPerfil.js`, `hooks/useDenuncias.js` y `hooks/useFotoGoogle.js` juntan en un mismo archivo el estado de React y el acceso a datos.
+- El idioma, las preferencias y la cuenta se comparten con Context de React en lugar de pasar por props desde `App.jsx`.
+
+### 5.3. Pruebas del frontend
+
+Las pruebas usan el corredor integrado de Node (`node:test`), igual que en la Pokédex, y se corren con `npm test` desde `frontend/`. Cada archivo de pruebas vive junto al que prueba (`data/precio.js` → `data/precio.test.js`), en lugar de una carpeta `src/tests/`.
+
+Hay 59 pruebas en 13 archivos: 10 de `data/` y 3 de `cuenta/` (`nombre`, `ordenFavoritos` y `pendiente`). Solo se prueban funciones que corren sin navegador ni red; no hay pruebas de componentes ni de punta a punta.

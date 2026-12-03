@@ -5,6 +5,8 @@ Se configura con variables (entorno o ``backend/.env``):
     OLLAMA_URL=http://localhost:11434
     OLLAMA_MODELO=qwen3:4b-instruct   # PC y laptop del stand (GPU de 4 GB)
     EMBED_MODEL=bge-m3           # si se cambia, hay que reindexar ChromaDB
+    CF_ACCESS_CLIENT_ID=…        # solo con Ollama en la computadora del laboratorio, detrás de
+    CF_ACCESS_CLIENT_SECRET=…    # Cloudflare Access (deploy/asistente-laboratorio.md)
 
 Se usa la variante *instruct* de Qwen3: ``qwen3:4b`` ignora ``think: false`` en Ollama 0.40 y escribe su
 razonamiento (3,481 tokens en 122 s, medido el 2026-11-23); ``qwen3:4b-instruct`` respondió en 5 s.
@@ -35,6 +37,9 @@ CONTEXTO = int(clave("OLLAMA_CTX") or 6144)
 # Tope de la respuesta: acota el peor caso (un modelo que razona en voz alta se corta en vez de tardar 2 min).
 MAX_TOKENS = int(clave("OLLAMA_MAX_TOKENS") or 320)
 OPCIONES = {"temperature": TEMPERATURA, "num_ctx": CONTEXTO, "num_predict": MAX_TOKENS}
+# Token de servicio de Cloudflare Access: va en cada llamada al laboratorio (Ollama, /api/salud y Chroma).
+_ID, _SECRETO = clave("CF_ACCESS_CLIENT_ID"), clave("CF_ACCESS_CLIENT_SECRET")
+ACCESO = {"CF-Access-Client-Id": _ID, "CF-Access-Client-Secret": _SECRETO} if _ID and _SECRETO else {}
 # Lo que ve /api/salud si el modelo configurado no sirve (devuelve su razonamiento o se corta).
 AVISO: str | None = None
 
@@ -45,7 +50,7 @@ class SinOllama(RuntimeError):
 
 def _post(ruta: str, cuerpo: dict, timeout: float) -> dict:
     req = urllib.request.Request(URL + ruta, json.dumps(cuerpo).encode("utf-8"),
-                                 {"Content-Type": "application/json"})
+                                 {"Content-Type": "application/json", **ACCESO})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.load(r)

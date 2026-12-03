@@ -11,7 +11,7 @@ Equipo: Angel Rugerio Jiménez (201720, representante), Axel García Arellano (2
 | [Instrucciones del proyecto final](Instrucciones_ProyectoFinal.pdf) | Sesión 22, «Proyecto final y Expo Ibero»: requisitos comunes, temas, ficha y documentos de diseño. Al PDF le faltan las láminas 02 y 06; la numeración salta, pero no es relevante |
 | [Ficha de proyecto](00b%20-%20Proyecto_PDF.pdf) | Ficha entregada y validada el 4 de noviembre de 2026. Transcrita en [`00 - Proyecto.md`](00%20-%20Proyecto.md) |
 | [01 - Pre-registro Expo Ibero](01%20-%20Pre-registro%20Expo%20Ibero.md) | Datos del pre-registro de la Expo, enviado el 8 de noviembre de 2026 |
-| [Calendario de la Expo](../00%20-%20Calendario%20ExpoIbero.png) y [instrucciones del pre-registro](../01%20-%20Instrucciones%20Pre-registro.png) | Capturas de la plataforma de la Expo, en `docs/` |
+| [Calendario de la Expo](../ExpoIbero/00%20-%20Calendario%20ExpoIbero.png) y [instrucciones del pre-registro](../ExpoIbero/01%20-%20Instrucciones%20Pre-registro.png) | Capturas de la plataforma de la Expo, en `docs/ExpoIbero/` |
 
 ## Requisitos
 ### Lo que pide el profesor
@@ -41,7 +41,7 @@ Todo en el repo del equipo, con commits de cada integrante y declaración de uso
 
 ## Estado frente a los requisitos
 
-Revisado el 29 de noviembre de 2026 sobre `develop` ([`b9b8e43`](https://github.com/anxol-zip/RUMBO/commit/b9b8e43acbd7db72638e8618f66cda6ecda37ad0)).
+Revisado el 29 de noviembre de 2026 sobre `develop` ([`b9b8e43`](https://github.com/anxol-zip/RUMBO/commit/b9b8e43acbd7db72638e8618f66cda6ecda37ad0)). Las filas de pruebas, usuarios reales y experiencia de usuarios se actualizaron el 2 de diciembre de 2026 sobre [`3ab9edb`](https://github.com/anxol-zip/RUMBO/commit/3ab9edbf5f7424008458055181102aab6f5ac30d).
 
 | Requisito | Estado | Detalles | Notas |
 | --- | --- | --- | --- |
@@ -50,11 +50,11 @@ Revisado el 29 de noviembre de 2026 sobre `develop` ([`b9b8e43`](https://github.
 | Datos con dueño | ✅ | Los datos se asocian a cada usuario: favoritos y opiniones. Reportes por sesión. El administrador puede consultar la información de todos los usuarios. | El historial de actividad no se implementó y quedó fuera del alcance final. |
 | Regla en la base | ✅ | Trigger en PostgreSQL: un reporte válido por sesión y punto cada 30 minutos. | Se conservó la restricción por sesión; no se migró a una restricción por usuario autenticado. |
 | Lógica aparte | ✅ | Se separó el frontend en `/api`, `/assets`, `/components`, `/cuenta`, `/data`, `/hooks`, `/i18n`, `/pages` y `/preferencias`.| Se separó por funcionalidades y no responsabilidades ni unidades independientes de trabajo. |
-| Pruebas| ⚠️ | El backend tiene 113 pruebas en Python. El frontend no tiene pruebas.| Pendiente de definir si se incorporarán pruebas automatizadas al frontend. |
+| Pruebas | ✅ | El backend tiene 364 pruebas con pytest. El frontend tiene 59 con `node --test`, sobre las funciones puras de `data/` y `cuenta/`. | Las pruebas del frontend viven junto a su archivo (`precio.js` → `precio.test.js`). No hay pruebas de componentes ni de punta a punta. |
 | URL desplegada | ✅ | Desplegado mediante Vercel desde el repositorio. | Despliegue en dos capas (frontend y backend). |
 | Asistente con Ollama| 🔄 | El asistente, con modelos qwen3 y bge-m3, funciona de manera local. | Se planea pasar a usar un modelo en la nube. |
-| Usuarios reales | 🔄 | Las pruebas están a la espera de ser realizadas, no han sido documentadas. | Angel ya tiene a las dos personas; falta anotar sus nombres. |
-| Experiencia de usuarios | ⬜ | Se preparan cuestionarios para evaluar la calidad de la experiencia de uso  | Cristian está formulando cuestionarios de calidad de la experiencia. |
+| Usuarios reales | ✅ | Tres pruebas con usuarios, del 1 de diciembre de 2026, documentadas en [`ResultadosPruebas/`](ResultadosPruebas/). | Las aplicó Cristian con el cuestionario de [`Prueba-de-usuario.md`](Prueba-de-usuario.md). |
+| Experiencia de usuarios | ✅ | El cuestionario de calidad de la experiencia de uso está en [`Prueba-de-usuario.md`](Prueba-de-usuario.md) y se aplicó en las tres pruebas. | Las respuestas están en [`ResultadosPruebas/`](ResultadosPruebas/). |
 | Documentos `01` a `04` | 🔄 | En preparación para ser realizados. | La revisión a fondo ocurrirá al final del desarrollo del proyecto. |
 
 *Estados posibles: Terminado (✅), en progreso (🔄), pendiente (⬜), por verificar (⚠️), descartado (❌).*
@@ -63,11 +63,11 @@ Revisado el 29 de noviembre de 2026 sobre `develop` ([`b9b8e43`](https://github.
 
 | Capa | Carpeta | Responsabilidad |
 | --- | --- | --- |
-| Conexiones | [`api/`](../../frontend/src/api/) | Comunicación con servicios y endpoints. |
+| Conexiones | [`api/`](../../frontend/src/api/) | Comunicación con la API de FastAPI (`cliente.js`) y con Supabase (`supabase.js`). Equivale a `data/` de la Pokédex. |
 | Recursos | [`assets/`](../../frontend/src/assets/) | Recursos estáticos. |
 | Componentes de interfaz | [`components/`](../../frontend/src/components/) | Componentes reutilizables de interfaz. |
 | Datos de usuario | [`cuenta/`](../../frontend/src/cuenta/) | Funcionalidades relacionadas con la cuenta del usuario. |
-| Datos genéricos | [`data/`](../../frontend/src/data/) | Datos y funciones de acceso a información compartida o independiente de la cuenta del usuario. |
+| Reglas y cálculos | [`data/`](../../frontend/src/data/) | Constantes y funciones puras, sin React ni red, con sus pruebas. Equivale a `logic/` de la Pokédex: el nombre no indica acceso a datos. |
 | Hooks | [`hooks/`](../../frontend/src/hooks/) | Hooks personalizados de React para gestionar estados y efectos de la aplicación. |
 | Internacionalización | [`i18n/`](../../frontend/src/i18n/) | Recursos y configuración para la internacionalización y traducción de la interfaz. |
 | Presentación | [`pages/`](../../frontend/src/pages/) | Páginas y vistas de la aplicación. |

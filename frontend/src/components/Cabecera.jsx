@@ -6,11 +6,12 @@ import OpcionesLectura from './OpcionesLectura.jsx'
 import { NOMBRE } from '../data/marca.js'
 import { useIdioma } from '../i18n/contexto.js'
 import { useCuenta } from '../cuenta/contexto.js'
+import { iniciales } from '../cuenta/nombre.js'
 import Icono from './Icono.jsx'
 
 function Cabecera({ catalogo, cargandoCatalogo, errorCatalogo, onReintentarCatalogo }) {
   const { idioma, setIdioma, t } = useIdioma()
-  const { pidiendoEntrar, sesion, perfil, cargando } = useCuenta()
+  const { pidiendoEntrar, sesion, perfil, usuario, cargando } = useCuenta()
   const administrador = Boolean(sesion && !cargando && perfil?.rol === 'administrador')
   const [abierto, setAbierto] = useState(false)
   const cabecera = useRef(null)
@@ -58,12 +59,21 @@ function Cabecera({ catalogo, cargandoCatalogo, errorCatalogo, onReintentarCatal
   }
   return (
     <header className={`cabecera${abierto ? ' menu-abierto' : ''}`} ref={cabecera}>
-      <NavLink to="/" className="marca" aria-label={t('nav.inicio')}>
+      {/* Enlace normal, no de React Router: recarga la página y regresa a la pantalla de inicio, como entrar
+          de nuevo (con NavLink solo volvía al mapa con la visita abierta). */}
+      <a href="/" className="marca" aria-label={t('nav.inicio')}>
         <span className="marca-logo" aria-hidden="true"><span /></span>
         <span className="marca-texto">{NOMBRE}</span>
-      </NavLink>
+      </a>
 
-      <button ref={boton} type="button" className="boton-menu" aria-expanded={abierto} aria-controls="cabecera-panel" onClick={() => setAbierto((valor) => !valor)}>{t(abierto ? 'nav.cerrarMenu' : 'nav.menu')}</button>
+      {/* Celular: el menú es un círculo con tus iniciales (o una silueta, sin sesión), como el avatar de Google Maps;
+          abre una tarjeta con tu cuenta, "Ver mejor" (Aa), Acerca de, secciones e idioma, cada uno con su nombre. */}
+      <button ref={boton} type="button" className="boton-menu" aria-expanded={abierto} aria-controls="cabecera-panel"
+        aria-label={t(abierto ? 'nav.cerrarMenu' : 'nav.menu')} title={t('nav.menu')} onClick={() => setAbierto((valor) => !valor)}>
+        {abierto ? <Icono nombre="cerrar" />
+          : sesion && usuario ? <span className="boton-menu-avatar" aria-hidden="true">{iniciales(perfil?.nombre || usuario.user_metadata?.full_name || usuario.user_metadata?.name || '', usuario.email)}</span>
+            : <Icono nombre="usuario" />}
+      </button>
       <div id="cabecera-panel" ref={panel} className={`cabecera-panel${abierto ? ' abierto' : ''}`}>
         <nav className="navegacion" aria-label={t('nav.secciones')} onClick={(evento) => { if (evento.target.closest('a')) navegar() }}>
           <NavLink to="/" end>{t('nav.explorar')}</NavLink>

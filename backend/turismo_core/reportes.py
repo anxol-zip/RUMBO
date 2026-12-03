@@ -7,13 +7,13 @@ Fórmula de docs/05 ("Cómo se combinan con la estimación") y RN_08/RN_09 de do
 
 - ``w_m`` vale lo mismo que ~2 reportes recientes.
 - Un reporte de hace 30 min pesa ~la mitad; a las 3 h ya casi no cuenta.
-- Con 3 o más reportes ``valido`` en la última hora: "confirmado por turistas".
+- Se usa el último reporte con peso por sesión y punto dentro de las últimas 3 h.
+- La fusión requiere 3 sesiones con reporte válido en la última hora: "confirmado por turistas".
 
 Los reportes vienen en niveles 1 vacío · 2 normal · 3 lleno. Para mezclarlos con la
 estimación (escala relativa del punto) se traducen con **los umbrales de ese punto**:
 vacío = bajo × 0.5, normal = punto medio, lleno = alto × 1.5. Así "lleno" siempre
-cae en rojo y "vacío" en verde, sea el punto estable o estacional, y bastan ~3
-reportes recientes para voltear el color que dio el modelo.
+cae en rojo y "vacío" en verde, sea el punto estable o estacional.
 
 Los filtros antispam (RN_04 a RN_06, docs/05 "Filtros antes de aceptar un reporte")
 deciden ``estado`` y ``peso`` al recibir el reporte (``filtrar``):
@@ -23,9 +23,7 @@ deciden ``estado`` y ``peso`` al recibir el reporte (``filtrar``):
 - Velocidad imposible: el reporte anterior de la sesión fue en otro punto y no da tiempo de
   llegar ni en coche sin tráfico (menos de la mitad del tiempo de OpenRouteService; el 0.5 es
   **supuesto**, sacado del ejemplo de docs/05: 20 km en 5 min). Se descarta la sesión completa.
-  No se aplica a las sesiones de demo: en el stand un evaluador reporta varios puntos seguidos.
-- Sin GPS (``distancia_m`` desconocida): ``valido`` con peso 0.5 (docs/05).
-- A más de 500 m del punto: ``dudoso`` con peso 0.5 (el peso es **supuesto**; docs/05 no lo fija).
+- La distancia declarada puede marcar un reporte como dudoso. El peso máximo es 0.5, con o sin GPS.
 """
 
 from __future__ import annotations
@@ -45,6 +43,7 @@ TAU_MIN = 45.0                     # caducidad exponencial (docs/05)
 PESO_MODELO = 2.0                  # la estimación vale ~2 reportes
 VENTANA_CONFIRMADO = timedelta(hours=1)
 MIN_CONFIRMADO = 3
+PESO_MAX_REPORTE = 0.5
 VIDA_MAX = timedelta(hours=3)      # después de esto el reporte ni se lee
 
 
@@ -52,14 +51,15 @@ VIDA_MAX = timedelta(hours=3)      # después de esto el reporte ni se lee
 class Reporte:
     nivel: Literal[1, 2, 3]        # 1 vacío · 2 normal · 3 lleno
     creado_en: datetime
-    peso: float = 1.0              # confianza de los filtros antispam (0 a 1)
+    peso: float = PESO_MAX_REPORTE  # confianza asignada por los filtros antispam
     estado: Estado = "valido"
+    sesion_id: str | None = None
 
 
 @dataclass(frozen=True)
 class Fusion:
     valor_final: float
-    n_reportes: int                # reportes que sí pesaron
+    n_reportes: int                # reportes con peso que quedaron tras el filtro por sesión
     confianza: Confianza
 
 
@@ -81,7 +81,7 @@ def peso_temporal(reporte: Reporte, ahora: datetime) -> float:
     edad = ahora - reporte.creado_en
     if edad < timedelta(0) or edad > VIDA_MAX:
         return 0.0
-    return max(0.0, reporte.peso) * math.exp(-edad.total_seconds() / 60 / TAU_MIN)
+    return min(PESO_MAX_REPORTE, max(0.0, reporte.peso)) * math.exp(-edad.total_seconds() / 60 / TAU_MIN)
 
 
 def fusionar(
@@ -95,27 +95,27 @@ def fusionar(
     den = PESO_MODELO
     n_pesan = 0
     n_validos_hora = 0
-    for r in reportes:
+    sesiones: set[str] = set()
+    for r in sorted(reportes, key=lambda reporte: reporte.creado_en, reverse=True):
         w = peso_temporal(r, ahora)
-        if w <= 0:
+        if w <= 0 or r.sesion_id in sesiones:
             continue
+        if r.sesion_id is not None:
+            sesiones.add(r.sesion_id)
         num += w * valor_de_nivel(r.nivel, umbrales)
         den += w
         n_pesan += 1
-        if r.estado == "valido" and ahora - r.creado_en <= VENTANA_CONFIRMADO:
+        if r.sesion_id is not None and r.estado == "valido" and ahora - r.creado_en <= VENTANA_CONFIRMADO:
             n_validos_hora += 1
 
-    confianza: Confianza = (
-        "confirmado por turistas" if n_validos_hora >= MIN_CONFIRMADO else "estimado"
-    )
-    return Fusion(round(num / den, 3), n_pesan, confianza)
+    if n_validos_hora < MIN_CONFIRMADO:
+        return Fusion(estimacion, n_pesan, "estimado")
+    return Fusion(round(num / den, 3), n_pesan, "confirmado por turistas")
 
 
 # ───────────── Filtros antispam (RN_04 a RN_06) ─────────────
 
 RADIO_M = 500.0
-PESO_SIN_GPS = 0.5
-PESO_DUDOSO = 0.5                  # supuesto
 ESPERA_REPETIDO = timedelta(minutes=30)
 FACTOR_VELOCIDAD = 0.5             # supuesto
 
@@ -142,7 +142,6 @@ def filtrar(
     distancia_m: float | None,
     previos: Sequence[ReportePrevio],
     minutos_coche: Callable[[int, int], float | None],
-    es_demo: bool = False,
 ) -> Filtro:
     """Decide el estado y el peso de un reporte nuevo. ``minutos_coche(a, b)`` sale de la matriz de ORS."""
     if not abierto:
@@ -153,19 +152,18 @@ def filtrar(
         otra_vez = max(r.creado_en for r in mismo) + ESPERA_REPETIDO
         return Filtro("descartado", 0.0, f"repetido: de nuevo a las {otra_vez:%H:%M}")
 
-    if not es_demo:
-        otros = [r for r in previos if r.punto_id != punto_id and r.creado_en <= ahora]
-        if otros:
-            ultimo = max(otros, key=lambda r: r.creado_en)
-            minutos = minutos_coche(ultimo.punto_id, punto_id)
-            transcurrido = (ahora - ultimo.creado_en).total_seconds() / 60
-            if minutos is not None and transcurrido < FACTOR_VELOCIDAD * minutos:
-                return Filtro("descartado", 0.0,
-                              f"velocidad imposible: {transcurrido:.0f} min desde otro punto a {minutos:.0f} min en coche",
-                              descartar_sesion=True)
+    otros = [r for r in previos if r.punto_id != punto_id and r.creado_en <= ahora]
+    if otros:
+        ultimo = max(otros, key=lambda r: r.creado_en)
+        minutos = minutos_coche(ultimo.punto_id, punto_id)
+        transcurrido = (ahora - ultimo.creado_en).total_seconds() / 60
+        if minutos is not None and transcurrido < FACTOR_VELOCIDAD * minutos:
+            return Filtro("descartado", 0.0,
+                          f"velocidad imposible: {transcurrido:.0f} min desde otro punto a {minutos:.0f} min en coche",
+                          descartar_sesion=True)
 
     if distancia_m is None:
-        return Filtro("valido", PESO_SIN_GPS, "sin GPS")
+        return Filtro("valido", PESO_MAX_REPORTE, "sin GPS")
     if distancia_m > RADIO_M:
-        return Filtro("dudoso", PESO_DUDOSO, f"a {distancia_m:.0f} m del punto")
-    return Filtro("valido", 1.0, None)
+        return Filtro("dudoso", PESO_MAX_REPORTE, f"a {distancia_m:.0f} m del punto")
+    return Filtro("valido", PESO_MAX_REPORTE, None)

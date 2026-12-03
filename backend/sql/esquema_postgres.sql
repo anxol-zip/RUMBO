@@ -150,8 +150,7 @@ CREATE TABLE IF NOT EXISTS obs_trafico (
 CREATE TABLE IF NOT EXISTS sesion (
     id          TEXT COLLATE "C" PRIMARY KEY,
     creada_en   TEXT COLLATE "C",
-    perfil      TEXT COLLATE "C",
-    es_demo     INTEGER DEFAULT 0
+    perfil      TEXT COLLATE "C"
 );
 
 CREATE TABLE IF NOT EXISTS reporte (

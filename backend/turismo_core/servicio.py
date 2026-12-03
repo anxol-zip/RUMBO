@@ -407,16 +407,16 @@ def espera_reportada(con: psycopg.Connection, punto_id: int, ahora: datetime) ->
 # ───────────── Sesiones (CU_01) ─────────────
 
 def crear_sesion(con: psycopg.Connection, ahora: datetime, intereses: Iterable[str] = (),
-                 horas: float | None = None, origen_id: int | None = None, es_demo: bool = False) -> dict:
+                 horas: float | None = None, origen_id: int | None = None) -> dict:
     """El identificador lo genera el servidor: en http:// por IP el celular no tiene ``crypto.randomUUID`` (docs/05c §4).
     Sin datos personales (RN_07): solo intereses, tiempo y el punto de partida elegido de la lista."""
     if origen_id is not None:
         _existe_punto(con, origen_id)
     sesion_id = secrets.token_urlsafe(12)
     perfil = {"intereses": sorted({i.strip() for i in intereses if i.strip()}), "horas": horas, "origen_id": origen_id}
-    con.execute("INSERT INTO sesion (id, creada_en, perfil, es_demo) VALUES (%s, %s, %s, %s)",
-                (sesion_id, ahora.isoformat(timespec="seconds"), json.dumps(perfil, ensure_ascii=False), int(es_demo)))
-    return {"sesion_id": sesion_id, "es_demo": es_demo, "perfil": perfil}
+    con.execute("INSERT INTO sesion (id, creada_en, perfil) VALUES (%s, %s, %s)",
+                (sesion_id, ahora.isoformat(timespec="seconds"), json.dumps(perfil, ensure_ascii=False)))
+    return {"sesion_id": sesion_id, "perfil": perfil}
 
 
 # ───────────── "Mejor ve a…" (CU_04) ─────────────
@@ -492,9 +492,12 @@ def recomendar(con: psycopg.Connection, ahora: datetime, sesion_id: str, punto_i
     return {"busqueda_id": cur.fetchone()["id"]} | recomendacion_dict(r, origen_id=origen_id, factor_de=factor_de)
 
 
-def responder_busqueda(con: psycopg.Connection, busqueda_id: int, aceptada: bool = True) -> dict:
+def responder_busqueda(con: psycopg.Connection, busqueda_id: int, sesion_id: str, aceptada: bool = True) -> dict:
     """"Vamos" (aceptada) o "Prefiero mi plan" (ignorada)."""
-    cur = con.execute("UPDATE busqueda SET aceptada = %s WHERE id = %s", (int(aceptada), busqueda_id))
+    cur = con.execute(
+        "UPDATE busqueda SET aceptada = %s WHERE id = %s AND sesion_id = %s",
+        (int(aceptada), busqueda_id, sesion_id),
+    )
     if cur.rowcount == 0:
         raise NoEncontrado(f"No existe la búsqueda {busqueda_id}")
     return {"busqueda_id": busqueda_id, "aceptada": aceptada}
@@ -511,9 +514,8 @@ MENSAJES = {
 def registrar_reporte(con: psycopg.Connection, ahora: datetime, sesion_id: str, punto_id: int, nivel: int,
                       espera_min: int | None = None, distancia_m: float | None = None) -> dict:
     """Aplica los filtros antispam (``reportes.filtrar``), guarda el reporte y devuelve el estado nuevo del punto."""
-    s = _sesion(con, sesion_id)
+    _sesion(con, sesion_id)
     _existe_punto(con, punto_id)
-    es_demo = bool(s["es_demo"])
     p = situacion(con, ahora)[punto_id]
     desde = (ahora - VIDA_MAX).isoformat(timespec="seconds")
 
@@ -526,7 +528,7 @@ def registrar_reporte(con: psycopg.Connection, ahora: datetime, sesion_id: str, 
             (sesion_id, desde))]
         matriz = traslados(con)
         f = filtrar(punto_id, ahora, p.abierto, distancia_m, previos,
-                    lambda a, b: (matriz.get((a, b)) or (None, None))[0], es_demo=es_demo)
+                    lambda a, b: (matriz.get((a, b)) or (None, None))[0])
         estado, peso, motivo, descartar = f.estado, f.peso, f.motivo, f.descartar_sesion
 
     try:

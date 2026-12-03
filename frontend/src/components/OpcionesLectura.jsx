@@ -63,6 +63,7 @@ function OpcionesLectura() {
         onClick={() => setAbierto((a) => !a)}
       >
         <span aria-hidden="true">A<small>a</small></span>
+        <span className="boton-lectura-texto" aria-hidden="true">{t('lectura.boton')}</span>
       </button>
 
       {abierto && (
