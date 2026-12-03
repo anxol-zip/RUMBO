@@ -101,7 +101,7 @@ Debajo quedan **¿Cuándo me conviene ir?** (la vista de la semana, igual que an
 | **«Ver todos»**: el encabezado de cada grupo es una franja de vidrio que se desvanece; ya no se ven tarjetas cortadas alrededor de la pastilla. | Figura-fondo |
 | **Panel de la Secretaría** en cuatro pestañas (Resumen, Moderación, Fijar color, Observatorio), con «Requiere atención» primero, y traducido. | Carga cognitiva, jerarquía |
 
-**Actividad del stand:** el interruptor «Incluir actividad de demostración» se queda como «Qué actividad contar: Toda / Sin el stand de la Expo». Separar las bases de desarrollo y de datos reales no lo cubre: el stand (API con `PUEBLA_DEMO=1`) y los turistas reales escriben en la misma base, y RN_11 pide poder separarlos.
+**Actividad del stand:** el interruptor «Incluir actividad de demostración» se queda como «Qué actividad contar: Toda / Sin el stand de la Expo». Separar las bases de desarrollo y de datos reales no lo cubre: el stand (API con `PUEBLA_DEMO=1`) y los turistas reales escriben en la misma base, y RN_11 pide poder separarlos. *Retirado el 2026-12-03:* `PUEBLA_DEMO` y el selector se quitaron, y el panel cuenta toda la actividad.
 
 ## 6. Pendiente
 

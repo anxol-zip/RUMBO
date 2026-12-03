@@ -82,11 +82,10 @@ export const api = {
   // CU_06: asistente (Ollama local o en la computadora del laboratorio; si no está, el backend responde 503)
   preguntarAsistente: ({ sesionId, pregunta, origenId, historial = [] }) => enviar('/chat', { sesion_id: sesionId, pregunta, origen_id: origenId, historial }),
 
-  // CU_07: panel de gobierno. incluirDemo suma la actividad de la demo del stand (RN_11).
-  obtenerPanel: async ({ incluirDemo }) => {
-    const q = consulta({ incluir_demo: incluirDemo })
+  // CU_07: panel de gobierno.
+  obtenerPanel: async () => {
     const [afluencia, redirecciones, derrama, estatal, umbrales, ajustes] = await Promise.all([
-      pedirPanel(`/panel/afluencia${q}`), pedirPanel(`/panel/redirecciones${q}`), pedirPanel(`/panel/derrama${q}`),
+      pedirPanel('/panel/afluencia'), pedirPanel('/panel/redirecciones'), pedirPanel('/panel/derrama'),
       pedirPanel('/panel/semaforo-estatal'), pedirPanel('/panel/umbrales'), pedirPanel('/panel/ajustes'),
     ])
     return { afluencia, redirecciones, derrama, estatal, umbrales, ajustes }

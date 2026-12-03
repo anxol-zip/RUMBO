@@ -71,8 +71,6 @@ Estas rutas requieren un token de autenticación de Supabase. El backend verific
 | POST | `/panel/ajustes` | Establece un ajuste manual para un punto turístico. |
 | DELETE | `/panel/ajustes/{ajusteId}` | Elimina un ajuste manual. |
 
-Las consultas del panel pueden incluir el parámetro `incluir_demo`, que permite considerar la actividad generada durante la demostración de la aplicación.
-
 ## 4. Comunicación directa con Supabase
 
 Además de la API del backend, el frontend utiliza el cliente oficial de Supabase para las funcionalidades relacionadas con las cuentas de usuario.

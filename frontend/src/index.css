@@ -220,6 +220,20 @@ a { color: inherit; }
 .marcador .forma path.glifo-trazo { stroke: var(--glifo); stroke-width: 2.8; }
 .marcador.seleccionado .forma path:not([class]) { stroke: var(--tinta); stroke-width: 4; }
 .marcador.propuesto .forma path:not([class]) { stroke: var(--rosa); stroke-width: 4; }
+/* Grupo de lugares al alejar: tarjeta centrada en el punto (el ícono no tiene tamaño fijo). */
+.grupo-mapa { position: absolute; transform: translate(-50%, -50%); display: grid; gap: 4px; padding: 6px 10px 7px;
+  min-width: max-content; border-radius: var(--r-s); background: var(--blanco); color: var(--tinta); box-shadow: var(--sombra);
+  border: 2px solid var(--tinta); font-family: var(--fuente); cursor: pointer; animation: grupo-aparece .22s ease-out; }
+.grupo-mapa:hover { border-color: var(--rosa); }
+.grupo-titulo { display: grid; line-height: 1.2; }
+.grupo-total { font-size: .8125rem; font-weight: 700; }
+.grupo-zona { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; font-weight: 550; color: var(--tinta-2); }
+.grupo-colores { display: flex; gap: 8px; font-size: .8125rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.grupo-color { display: inline-flex; align-items: center; gap: 3px; }
+.grupo-color .forma { width: 1.15em; height: 1.15em; }
+.leaflet-marker-icon:focus-visible .grupo-mapa { outline: 3px solid var(--rosa); outline-offset: 2px; }
+@keyframes grupo-aparece { from { opacity: 0; transform: translate(-50%, -50%) scale(.85); } }
+@media (prefers-reduced-motion: reduce) { .grupo-mapa { animation: none; } }
 .etiqueta-mapa { font-family: var(--fuente); font-weight: 650; font-size: var(--t-meta); border-radius: var(--r-s); padding: 4px 10px; box-shadow: var(--sombra); }
 .etiqueta-mapa.propuesta { background: var(--rosa); color: var(--blanco); border-color: var(--rosa); }
 .etiqueta-mapa.propuesta::before { border-top-color: var(--rosa); }
@@ -393,8 +407,10 @@ body.cambiando-ancho :is(.panel-flotante, .columna-lateral) { transition: none; 
 .ficha-acciones .boton.primario { box-shadow: 0 6px 16px rgba(228, 0, 124, .25); }
 @media (min-width: 821px) {
   .ficha-fuentes { padding-bottom: var(--e-4); }
+  /* bottom negativo = el padding inferior de .panel-cuerpo: sticky se mide desde el borde interior del padding,
+     y con bottom: 0 quedaba un hueco de ese alto debajo de la barra por donde se veía el contenido. */
   .ficha-acciones {
-    position: sticky; bottom: 0; z-index: 3; margin-inline: calc(-1 * var(--e-4)); padding: var(--e-3) var(--e-4);
+    position: sticky; bottom: calc(-1 * var(--e-6)); z-index: 3; margin-inline: calc(-1 * var(--e-4)); padding: var(--e-3) var(--e-4);
     background: var(--blanco); border-top: 2px solid var(--rosa);
   }
 }
@@ -960,6 +976,15 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
 .docentes li strong { display: block; font-weight: 600; }
 .docentes li span { display: block; font-size: var(--t-meta); color: var(--tinta-2); }
 .acerca-creditos-equipo .pie-evento { margin: 0; padding: 0; border: 0; }
+/* Premio del hackathon: la foto a la izquierda y el texto a la derecha; en celular, uno sobre otro. */
+.premio { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: var(--e-5); align-items: center;
+  margin: var(--e-4) 0 0; padding: var(--e-4) var(--e-5); border-radius: var(--r-m); border: 1px solid var(--linea); background: var(--blanco); }
+.premio img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 80%; border-radius: var(--r-s); }
+.premio figcaption { display: grid; gap: var(--e-2); }
+.premio-titulo { display: flex; align-items: center; gap: var(--e-2); font-size: var(--t-sub); font-weight: 700; color: var(--rosa); }
+.premio-titulo .icono { width: 1.4em; height: 1.4em; }
+.premio-pie { font-size: var(--t-meta); color: var(--tinta-2); }
+@media (max-width: 640px) { .premio { grid-template-columns: 1fr; } .premio img { max-height: 26rem; } }
 
 /* Privacidad: tres compromisos arriba, en una franja */
 .promesas { list-style: none; padding: 0; margin: var(--e-5) 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-3); }
@@ -1061,6 +1086,8 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
 .boton-acerca.active { background: var(--rosa); border-color: var(--rosa); color: #FFFFFF; }
 .boton-acerca .icono { width: 1.25rem; height: 1.25rem; }
 .boton-acerca-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Nombre del Aa e ícono de "Iniciar sesión": solo dentro del menú del celular */
+.boton-lectura-texto, .icono-menu { display: none; }
 .opciones-lectura {
   position: absolute; z-index: 2100; top: calc(100% + 8px); right: 12px;
   width: min(23rem, calc(100vw - 24px)); max-height: calc(100dvh - var(--cabecera) - 24px); overflow-y: auto;
@@ -1108,64 +1135,90 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
 
 /* ---------- Celular (la demo es por QR) ---------- */
 @media (max-width: 820px) {
-  .cabecera {
-    height: auto; min-height: var(--cabecera); padding: 0 12px;
-    display: grid; grid-template-columns: minmax(44px, 1fr) auto;
-    grid-template-rows: var(--cabecera) auto; column-gap: 10px; row-gap: 0;
-  }
-  .cabecera > .marca { grid-column: 1; grid-row: 1; justify-self: start; margin: 0; }
-  .cabecera .lectura {
-    position: absolute; top: calc((var(--cabecera) - 2.75rem) / 2);
-    right: calc(5rem + 22px);
-  }
+  /* Letra un poco más compacta que en escritorio: en el celular caben más cosas sin amontonarse.
+     "Ver mejor" (Aa) la sigue agrandando igual, porque todo está en rem. */
+  :root { --t-meta: .8125rem; --t-cuerpo: .9375rem; --t-sub: 1.0625rem; --t-titulo: 1.1875rem; --t-pagina: 1.5rem; }
+  .cabecera { padding: 0 12px; }
+  .marca-texto { display: none; }
+  /* Menú y cuenta en un solo botón: un círculo con tus iniciales (o una silueta, sin sesión), como el avatar
+     de Google Maps. Abre una tarjeta con cada opción en su fila, con su nombre escrito. */
   .boton-menu {
-    display: inline-flex; align-items: center; justify-content: center;
-    grid-column: 2; grid-row: 1; width: 5rem; min-width: 44px; min-height: 44px;
-    padding: 8px 12px; border: 1px solid var(--linea); border-radius: var(--r-pill);
-    background: var(--blanco); font-size: var(--t-meta); font-weight: 650;
+    display: grid; place-items: center; flex: none; margin-left: auto; width: 44px; height: 44px; padding: 0;
+    border: 1px solid var(--linea); border-radius: 50%; background: var(--blanco); color: var(--tinta);
   }
-  .boton-menu[aria-expanded='true'] { background: var(--rosa); border-color: var(--rosa); color: var(--blanco); }
+  .boton-menu .icono { width: 1.375rem; height: 1.375rem; }
+  .boton-menu-avatar {
+    display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--rosa); color: var(--blanco); font-size: .8125rem; font-weight: 700; letter-spacing: .02em;
+  }
+  .boton-menu[aria-expanded='true'] { border-color: var(--rosa); box-shadow: 0 0 0 3px var(--rosa-claro); }
   /* Ocultar los controles, no sus diálogos: el login también se abre desde el mapa. */
-  .cabecera-panel { display: contents; grid-column: 1 / -1; grid-row: 2; min-width: 0; }
   .cabecera-panel:not(.abierto) .cabecera-derecha,
   .cabecera-panel:not(.abierto) .cuenta { display: contents; }
-  .cabecera-panel:not(.abierto) :is(.navegacion, .en-vivo, .idioma, .boton-cuenta, .boton-acerca) { display: none; }
-  /* Dentro del Menú, el botón ⓘ lleva su nombre escrito */
-  .cabecera .boton-acerca { width: auto; gap: var(--e-2); grid-auto-flow: column; padding: 0 14px; border-radius: var(--r-pill); font-weight: 550; }
-  .cabecera .boton-acerca-texto { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  .cabecera-panel:not(.abierto) :is(.navegacion, .en-vivo, .idioma, .boton-cuenta, .boton-acerca, .lectura) { display: none; }
   .cabecera-panel.abierto {
-    display: grid; gap: 12px; padding: 8px 4px 12px;
-    max-height: min(20rem, 42dvh); overflow-y: auto; overflow-x: hidden;
-    border-top: 1px solid var(--linea);
+    position: absolute; z-index: 1100; top: calc(100% + 6px); right: 12px; width: min(20rem, calc(100vw - 24px));
+    max-height: calc(100dvh - var(--cabecera) - 24px); overflow-y: auto; overflow-x: hidden;
+    display: flex; flex-direction: column; gap: 2px; padding: 8px;
+    background: var(--blanco); border: 1px solid var(--linea); border-radius: var(--r-m); box-shadow: var(--sombra);
+    animation: aparece-suave .15s ease both;      /* solo opacidad: un transform recortaría el panel del Aa, que es fixed */
   }
-  .cabecera .cabecera-derecha { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; min-width: 0; }
-  .cabecera .navegacion { flex-wrap: wrap; gap: 8px; margin: 0; }
-  .cabecera .navegacion a { flex: 1 1 auto; overflow-wrap: anywhere; }
-  .cabecera .en-vivo { margin: 0; }
-  .cabecera .cuenta { min-width: 0; max-width: 100%; flex-direction: column; }
-  .cabecera .boton-cuenta { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .cabecera-panel.abierto .cabecera-derecha { display: contents; }
+  .cabecera-panel.abierto .cuenta { order: 1; display: flex; flex-direction: column; min-width: 0; }
+  .cabecera-panel.abierto .lectura { order: 2; }
+  .cabecera-panel.abierto .boton-acerca { order: 3; }
+  .cabecera-panel.abierto .navegacion { order: 4; }
+  .cabecera-panel.abierto .idioma { order: 5; }
+  .cabecera-panel.abierto .en-vivo { order: 6; }
+  .cabecera-panel.abierto :is(.boton-cuenta, .boton-lectura, .boton-acerca) {
+    display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; min-height: 3rem; padding: 0 10px;
+    border: 0; border-radius: var(--r-s); background: none; box-shadow: none; color: var(--tinta);
+    font-size: var(--t-cuerpo); font-weight: 550; letter-spacing: 0; text-align: left; white-space: normal; overflow-wrap: anywhere;
+  }
+  .cabecera-panel.abierto :is(.boton-cuenta, .boton-lectura, .boton-acerca):hover,
+  .cabecera-panel.abierto .boton-lectura[aria-expanded='true'] { background: var(--gris-claro); }
+  .cabecera-panel.abierto .boton-acerca.active { background: var(--rosa-claro); color: var(--rosa-hondo); }
+  /* El "Aa" y el ⓘ quedan como ícono de su fila, del mismo ancho que el avatar */
+  .cabecera-panel.abierto .boton-lectura > span:first-child { flex: none; width: 34px; text-align: center; font-weight: 750; }
+  .cabecera-panel.abierto .boton-acerca .icono { flex: none; width: 34px; height: 1.375rem; }
+  .cabecera-panel.abierto .boton-lectura-texto { display: inline; }
+  .cabecera-panel.abierto .icono-menu { display: block; flex: none; width: 34px; height: 1.375rem; }
+  .cabecera .boton-acerca-texto { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  .cabecera-panel.abierto .navegacion { display: flex; gap: 8px; margin: 4px 0 0; padding: 8px 2px 0; border-top: 1px solid var(--linea); }
+  .cabecera-panel.abierto .navegacion a { flex: 0 1 auto; min-height: 40px; padding: 6px 16px; font-size: var(--t-meta); }
+  .cabecera-panel.abierto .idioma { align-self: flex-start; margin: 8px 2px 0; }
+  .cabecera-panel.abierto .en-vivo { align-self: flex-start; margin: 8px 2px 2px; }
   .cabecera .opciones-lectura {
-    position: fixed; top: calc(var(--cabecera) + 8px); right: 12px;
+    position: fixed; top: calc(var(--cabecera) + 8px); right: 12px; z-index: 1200;
   }
-  .marca-texto { display: none; }
-  .navegacion { gap: 0; }
-  .navegacion a { padding: 7px 9px; font-size: var(--t-meta); }
+
+  /* En el mapa, como Google Maps: sin barra de cabecera. El logo y el botón de cuenta van dentro de la barra de
+     búsqueda, que flota arriba, y el mapa ocupa toda la pantalla. La cabecera queda encima de la barra sin
+     tapar sus toques (pointer-events) y sin backdrop-filter, que volvería su caja el origen de lo "fixed". */
+  .app:has(.columna-lateral) .cabecera {
+    position: absolute; top: 8px; left: 12px; right: 12px; height: 3rem; padding: 0 2px;
+    background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none;
+  }
+  .app:has(.columna-lateral) .cabecera * { pointer-events: auto; }
+  .app:has(.columna-lateral) .boton-menu { border-color: transparent; }
+  .app:has(.columna-lateral) .cabecera-panel.abierto { top: calc(100% + 10px); right: 0; max-height: calc(100dvh - 5rem - 24px); }
+  .app:has(.columna-lateral) .cabecera .opciones-lectura { top: calc(3rem + 18px); }
   /* En celular la leyenda solo explica el calor: cada lugar de la lista ya dice su estado en texto. */
-  .leyenda-mapa { left: 12px; right: auto; top: 12px; width: 10.5rem; padding: 8px 12px; }
+  .leyenda-mapa { left: 12px; right: auto; top: calc(3rem + 20px); width: 9rem; padding: 6px 10px; }
   .leyenda-mapa .leyenda-estados { display: none; }
   .leyenda-titulo { margin-bottom: 6px; font-size: var(--t-meta); }
   .leyenda-mapa.en-caja { top: auto; bottom: 12px; left: 12px; }
-  .controles-mapa { right: 12px; top: 12px; bottom: auto; }
+  .controles-mapa { right: 12px; top: calc(3rem + 20px); bottom: auto; }
   .mapa-caja .controles-mapa { left: auto; right: 12px; }
-  .aviso-mapa { bottom: auto; top: 12px; }
+  .aviso-mapa { bottom: auto; top: calc(3rem + 20px); }
   .columna-lateral { display: contents; }
-  /* En celular la barra flota justo encima de la hoja y sube y baja con ella (bottom en línea). */
+  /* En celular la barra flota arriba, como en Google Maps; a la izquierda queda el logo y a la derecha el botón de
+     cuenta (los dos son de la cabecera, que va encima). El logo sustituye a la lupa. */
   .buscador-panel {
-    position: absolute; z-index: 800; left: 12px; right: 12px; bottom: calc(58dvh + 8px); height: 3rem; min-height: 0;
-    border-radius: var(--r-pill); background: rgba(255, 255, 255, .97);
-    transition: bottom .32s cubic-bezier(.2, .8, .2, 1), box-shadow .15s ease;
+    position: absolute; z-index: 900; top: 8px; left: 12px; right: 12px; height: 3rem; min-height: 0;
+    padding: 0 52px 0 56px; border-radius: var(--r-pill); background: var(--blanco);
   }
-  .columna-lateral:has(.panel-flotante.arrastrando) .buscador-panel { transition: none; }
+  .buscador-panel > .icono { display: none; }
   .panel-flotante {
     position: absolute; z-index: 800;
     top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; height: 58dvh;
@@ -1184,7 +1237,7 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
   .manija span { width: 40px; height: 5px; border-radius: var(--r-pill); background: #C9C9C2; }
   .manija:focus-visible { outline-offset: -4px; }
   .chat { left: 8px; right: 8px; top: 8px; bottom: 8px; width: auto; max-width: none; background: var(--blanco); }
-  .boton-asistente { bottom: calc(58dvh + 12px); right: 12px; padding: 0 6px; min-height: 50px; transition: bottom .32s cubic-bezier(.2, .8, .2, 1); }
+  .boton-asistente { bottom: calc(156px + 12px); right: 12px; padding: 0 6px; min-height: 50px; transition: bottom .32s cubic-bezier(.2, .8, .2, 1); }
   .boton-asistente .texto-asistente { display: none; }
   .en-vivo { padding: 6px 10px; }
   .caja { padding: var(--e-4); }
@@ -1203,23 +1256,10 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
   @keyframes sube { from { transform: translateY(100%); } }
   .mapa-caja { height: 300px; }
   .panel-encabezado { padding: var(--e-1) var(--e-4) var(--e-2); }
-  .panel-cuerpo { padding: var(--e-1) var(--e-3) var(--e-4); }
-  .detalle-punto h2 { font-size: 1.5rem; }
-}
-
-/* Con la navegación desplegada, reservar el mapa que necesitan sus controles. */
-@media (max-width: 820px) {
-  .cabecera.menu-abierto ~ main .panel-flotante { max-height: max(0px, calc(100% - 8.25rem - 94px)); }
-  .cabecera.menu-abierto ~ main .boton-asistente {
-    top: calc(8.25rem + 32px); bottom: auto !important; transition: none;
-  }
-}
-@media (max-width: 820px) and (orientation: landscape) {
-  .cabecera.menu-abierto ~ main .controles-mapa { display: flex; }
-  .cabecera.menu-abierto ~ main .control-grupo { display: flex; }
-  .cabecera.menu-abierto ~ main .control-grupo .control-mapa + .control-mapa { border-top: 0; border-left: 1px solid var(--linea); }
-  .cabecera.menu-abierto ~ main .panel-flotante { max-height: max(0px, calc(100% - max(2.75rem, 50px) - 24px)); }
-  .cabecera.menu-abierto ~ main .boton-asistente { top: 12px; left: 12px; right: auto; }
+  /* Sin desplazamiento horizontal en la hoja (en iPhone la ficha se veía corrida a la izquierda); los carruseles
+     de adentro (fotos, próximas horas) tienen su propio scroll. */
+  .panel-cuerpo { padding: var(--e-1) var(--e-3) var(--e-4); overflow-x: hidden; overscroll-behavior-x: none; }
+  .detalle-punto h2 { font-size: 1.3125rem; }
 }
 
 /* Escritorio ancho: portada a la izquierda, preguntas a la derecha. */
@@ -1538,9 +1578,6 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
 .tablero-zona { font-size: var(--t-meta); color: var(--tinta-2); }
 .tablero-cabeza h1 { margin-top: var(--e-1); font-size: 2.25rem; line-height: 1.1; letter-spacing: -0.035em; }
 .tablero-actualizado { display: flex; align-items: center; gap: var(--e-2); margin-top: var(--e-2); font-size: var(--t-meta); color: var(--tinta-2); }
-.tablero-actividad { display: grid; gap: var(--e-1); justify-items: end; max-width: 24rem; text-align: right; }
-.tablero-actividad-titulo { font-size: var(--t-meta); font-weight: 650; }
-.tablero-actividad .segmentado button { min-height: 2.5rem; padding: 0 var(--e-4); }
 .tablero-ayuda { font-size: var(--t-meta); color: var(--tinta-2); text-wrap: pretty; }
 
 .tablero-pestanas {
@@ -1667,6 +1704,10 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
 .ajustes-vigentes h3 { font-size: var(--t-sub); }
 .ajustes-vigentes ul { list-style: none; margin: var(--e-3) 0 0; padding: 0; display: grid; gap: var(--e-2); }
 .ajuste { padding: var(--e-3) var(--e-4); border-radius: var(--r-s); background: var(--blanco); border: 1px solid var(--linea); }
+.ajuste-hecho { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2) var(--e-3);
+  margin-bottom: var(--e-3); padding: var(--e-3) var(--e-4); border-radius: var(--r-s); background: var(--verde-bg); border: 1px solid var(--linea); }
+.ajuste-hecho p { margin: 0; font-weight: 550; }
+.ajuste-quitar { margin-top: var(--e-2); min-height: 2.5rem; font-size: var(--t-meta); }
 .ajuste-cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--e-2); }
 .ajuste-lugar { font-weight: 650; }
 .ajuste-motivo { margin-top: var(--e-1); }
@@ -1685,7 +1726,6 @@ th { font-size: var(--t-meta); font-weight: 600; color: var(--tinta-2); }
   /* En una columna ya no hay mapa al lado: la caja tiene su propia altura. */
   .t-lugares { contain: none; }
   .lugares-ahora-caja { flex: none; height: 26rem; }
-  .tablero-actividad { justify-items: start; text-align: left; }
 }
 @media (max-width: 640px) {
   .tablero-cabeza h1 { font-size: 1.75rem; }

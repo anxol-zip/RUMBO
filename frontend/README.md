@@ -255,12 +255,11 @@ Para una demo sin Vercel, FastAPI sirve `frontend/dist/` en el mismo puerto que 
 ```bash
 cd frontend && npm ci && npm run build
 cd ../backend
-PUEBLA_DEMO=1 OLLAMA_MODELO=qwen3:4b-instruct uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
+OLLAMA_MODELO=qwen3:4b-instruct uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
 - FastAPI solo monta `dist/` si existe **al arrancar**: hay que compilar antes de levantar Uvicorn.
 - `/panel` y `/acerca` abren directo porque `vite.config.js` copia `index.html` a esas carpetas durante el build.
-- `PUEBLA_DEMO=1` marca las sesiones como demostración. El panel las deja fuera con el selector "Qué actividad contar" → "Sin el stand de la Expo"; por defecto cuenta toda.
 - Sin Ollama, el asistente avisa que no está disponible; el resto de la app sigue funcionando.
 
 ## Cómo modificar lo más común

@@ -9,7 +9,7 @@ Turista ─> Vercel (frontend/) ── rewrite /api/* ──> API (backend/, Fas
 
 | Ambiente | Rama | Frontend (Vercel) | Backend (Render) | Supabase | `RUMBO_AMBIENTE` |
 | --- | --- | --- | --- | --- | --- |
-| Production | `main` | `rumbo-production.vercel.app` | `rumbo-api` (región Virginia) | `rumbo-demo` (`us-east-1`) | `demo` |
+| Production | `main` | `rumbo-live.org` (`www` redirige; sigue también en `rumbo-production.vercel.app`) | `rumbo-api` (región Virginia) | `rumbo-demo` (`us-east-1`) | `demo` |
 | Preview | `develop` | `rumbo-develop.vercel.app` (con login de Vercel) | `rumbo-api-dev` (región Oregon) | `rumbo-dev` (`us-west-2`) | `dev` |
 | Local | cualquiera | Vite en `localhost:5173` (`frontend/.env.local`) | uvicorn en `localhost:8000` (`backend/.env`) | `rumbo-dev` | `dev` |
 
@@ -65,7 +65,8 @@ Lo que empieza con `VITE_` termina en el bundle público: nunca poner ahí `DATA
 APIs.
 
 En Supabase (Authentication → URL Configuration), `rumbo-demo` tiene Site URL
-`https://rumbo-production.vercel.app`; `rumbo-dev` deja `http://localhost:5173` y acepta en Redirect URLs
+`https://rumbo-production.vercel.app` y acepta en Redirect URLs `https://rumbo-live.org/**` y
+`https://www.rumbo-live.org/**`; `rumbo-dev` deja `http://localhost:5173` y acepta en Redirect URLs
 `rumbo-develop.vercel.app` y `rumbo-*-rumbo-b663.vercel.app` (previews de ramas).
 
 ## Sin Ollama

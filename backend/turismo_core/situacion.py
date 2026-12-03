@@ -111,11 +111,16 @@ def situacion(con: psycopg.Connection, momento: datetime) -> dict[int, PuntoAhor
         "SELECT p.*, d.nombre AS destino FROM punto p JOIN destino d ON d.id = p.destino_id ORDER BY p.id"
     ):
         est = estimadas.get(p["id"])
-        abierto = est is not None and est["semaforo"] != "cerrado"
+        ajuste = ajustes.get(p["id"])
+        en_horario = est is not None and est["semaforo"] != "cerrado"
+        # Un color fijado desde el panel (RN_16) gana también sobre "cerrado": la Secretaría sabe que hoy
+        # abre (un evento, un horario especial). Sin estimación para esa hora, el color es solo el fijado.
+        manual = ajuste is not None and ajuste.vigente(momento)
+        abierto = en_horario or manual
         estado = None
         if abierto:
-            estado = evaluar(est["estimacion"], umbrales.get(p["id"], UMBRALES_GENERALES),
-                             reportes.get(p["id"], []), momento, ajustes.get(p["id"]))
+            estado = evaluar(est["estimacion"] if en_horario else None, umbrales.get(p["id"], UMBRALES_GENERALES),
+                             reportes.get(p["id"], []), momento, ajuste)
         pr = pronostico.get((p["id"], hora))
         salida[p["id"]] = PuntoAhora(
             id=p["id"], clave=p["clave"], nombre=p["nombre"], destino=p["destino"], tipo=p["tipo"],

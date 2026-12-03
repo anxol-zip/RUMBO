@@ -40,10 +40,9 @@ def cliente(esquema_prueba, monkeypatch):
         with conectar() as c:
             yield c
 
-    reloj = {"t": T, "demo": False}
+    reloj = {"t": T}
     app.dependency_overrides[deps.conexion] = conexion
     app.dependency_overrides[deps.ahora] = lambda: reloj["t"]
-    app.dependency_overrides[deps.es_demo] = lambda: reloj["demo"]
     app.dependency_overrides[deps.solo_admin] = lambda: "admin-de-prueba"   # el acceso se prueba abajo y en test_panel_admin
     yield TestClient(app), reloj
     app.dependency_overrides.clear()
@@ -202,7 +201,7 @@ def test_reporte_repetido_y_punto_cerrado(cliente):
     assert c.post("/api/reportes", json={"sesion_id": sid, "punto_id": 1, "nivel": 5}).status_code == 422
 
 
-def test_velocidad_imposible_descarta_la_sesion_salvo_en_demo(cliente):
+def test_velocidad_imposible_descarta_la_sesion(cliente):
     c, reloj = cliente
     sid = sesion(c)
     c.post("/api/reportes", json={"sesion_id": sid, "punto_id": 1, "nivel": 2})
@@ -211,23 +210,14 @@ def test_velocidad_imposible_descarta_la_sesion_salvo_en_demo(cliente):
     assert r["reporte"]["motivo"].startswith("velocidad imposible")
     assert c.get("/api/panel/afluencia").json()["hoy"]["reportes_por_estado"]["descartado"] == 2
 
-    reloj["demo"] = True
-    demo = sesion(c)
-    reloj["t"] = T + timedelta(minutes=3)
-    c.post("/api/reportes", json={"sesion_id": demo, "punto_id": 1, "nivel": 2})
-    reloj["t"] = T + timedelta(minutes=4)
-    assert c.post("/api/reportes", json={"sesion_id": demo, "punto_id": 2, "nivel": 3}).json()["reporte"]["estado"] == "valido"
 
-
-def test_panel_separa_la_demo(cliente):
-    c, reloj = cliente
-    reloj["demo"] = True
+def test_panel_cuenta_todas_las_redirecciones(cliente):
+    c, _ = cliente
     sid = sesion(c, origen_id=2)
     b = c.post("/api/recomendar", json={"sesion_id": sid, "punto_id": 2}).json()["busqueda_id"]
     assert c.post(f"/api/busquedas/{b}/aceptar", json={"sesion_id": sid}).status_code == 200
-    assert c.get("/api/panel/redirecciones").json()["total_aceptadas"] == 0
-    con_demo = c.get("/api/panel/redirecciones?incluir_demo=true").json()
-    assert con_demo["total_aceptadas"] == 1 and con_demo["filas"][0]["hacia_id"] == 1
+    r = c.get("/api/panel/redirecciones").json()
+    assert r["total_aceptadas"] == 1 and r["filas"][0]["hacia_id"] == 1
 
 
 def test_ajuste_manual_gana_y_se_quita(cliente):
@@ -236,6 +226,22 @@ def test_ajuste_manual_gana_y_se_quita(cliente):
     assert a["punto"]["color"] == "rojo" and a["punto"]["ajuste_manual"] == "Obra en la entrada"
     assert len(c.get("/api/panel/ajustes").json()) == 1
     assert c.delete(f"/api/panel/ajustes/{a['ajuste_id']}").json()["punto"]["color"] == "verde"
+
+
+def test_ajuste_manual_tambien_en_un_lugar_cerrado(cliente):
+    c, _ = cliente
+    a = c.post("/api/panel/ajustes", json={"punto_id": 3, "color": "amarillo", "motivo": "Abre por evento", "horas": 2}).json()
+    assert a["punto"]["color"] == "amarillo" and a["punto"]["ajuste_manual"] == "Abre por evento"
+    assert c.delete(f"/api/panel/ajustes/{a['ajuste_id']}").json()["punto"]["color"] == "cerrado"
+
+
+def test_un_ajuste_nuevo_reemplaza_al_anterior(cliente):
+    c, _ = cliente
+    c.post("/api/panel/ajustes", json={"punto_id": 1, "color": "rojo", "motivo": "Obra en la entrada", "horas": 2})
+    b = c.post("/api/panel/ajustes", json={"punto_id": 1, "color": "amarillo", "motivo": "Fila larga", "horas": 2}).json()
+    vigentes = c.get("/api/panel/ajustes").json()
+    assert [v["motivo"] for v in vigentes] == ["Fila larga"]
+    assert c.delete(f"/api/panel/ajustes/{b['ajuste_id']}").json()["punto"]["color"] == "verde"
 
 
 def _observatorio(valores: dict[str, float], derrama_por_visitante: float = 1000.0):

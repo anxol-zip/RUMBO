@@ -23,7 +23,6 @@ deciden ``estado`` y ``peso`` al recibir el reporte (``filtrar``):
 - Velocidad imposible: el reporte anterior de la sesión fue en otro punto y no da tiempo de
   llegar ni en coche sin tráfico (menos de la mitad del tiempo de OpenRouteService; el 0.5 es
   **supuesto**, sacado del ejemplo de docs/05: 20 km en 5 min). Se descarta la sesión completa.
-  No se aplica a las sesiones de demo: en el stand un evaluador reporta varios puntos seguidos.
 - La distancia declarada puede marcar un reporte como dudoso. El peso máximo es 0.5, con o sin GPS.
 """
 
@@ -143,7 +142,6 @@ def filtrar(
     distancia_m: float | None,
     previos: Sequence[ReportePrevio],
     minutos_coche: Callable[[int, int], float | None],
-    es_demo: bool = False,
 ) -> Filtro:
     """Decide el estado y el peso de un reporte nuevo. ``minutos_coche(a, b)`` sale de la matriz de ORS."""
     if not abierto:
@@ -154,16 +152,15 @@ def filtrar(
         otra_vez = max(r.creado_en for r in mismo) + ESPERA_REPETIDO
         return Filtro("descartado", 0.0, f"repetido: de nuevo a las {otra_vez:%H:%M}")
 
-    if not es_demo:
-        otros = [r for r in previos if r.punto_id != punto_id and r.creado_en <= ahora]
-        if otros:
-            ultimo = max(otros, key=lambda r: r.creado_en)
-            minutos = minutos_coche(ultimo.punto_id, punto_id)
-            transcurrido = (ahora - ultimo.creado_en).total_seconds() / 60
-            if minutos is not None and transcurrido < FACTOR_VELOCIDAD * minutos:
-                return Filtro("descartado", 0.0,
-                              f"velocidad imposible: {transcurrido:.0f} min desde otro punto a {minutos:.0f} min en coche",
-                              descartar_sesion=True)
+    otros = [r for r in previos if r.punto_id != punto_id and r.creado_en <= ahora]
+    if otros:
+        ultimo = max(otros, key=lambda r: r.creado_en)
+        minutos = minutos_coche(ultimo.punto_id, punto_id)
+        transcurrido = (ahora - ultimo.creado_en).total_seconds() / 60
+        if minutos is not None and transcurrido < FACTOR_VELOCIDAD * minutos:
+            return Filtro("descartado", 0.0,
+                          f"velocidad imposible: {transcurrido:.0f} min desde otro punto a {minutos:.0f} min en coche",
+                          descartar_sesion=True)
 
     if distancia_m is None:
         return Filtro("valido", PESO_MAX_REPORTE, "sin GPS")

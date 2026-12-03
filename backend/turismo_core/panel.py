@@ -1,8 +1,4 @@
-"""Vistas del panel de gobierno (CU_07): solo agregados por punto y hora, nunca reportes sueltos (RN_12).
-
-Las sesiones de demo (``sesion.es_demo = 1``, evaluadores del stand) **sí** mueven el semáforo en vivo,
-pero no entran a las estadísticas salvo que se pida ``incluir_demo`` (RN_11); la respuesta lo dice.
-"""
+"""Vistas del panel de gobierno (CU_07): solo agregados por punto y hora, nunca reportes sueltos (RN_12)."""
 
 from __future__ import annotations
 
@@ -21,20 +17,18 @@ def _dia(d: date) -> tuple[str, str]:
     return f"{d.isoformat()}T00:00:00", f"{d.isoformat()}T23:59:59"
 
 
-def afluencia(con: psycopg.Connection, ahora: datetime, incluir_demo: bool = False) -> dict:
+def afluencia(con: psycopg.Connection, ahora: datetime) -> dict:
     """Mapa de calor: el estado de cada punto ahora y los totales del día."""
     puntos = situacion(con, ahora)
     desde, hasta = _dia(ahora.date())
     reportes = {r["estado"]: r["n"] for r in con.execute(
-        "SELECT r.estado, COUNT(*) AS n FROM reporte r JOIN sesion s ON s.id = r.sesion_id "
-        "WHERE r.creado_en BETWEEN %s AND %s AND (%s OR s.es_demo = 0) GROUP BY r.estado",
-        (desde, hasta, bool(incluir_demo)))}
+        "SELECT r.estado, COUNT(*) AS n FROM reporte r WHERE r.creado_en BETWEEN %s AND %s GROUP BY r.estado",
+        (desde, hasta))}
     busq = con.execute(
         "SELECT COUNT(b.punto_sugerido) AS sugeridas, COUNT(*) FILTER (WHERE b.aceptada = 1) AS aceptadas FROM busqueda b "
-        "JOIN sesion s ON s.id = b.sesion_id WHERE b.creada_en BETWEEN %s AND %s AND (%s OR s.es_demo = 0)",
-        (desde, hasta, bool(incluir_demo))).fetchone()
+        "WHERE b.creada_en BETWEEN %s AND %s",
+        (desde, hasta)).fetchone()
     return {
-        "incluye_demo": incluir_demo,
         "hoy": {
             "reportes": sum(reportes.values()),
             "reportes_por_estado": {k: reportes.get(k, 0) for k in ("valido", "dudoso", "descartado")},
@@ -46,21 +40,21 @@ def afluencia(con: psycopg.Connection, ahora: datetime, incluir_demo: bool = Fal
     }
 
 
-def redirecciones(con: psycopg.Connection, desde: date, hasta: date, incluir_demo: bool = False) -> dict:
+def redirecciones(con: psycopg.Connection, desde: date, hasta: date) -> dict:
     """De dónde a dónde y por qué: cuántas veces se sugirió cada cambio y cuántas se aceptaron."""
     filas = [dict(r) for r in con.execute(
         """SELECT b.punto_pedido AS desde_id, pp.nombre AS desde, b.punto_sugerido AS hacia_id, ps.nombre AS hacia,
                   b.motivo, COUNT(*) AS sugeridas, COUNT(*) FILTER (WHERE b.aceptada = 1) AS aceptadas, COUNT(*) FILTER (WHERE b.aceptada = 0) AS ignoradas
-           FROM busqueda b JOIN sesion s ON s.id = b.sesion_id
+           FROM busqueda b
            LEFT JOIN punto pp ON pp.id = b.punto_pedido JOIN punto ps ON ps.id = b.punto_sugerido
-           WHERE b.creada_en BETWEEN %s AND %s AND (%s OR s.es_demo = 0)
+           WHERE b.creada_en BETWEEN %s AND %s
            GROUP BY b.punto_pedido, pp.nombre, b.punto_sugerido, ps.nombre, b.motivo ORDER BY aceptadas DESC, sugeridas DESC""",
-        (_dia(desde)[0], _dia(hasta)[1], bool(incluir_demo)))]
+        (_dia(desde)[0], _dia(hasta)[1]))]
     for f in filas:
         f["aceptadas"] = f["aceptadas"] or 0
         f["ignoradas"] = f["ignoradas"] or 0
     return {
-        "desde": desde.isoformat(), "hasta": hasta.isoformat(), "incluye_demo": incluir_demo,
+        "desde": desde.isoformat(), "hasta": hasta.isoformat(),
         "total_sugeridas": sum(f["sugeridas"] for f in filas),
         "total_aceptadas": sum(f["aceptadas"] for f in filas),
         "filas": filas,
@@ -91,7 +85,7 @@ def gasto_por_visitante(con: psycopg.Connection) -> dict[int, dict]:
     return salida
 
 
-def derrama(con: psycopg.Connection, desde: date, hasta: date, incluir_demo: bool = False) -> dict:
+def derrama(con: psycopg.Connection, desde: date, hasta: date) -> dict:
     """Derrama redistribuida y nueva estimada, siempre con su supuesto (RN_14)."""
     gasto = gasto_por_visitante(con)
     filas = con.execute(
@@ -99,11 +93,11 @@ def derrama(con: psycopg.Connection, desde: date, hasta: date, incluir_demo: boo
                   pp.destino_id AS destino_pedido, ps.destino_id AS destino_sugerido, ds.nombre AS destino,
                   EXISTS (SELECT 1 FROM reporte r WHERE r.sesion_id = b.sesion_id AND r.punto_id = b.punto_pedido
                           AND r.creado_en > b.creada_en AND r.estado <> 'descartado') AS volvio
-           FROM busqueda b JOIN sesion s ON s.id = b.sesion_id
+           FROM busqueda b
            JOIN punto ps ON ps.id = b.punto_sugerido JOIN destino ds ON ds.id = ps.destino_id
            LEFT JOIN punto pp ON pp.id = b.punto_pedido
-           WHERE b.aceptada = 1 AND b.creada_en BETWEEN %s AND %s AND (%s OR s.es_demo = 0)""",
-        (_dia(desde)[0], _dia(hasta)[1], bool(incluir_demo))).fetchall()
+           WHERE b.aceptada = 1 AND b.creada_en BETWEEN %s AND %s""",
+        (_dia(desde)[0], _dia(hasta)[1])).fetchall()
 
     redistribuida = nueva = entre_destinos = 0.0
     por_destino: dict[str, dict] = {}
@@ -121,7 +115,7 @@ def derrama(con: psycopg.Connection, desde: date, hasta: date, incluir_demo: boo
             if f["destino_pedido"] is not None and f["destino_pedido"] != f["destino_sugerido"]:
                 entre_destinos += g
     return {
-        "desde": desde.isoformat(), "hasta": hasta.isoformat(), "incluye_demo": incluir_demo,
+        "desde": desde.isoformat(), "hasta": hasta.isoformat(),
         "redirecciones_aceptadas": len(filas),
         "redistribuida_mxn": round(redistribuida, 2),
         "redistribuida_entre_destinos_mxn": round(entre_destinos, 2),
@@ -216,6 +210,10 @@ def fijar_ajuste(con: psycopg.Connection, ahora: datetime, punto_id: int, color:
     if color not in COLORES_AJUSTE:
         raise ValueError(f"Color inválido: {color}")
     ajuste = AjusteManual(color, motivo.strip(), ahora + timedelta(hours=horas))
+    # Un solo ajuste vigente por lugar: el nuevo reemplaza al anterior, así "Deshacer" regresa al color
+    # calculado y no a un ajuste viejo que seguía debajo.
+    con.execute("UPDATE ajuste_manual SET hasta = %s WHERE punto_id = %s AND hasta > %s",
+                (ahora.isoformat(timespec="seconds"), punto_id, ahora.isoformat(timespec="seconds")))
     cur = con.execute(
         "INSERT INTO ajuste_manual (punto_id, color, motivo, creado_en, hasta) VALUES (%s, %s, %s, %s, %s) RETURNING id",
         (punto_id, ajuste.color, ajuste.motivo, ahora.isoformat(timespec="seconds"),
