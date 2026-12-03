@@ -38,7 +38,9 @@ function CuentaConSesion({ catalogo, cargandoCatalogo, errorCatalogo, onReintent
     <button type="button" className="boton boton-cuenta" aria-haspopup="dialog" aria-expanded={abierto}
       aria-label={visible ? t('perfil.botonDe', { nombre: visible }) : t('perfil.boton')} onClick={() => setAbierto(true)}>
       <span className="avatar" aria-hidden="true">{iniciales(nombre, usuario.email)}</span>
-      <span className="boton-cuenta-texto" aria-hidden="true">{t('perfil.botonMenu')}</span>
+      {/* En la cabecera de escritorio cabe "Mi perfil"; en el menú de celular hay espacio para "Mi perfil y favoritos". */}
+      <span className="boton-cuenta-texto" aria-hidden="true">{t('perfil.boton')}</span>
+      <span className="boton-cuenta-texto en-menu" aria-hidden="true">{t('perfil.botonMenu')}</span>
     </button>
     {abierto && <PanelPerfil catalogo={catalogo} cargandoCatalogo={cargandoCatalogo} errorCatalogo={errorCatalogo} onReintentarCatalogo={onReintentarCatalogo}
       onCerrar={() => setAbierto(false)} onNavegar={onNavegar} onBorrar={() => { setAbierto(false); setBorrando(true) }} />}
