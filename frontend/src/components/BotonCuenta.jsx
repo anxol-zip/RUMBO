@@ -6,6 +6,7 @@ import { useIdioma } from '../i18n/contexto.js'
 import PanelPerfil from '../cuenta/PanelPerfil.jsx'
 import { iniciales, nombreVisible } from '../cuenta/nombre.js'
 import CargandoRumbo from './CargandoRumbo.jsx'
+import Icono from './Icono.jsx'
 
 // Cuenta en la cabecera (feature 002): "Iniciar sesión" o, con sesión, el avatar que abre el panel de perfil.
 // Si las cuentas no están configuradas (sin frontend/.env.local), no aparece nada.
@@ -17,7 +18,7 @@ function BotonCuenta({ catalogo, cargandoCatalogo, errorCatalogo, onReintentarCa
     <div className="cuenta">
       {sesion
         ? <CuentaConSesion key={sesion.user.id} catalogo={catalogo} cargandoCatalogo={cargandoCatalogo} errorCatalogo={errorCatalogo} onReintentarCatalogo={onReintentarCatalogo} onNavegar={onNavegar} />
-        : <button type="button" className="boton boton-cuenta" onClick={pedirEntrar}>{t('cuenta.entrar')}</button>}
+        : <button type="button" className="boton boton-cuenta" onClick={pedirEntrar}><Icono nombre="usuario" className="icono-menu" />{t('cuenta.entrar')}</button>}
       {!sesion && pidiendoEntrar && <VentanaEntrar onCerrar={cancelarEntrar} />}
     </div>
   )
@@ -37,7 +38,7 @@ function CuentaConSesion({ catalogo, cargandoCatalogo, errorCatalogo, onReintent
     <button type="button" className="boton boton-cuenta" aria-haspopup="dialog" aria-expanded={abierto}
       aria-label={visible ? t('perfil.botonDe', { nombre: visible }) : t('perfil.boton')} onClick={() => setAbierto(true)}>
       <span className="avatar" aria-hidden="true">{iniciales(nombre, usuario.email)}</span>
-      <span className="boton-cuenta-texto" aria-hidden="true">{t('perfil.boton')}</span>
+      <span className="boton-cuenta-texto" aria-hidden="true">{t('perfil.botonMenu')}</span>
     </button>
     {abierto && <PanelPerfil catalogo={catalogo} cargandoCatalogo={cargandoCatalogo} errorCatalogo={errorCatalogo} onReintentarCatalogo={onReintentarCatalogo}
       onCerrar={() => setAbierto(false)} onNavegar={onNavegar} onBorrar={() => { setAbierto(false); setBorrando(true) }} />}

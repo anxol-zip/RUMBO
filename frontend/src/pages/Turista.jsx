@@ -60,8 +60,8 @@ function ordenar(puntos, intereses) {
 // Filtros de la barra (D4): por destino, por grupo (atractivos / comida) y "solo lo que me gusta"; y la barra
 // de búsqueda, por nombre o destino.
 const SIN_FILTRO = { destino: null, grupo: null, gustos: false, favoritos: false }
-// En celular la barra de búsqueda (3rem) flota sobre la hoja; el botón del asistente sube con ella.
-const SOBRE_HOJA = 8
+// En celular el botón del asistente flota justo encima de la hoja y sube y baja con ella.
+const SOBRE_HOJA = 12
 function filtrar(puntos, filtro, intereses, favoritos, busqueda = '') {
   return puntos.filter((p) => coincide(busqueda, p.nombre, p.destino)
     && (filtro.destino === null || p.destino === filtro.destino)
@@ -347,8 +347,8 @@ function Turista({ catalogo, cargandoCatalogo, errorCatalogo, onReintentar, sesi
       {/* El panel va antes que el mapa en el HTML: con teclado se llega primero a la búsqueda y la lista, y no a
           los marcadores (D6). En pantalla no cambia nada: los dos tienen posición absoluta.
           La columna lateral lleva la barra de búsqueda y el panel con el mismo ancho (el normal, "mitad" o el que
-          se eligió arrastrando el borde). En celular la columna no existe (display: contents): la hoja sigue
-          abajo y la barra flota justo encima de ella. */}
+          se eligió arrastrando el borde). En celular la columna no existe (display: contents): la hoja va abajo y
+          la barra flota arriba, con el logo y el botón de cuenta adentro (estilo Google Maps). */}
       <div
         className={`columna-lateral${mitad ? ' mitad' : ''}`}
         style={!hoja.movil && mitad && anchoElegido ? { width: estiloAncho(anchoElegido) } : undefined}
@@ -357,7 +357,6 @@ function Turista({ catalogo, cargandoCatalogo, errorCatalogo, onReintentar, sesi
         valor={busqueda}
         onCambiar={buscar}
         resultados={visibles.length}
-        style={hoja.movil ? { bottom: hoja.alto + SOBRE_HOJA } : undefined}
       />
       <section
         ref={panel}
@@ -472,6 +471,7 @@ function Turista({ catalogo, cargandoCatalogo, errorCatalogo, onReintentar, sesi
         margenInferior={hoja.movil ? hoja.alto : 0}
         panelAncho={panelAncho}
         onSeleccionar={seleccionar}
+        onTocarMapa={hoja.movil ? hoja.plegar : undefined}
         textos={textos}
       />
 
@@ -480,7 +480,7 @@ function Turista({ catalogo, cargandoCatalogo, errorCatalogo, onReintentar, sesi
           ref={botonAsistente}
           type="button"
           className={`boton-asistente${hoja.arrastrando ? ' arrastrando' : ''}`}
-          style={hoja.movil ? { bottom: `calc(${hoja.alto + SOBRE_HOJA + 12}px + 3rem)` } : undefined}
+          style={hoja.movil ? { bottom: hoja.alto + SOBRE_HOJA } : undefined}
           onClick={() => setChatAbierto(true)}
           aria-label={t('asistente.boton')}
         >

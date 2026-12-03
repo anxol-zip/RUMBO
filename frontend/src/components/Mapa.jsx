@@ -168,7 +168,13 @@ function useAbrirGrupo(margenInferior, panelAncho) {
 // (`gps`, ya filtrado en Turista; se mueve contigo); si no, el lugar que eligió en el inicio. Una ubicación aproximada
 // (Wi-Fi o IP, kilómetros de error) no mueve el mapa: es lo que lo mandaba "a otro lado".
 // Las coordenadas se quedan en el celular: nunca se envían (RN_07).
-function Mapa({ puntos, seleccionadoId, destacadoId, origen, gps, centro, buscando, onUbicar, aviso, margenInferior, panelAncho = 400, onSeleccionar, textos }) {
+// Tocar el mapa (no un marcador ni un grupo: esos no propagan el clic) pliega la hoja del celular.
+function TocarMapa({ onTocar }) {
+  useMapEvents({ click: () => onTocar?.() })
+  return null
+}
+
+function Mapa({ puntos, seleccionadoId, destacadoId, origen, gps, centro, buscando, onUbicar, aviso, margenInferior, panelAncho = 400, onSeleccionar, onTocarMapa, textos }) {
   const { letra } = usePreferencias()
   const tamano = Math.round(44 * ESCALA_MARCADOR[letra])
   const yo = gps ? [gps.lat, gps.lon] : (origen ? [origen.lat, origen.lon] : null)
@@ -209,6 +215,7 @@ function Mapa({ puntos, seleccionadoId, destacadoId, origen, gps, centro, buscan
         )}
         <Camara yo={yoCamara} enfoque={enfoque} margenInferior={margenInferior} panelAncho={panelAncho} centro={centro} />
         <ControlesMapa onUbicar={onUbicar} buscando={buscando} textos={textos.controles} />
+        <TocarMapa onTocar={onTocarMapa} />
       </MapContainer>
       <LeyendaMapa textos={textos.leyenda} />
       {aviso && <p key={aviso.id} className="aviso-mapa" role="status">{aviso.texto}</p>}
