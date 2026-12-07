@@ -57,7 +57,7 @@ Lo que falta, por persona, para HCI y DdS. Es la única lista de pendientes del 
 - [x] **Poner al día `docs/DdS/README.md`** y borrar `docs/DdS/TODO's.md`.
 - [x] Corregir la fila "Pruebas" de `docs/DdS/README.md` (364 de backend y 59 de frontend).
 - [x] **Pruebas con usuarios** para DdS (#34, tres pruebas en [`DdS/ResultadosPruebas/`](DdS/ResultadosPruebas/)): al menos 2 personas ajenas al equipo (mejor de 3 a 5), en producción y en celular. Tarea: *"Estás en el zócalo y la Catedral está llena. ¿Qué haces?"*. Se anota si encuentran "Mejor ve a…", cuánto tardan, dónde se atoran y el SUS de cada quien. Se deja por escrito quién probó (con nombre), qué hizo y qué cambió por eso; sirve también para el resumen de la Expo.
-- [ ] **Declaración de uso de IA** del equipo (requisito de DdS): qué herramientas se usaron, para qué y quién.
+- [x] **Declaración de uso de IA** del equipo (requisito de DdS): qué herramientas se usaron, para qué y quién.
 
 ---
 
