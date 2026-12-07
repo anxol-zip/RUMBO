@@ -52,10 +52,10 @@ Revisado el 29 de noviembre de 2026 sobre `develop` ([`b9b8e43`](https://github.
 | Lógica aparte | ✅ | Se separó el frontend en `/api`, `/assets`, `/components`, `/cuenta`, `/data`, `/hooks`, `/i18n`, `/pages` y `/preferencias`.| Se separó por funcionalidades y no responsabilidades ni unidades independientes de trabajo. |
 | Pruebas | ✅ | El backend tiene 364 pruebas con pytest. El frontend tiene 59 con `node --test`, sobre las funciones puras de `data/` y `cuenta/`. | Las pruebas del frontend viven junto a su archivo (`precio.js` → `precio.test.js`). No hay pruebas de componentes ni de punta a punta. |
 | URL desplegada | ✅ | Desplegado mediante Vercel desde el repositorio. | Despliegue en dos capas (frontend y backend). |
-| Asistente con Ollama| ✅ | El asistente, con modelos qwen3 y bge-m3, funciona de manera local. | Se planea pasar a usar un modelo en la nube. |
+| Asistente con Ollama| ✅ | El asistente, con modelos qwen3 y bge-m3, funciona a través de un t. | Se planea pasar a usar un modelo en la nube. |
 | Usuarios reales | ✅ | Tres pruebas con usuarios, del 1 de diciembre de 2026, documentadas en [`ResultadosPruebas/`](ResultadosPruebas/). | Las aplicó Cristian con el cuestionario de [`Prueba-de-usuario.md`](Prueba-de-usuario.md). |
 | Experiencia de usuarios | ✅ | El cuestionario de calidad de la experiencia de uso está en [`Prueba-de-usuario.md`](Prueba-de-usuario.md) y se aplicó en las tres pruebas. | Las respuestas están en [`ResultadosPruebas/`](ResultadosPruebas/). |
-| Documentos `01` a `04` | ✅ | En preparación para ser realizados. | La revisión a fondo ocurrirá al final del desarrollo del proyecto. |
+| Documentos `01` a `04` | ✅ | Guardados en la carpeta DdS. | La revisión a fondo ocurrirá al final del desarrollo del proyecto. |
 
 *Estados posibles: Terminado (✅), en progreso (🔄), pendiente (⬜), por verificar (⚠️), descartado (❌).*
 
